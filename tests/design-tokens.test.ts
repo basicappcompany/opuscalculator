@@ -57,9 +57,9 @@ describe('design tokens (Prompt 13)', () => {
     expect(light['--text-xs']).toBe('0.75rem');
     expect(light['--text-4xl']).toBe('2.25rem');
     for (const r of ['sm', 'md', 'lg', 'full']) expect(light[`--radius-${r}`], r).toBeTruthy();
-    expect(light['--radius-sm']).toBe('3px');
-    expect(light['--radius-md']).toBe('5px');
-    expect(light['--radius-lg']).toBe('8px');
+    expect(light['--radius-sm']).toBe('8px');
+    expect(light['--radius-md']).toBe('14px');
+    expect(light['--radius-lg']).toBe('20px');
     for (const s of ['sm', 'md', 'lg']) expect(light[`--shadow-${s}`], s).toBeTruthy();
     expect(light['--font-sans']).toMatch(/system-ui/);
     expect(light['--font-mono']).toMatch(/monospace/);

@@ -3,18 +3,18 @@
 
 /* Self-hosted variable fonts (SIL OFL, licences in public/fonts): Newsreader for headings and results, Hanken Grotesk for text. */
 @font-face {
-  font-family: 'Newsreader Variable';
+  font-family: 'Bricolage Grotesque Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 200 800;
-  src: url('/fonts/newsreader-latin-wght-normal.woff2') format('woff2-variations');
+  src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
 }
 @font-face {
-  font-family: 'Hanken Grotesk Variable';
+  font-family: 'DM Sans Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 1000;
+  src: url('/fonts/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
 }
 
 /* Every colour, size and radius below comes from tokens.css. */
@@ -34,8 +34,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 body {
@@ -85,12 +85,15 @@ body {
 .result-card {
   position: relative;
   overflow: hidden;
-  padding: var(--space-4);
-  color: var(--color-fg);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-top: 3px solid var(--color-accent);
-  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  color: var(--color-hero-fg);
+  background: linear-gradient(160deg, var(--color-hero-from), var(--color-hero-to));
+  border: 2.5px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.result-card .border-border {
+  border-color: rgb(255 255 255 / 0.4);
 }
 .result-card > * {
   position: relative;
@@ -100,7 +103,8 @@ body {
   margin-top: var(--space-1);
 }
 .result-card .result-muted {
-  color: var(--color-muted);
+  color: var(--color-hero-fg);
+  opacity: 0.88;
 }
 .result-card .result-exact {
   display: flex;
@@ -108,17 +112,17 @@ body {
   gap: var(--space-2);
   margin-top: var(--space-4);
   font-size: var(--text-xs);
-  color: var(--color-muted);
+  font-weight: 700;
 }
 .result-dot {
   width: var(--space-2);
   height: var(--space-2);
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--color-pop-mint);
 }
 .result-card .result-value {
-  font-family: var(--font-sans);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 800;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.02em;
   transition: opacity 0.2s;
@@ -207,21 +211,25 @@ body {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-hero-fg);
+  border-radius: var(--radius-full);
   background: transparent;
-  color: var(--color-fg);
+  color: var(--color-hero-fg);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.15s,
+    transform 0.12s;
 }
 .result-btn:hover {
-  background: var(--color-accent-soft);
+  background: rgb(255 255 255 / 0.2);
+  transform: translateY(-1px);
 }
 .result-btn:focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 3px solid var(--color-pop-sun);
   outline-offset: 2px;
 }
 
@@ -238,11 +246,11 @@ body {
   grid-column: 1 / -1;
 }
 .ledger-label {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 400;
+  font-size: var(--text-base);
+  font-weight: 700;
 }
 .ledger-field input {
+  border-width: 2px;
   text-align: right;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -253,8 +261,7 @@ body {
   }
 }
 
-/* Instrument layout (the site layout since 28 Nov): a working tool. Inputs and result sit side by side and the result
-   stays in view while you scroll; on a phone the result follows the inputs. */
+/* Calculator layout: inputs and result side by side; the result stays in view while you scroll, and on a phone it follows the inputs. */
 main {
   max-width: 76rem;
 }
@@ -275,4 +282,169 @@ article > header h1 {
     position: sticky;
     top: 5rem;
   }
+}
+
+/* ---- Pop: the sticker look and the mascot's motion ---- */
+.sticker {
+  background: var(--color-card);
+  border: 2.5px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.pop-btn {
+  display: inline-flex;
+  min-height: var(--size-touch);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 2.5px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-pop-sun);
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.pop-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-md);
+}
+.pop-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-border-strong);
+}
+.pop-btn--pink {
+  background: var(--color-pop-pink);
+}
+.pop-btn--plain {
+  background: var(--color-card);
+  color: var(--color-fg);
+}
+.pop-underline path {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: pop-draw 1.4s 0.4s ease forwards;
+}
+@keyframes pop-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pop-float {
+  animation: pop-float 5s ease-in-out infinite;
+}
+.pop-float-slow {
+  animation: pop-float 6.5s -2s ease-in-out infinite;
+}
+@keyframes pop-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-12px) rotate(4deg);
+  }
+}
+.pop-bob {
+  animation: pop-bob 3s ease-in-out infinite;
+}
+@keyframes pop-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.pop-blink {
+  transform-origin: 60px 50px;
+  animation: pop-blink 4.5s infinite;
+}
+@keyframes pop-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+.pop-wave {
+  transform-origin: 106px 80px;
+  animation: pop-wave 2.2s ease-in-out infinite;
+}
+@keyframes pop-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-24deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+}
+.pop-belt {
+  display: flex;
+  width: max-content;
+  gap: var(--space-8);
+  white-space: nowrap;
+  animation: pop-belt 40s linear infinite;
+}
+@keyframes pop-belt {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.pop-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-ink);
+  border: 2.5px solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.pop-tile:hover {
+  transform: translate(-2px, -4px) rotate(-1.2deg);
+  box-shadow: var(--shadow-lg);
+}
+.pop-tile:hover .pop-tile-icon {
+  animation: pop-wiggle 0.5s;
+}
+@keyframes pop-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+.pop-tile-icon {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  background: #fff;
+  border: 2.5px solid var(--color-ink);
+  border-radius: var(--radius-md);
+}
+.pop-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: var(--space-4);
 }

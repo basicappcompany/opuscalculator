@@ -4,6 +4,8 @@ import { CATEGORY_LABELS } from '../lib/categories';
 import { getRenderableHubs, hubPathFor } from '../lib/hubs';
 import { getCalculatorsByCategory, getPublishableCalculators } from '../lib/registry';
 import CopyField from '../components/CopyField.astro';
+import Mascot from '../components/Mascot.astro';
+import { CATEGORY_ICON_PATH, TILE_COLOURS } from '../lib/category-art';
 import { MCP_SETUP, MCP_URL } from '../lib/toolbar';
 
 // Only hubs that render are linked (CLAUDE.md rule 6).
@@ -17,45 +19,85 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
   description="Free calculators for money, health, maths and dates, with the formula and sources shown. Use them on the web or connect an AI assistant through MCP."
   path="/"
 >
-  <section class="mx-auto max-w-3xl py-6 text-center sm:py-10">
-    <p class="text-sm font-semibold uppercase tracking-widest text-muted">Free · Formula and sources on every page · Open to AI agents</p>
-    <h1 class="mt-6 text-4xl font-normal leading-tight sm:text-5xl">
-      Calculators that show <em class="text-accent">their working</em>
-    </h1>
-    <p class="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-      Every answer shows its formula, a worked example and its sources. Use a calculator here, or let your AI assistant run the same one through MCP.
-    </p>
-    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-      <button
-        type="button"
-        data-search-open
-        class="inline-flex h-12 cursor-pointer items-center gap-2 rounded-sm bg-accent px-6 text-base font-semibold text-accent-fg transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        Search calculators{' '}
-        <kbd class="rounded border border-accent-fg/50 px-1.5 text-sm" aria-hidden="true">
-          /
-        </kbd>
-      </button>
-      <a href="/agents/" class="inline-flex h-12 items-center rounded-sm border border-border-strong px-6 text-base font-semibold text-fg hover:bg-accent-soft">
-        Connect your AI
-      </a>
+  <section class="grid items-center gap-8 py-6 sm:py-10 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+    <div>
+      <p class="text-sm font-extrabold uppercase tracking-widest text-accent-strong">Free forever · Formula on every page</p>
+      <h1 class="mt-4 text-5xl leading-none sm:text-7xl">
+        Do the maths.
+        <br />
+        See the{' '}
+        <span class="relative inline-block whitespace-nowrap">
+          working
+          <svg class="pop-underline absolute -bottom-3 left-0 h-4 w-full" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M4 12 Q 30 2 56 11 T 110 10 T 164 11 T 218 9 T 296 11" fill="none" class="stroke-pop-pink" stroke-width="7" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        .
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+        Every answer comes with its formula, a worked example and its sources, so you can trust the number and not just the box. Your AI assistant can run the
+        very same calculators.
+      </p>
+      <div class="mt-7 flex flex-wrap items-center gap-4">
+        <button type="button" data-search-open class="pop-btn pop-btn--pink cursor-pointer">
+          Search calculators{' '}
+          <kbd class="rounded-sm border-2 border-ink px-1.5 text-sm" aria-hidden="true">
+            /
+          </kbd>
+        </button>
+        <a href="/agents/" class="pop-btn pop-btn--plain">
+          Connect your AI
+        </a>
+      </div>
+    </div>
+    <div class="relative grid min-h-72 place-items-center" aria-hidden="true">
+      <svg class="pop-float-slow absolute left-[4%] top-[6%] size-14" viewBox="0 0 54 54">
+        <circle cx="27" cy="27" r="22" class="fill-pop-sun stroke-border-strong" stroke-width="4"></circle>
+        <path d="M27 15v24M20 21h14M20 33h14" class="stroke-border-strong" stroke-width="4" stroke-linecap="round"></path>
+      </svg>
+      <svg class="pop-float absolute right-[2%] top-[2%] size-14" viewBox="0 0 60 60">
+        <rect x="6" y="6" width="48" height="48" rx="14" class="fill-pop-sky stroke-border-strong" stroke-width="4" transform="rotate(12 30 30)"></rect>
+        <path d="M18 30h24M30 18v24" class="stroke-border-strong" stroke-width="5" stroke-linecap="round"></path>
+      </svg>
+      <svg class="pop-float-slow absolute bottom-[4%] right-[10%] size-12" viewBox="0 0 50 50">
+        <path d="M25 44C8 32 4 18 14 11c5-3 9 0 11 4 2-4 6-7 11-4 10 7 6 21-11 33z" class="fill-pop-mint stroke-border-strong" stroke-width="4"></path>
+      </svg>
+      <Mascot class="pop-bob size-64 sm:size-72" />
     </div>
   </section>
 
+  <div class="my-8 overflow-hidden border-y-2 border-ink bg-pop-sun py-3 text-ink" aria-hidden="true">
+    <div class="pop-belt text-xl font-extrabold">{[0, 1].map(() => start.map((c) => <span>{c.h1.replace(/ Calculator$/, '')} ★</span>))}</div>
+  </div>
+
   <section aria-labelledby="categories-heading">
-    <h2 id="categories-heading" class="mb-4 text-2xl font-bold tracking-tight">
-      Browse by category
+    <h2 id="categories-heading" class="mb-6 text-3xl sm:text-4xl">
+      Everything you wonder about, worked out.
     </h2>
-    <ul class="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
-      {hubs.map((h) => (
+    <ul class="pop-tiles">
+      {hubs.map((h, n) => (
         <li>
-          <a
-            href={hubPathFor(h.category)}
-            class="flex h-full items-baseline justify-between gap-4 border-t border-border py-4 transition-colors hover:text-accent-strong"
-          >
-            <span class="block text-base font-semibold">{CATEGORY_LABELS[h.category]} calculators</span>
-            <span class="block whitespace-nowrap text-sm text-muted">
-              {getCalculatorsByCategory(h.category).length} {getCalculatorsByCategory(h.category).length === 1 ? 'calculator' : 'calculators'}
+          <a href={hubPathFor(h.category)} class={`pop-tile h-full ${TILE_COLOURS[n % TILE_COLOURS.length]}`}>
+            <span class="pop-tile-icon">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                class="stroke-ink"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d={CATEGORY_ICON_PATH[h.category]} />
+              </svg>
+            </span>
+            <span>
+              <span class="block font-display text-xl font-extrabold">{CATEGORY_LABELS[h.category]}</span>
+              <span class="block text-sm font-medium">
+                {getCalculatorsByCategory(h.category).length} {getCalculatorsByCategory(h.category).length === 1 ? 'calculator' : 'calculators'}
+              </span>
             </span>
           </a>
         </li>
@@ -64,14 +106,17 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
   </section>
 
   {start.length > 0 && (
-    <section aria-labelledby="popular-heading" class="mt-12">
-      <h2 id="popular-heading" class="mb-4 text-2xl font-bold tracking-tight">
+    <section aria-labelledby="popular-heading" class="mt-14">
+      <h2 id="popular-heading" class="mb-5 text-3xl">
         Popular calculators
       </h2>
-      <ul class="grid gap-3 sm:grid-cols-2">
+      <ul class="grid gap-4 sm:grid-cols-2">
         {start.map((c) => (
           <li>
-            <a href={`/calculators/${c.slug}/`} class="flex items-center justify-between border-t border-border py-3 font-medium hover:text-accent-strong">
+            <a
+              href={`/calculators/${c.slug}/`}
+              class="sticker flex items-center justify-between p-4 font-bold shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-accent-soft"
+            >
               {c.h1}
               <span aria-hidden="true">→</span>
             </a>
@@ -81,17 +126,18 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
     </section>
   )}
 
-  <section aria-labelledby="agents-heading" class="mt-16 border-t border-border pt-10">
-    <h2 id="agents-heading" class="text-2xl font-bold tracking-tight">
-      For AI assistants and agents
+  <section aria-labelledby="agents-heading" class="sticker mt-16 p-6 sm:p-8">
+    <p class="text-sm font-extrabold uppercase tracking-widest text-accent-strong">For AI agents</p>
+    <h2 id="agents-heading" class="mt-2 text-3xl">
+      Your assistant can use us too.
     </h2>
-    <p class="mt-2 max-w-3xl text-muted">
+    <p class="mt-3 max-w-3xl text-muted">
       A read-only MCP server runs the same decimal.js functions as these pages, so an assistant returns the exact number and cites the page. No account, no key.
     </p>
     <CopyField id="home-mcp" label="MCP server address" value={MCP_URL} />
     <CopyField id="home-mcp-cmd" label="Claude Code, one command" value={MCP_SETUP.claudeCode} />
-    <p class="mt-3 text-sm">
-      <a class="font-medium text-accent-strong underline underline-offset-2" href="/agents/">
+    <p class="mt-4 text-sm">
+      <a class="font-bold text-accent-strong underline underline-offset-2" href="/agents/">
         Set-up for other clients, llms.txt and the JSON index
       </a>
     </p>

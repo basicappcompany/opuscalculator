@@ -1,0 +1,41 @@
+---
+/**
+ * Opi, the Opus Calculator mascot: a friendly calculator body with three beads (the colours of the logo), a screen, eyes
+ * that blink and a waving hand. Decoration: the page text carries the meaning. Motion stops under prefers-reduced-motion
+ * (global.css). `mood` changes the mouth.
+ */
+interface Props {
+  class?: string;
+  mood?: 'happy' | 'ok' | 'worried';
+}
+const { class: className = '', mood = 'happy' } = Astro.props;
+const mouths = { happy: 'M40 76 Q60 96 80 76', ok: 'M42 84 H78', worried: 'M42 90 Q60 76 78 90' } as const;
+---
+
+<svg class={className} viewBox="0 0 124 120" aria-hidden="true" focusable="false">
+  <g class="stroke-border-strong" stroke-width="3">
+    <line x1="40" y1="22" x2="40" y2="16"></line>
+    <line x1="60" y1="22" x2="60" y2="12"></line>
+    <line x1="80" y1="22" x2="80" y2="16"></line>
+  </g>
+  <circle cx="40" cy="12" r="6.5" class="fill-pop-sun stroke-border-strong" stroke-width="3.5"></circle>
+  <circle cx="60" cy="8" r="6.5" class="fill-pop-mint stroke-border-strong" stroke-width="3.5"></circle>
+  <circle cx="80" cy="12" r="6.5" class="fill-pop-sky stroke-border-strong" stroke-width="3.5"></circle>
+  <rect x="12" y="22" width="96" height="88" rx="30" class="fill-pop-pink stroke-border-strong" stroke-width="4"></rect>
+  <rect x="22" y="32" width="76" height="28" rx="12" class="fill-bg stroke-border-strong" stroke-width="3"></rect>
+  <g class="pop-blink">
+    <circle cx="44" cy="46" r="6" class="fill-border-strong"></circle>
+    <circle cx="76" cy="46" r="6" class="fill-border-strong"></circle>
+    <circle cx="46" cy="44" r="2" fill="white"></circle>
+    <circle cx="78" cy="44" r="2" fill="white"></circle>
+  </g>
+  <circle cx="28" cy="72" r="6" class="fill-pop-peach"></circle>
+  <circle cx="92" cy="72" r="6" class="fill-pop-peach"></circle>
+  <path d={mouths[mood]} class="stroke-border-strong" stroke-width="4" fill="none" stroke-linecap="round"></path>
+  <rect x="34" y="96" width="14" height="8" rx="3" class="fill-pop-sun stroke-border-strong" stroke-width="2.5"></rect>
+  <rect x="53" y="96" width="14" height="8" rx="3" class="fill-pop-mint stroke-border-strong" stroke-width="2.5"></rect>
+  <rect x="72" y="96" width="14" height="8" rx="3" class="fill-pop-sky stroke-border-strong" stroke-width="2.5"></rect>
+  <g class="pop-wave">
+    <circle cx="112" cy="80" r="9" class="fill-pop-sun stroke-border-strong" stroke-width="3.5"></circle>
+  </g>
+</svg>

@@ -10,7 +10,7 @@ const { faq } = Astro.props;
   <h2 id="faq-heading" class="mb-3 text-xl font-bold">
     Frequently asked questions
   </h2>
-  <div class="divide-y divide-border border-y border-border">
+  <div class="divide-y divide-border rounded-lg border-2 border-border-strong bg-card shadow-md">
     {faq.map((f) => (
       <details class="group p-4">
         <summary class="cursor-pointer font-medium marker:text-accent">{f.question}</summary>

@@ -5,36 +5,40 @@
 <title>og-template</title>
 <style>
   /* Source for public/og-template.png (1200x630). Rebuild with: node scripts/make-brand-assets.mjs */
-  @font-face { font-family: 'Newsreader'; src: url('../../public/fonts/newsreader-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
-  @font-face { font-family: 'Hanken'; src: url('../../public/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Bricolage'; src: url('../../public/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'DMSans'; src: url('../../public/fonts/dm-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 100 1000; }
   * { box-sizing: border-box; }
   html, body { margin: 0; width: 1200px; height: 630px; }
   body {
-    display: flex; flex-direction: column; justify-content: center; padding: 0 96px;
-    font-family: 'Hanken', system-ui, 'Segoe UI', Arial, sans-serif; color: #ffffff;
-    background: radial-gradient(900px 600px at 100% 100%, #2a2f86 0%, rgba(42,47,134,0) 70%), linear-gradient(160deg, #0b1030, #131c52);
+    display: flex; flex-direction: column; justify-content: center; padding: 0 84px;
+    font-family: 'DMSans', system-ui, 'Segoe UI', Arial, sans-serif; color: #1d1a3b; background: #fff6e5;
     position: relative; overflow: hidden;
   }
-  .mark { position: absolute; right: 84px; top: 84px; width: 300px; height: 300px; }
-  .brand { display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 600; letter-spacing: .01em; margin-bottom: 36px; }
-  .brand svg { width: 56px; height: 56px; }
-  h1 { margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: 88px; line-height: 1.04; letter-spacing: -2px; font-weight: 500; max-width: 760px; }
-  p { margin: 28px 0 0; font-size: 32px; color: #b8c2e6; }
-  .site { position: absolute; left: 96px; bottom: 52px; font-size: 28px; font-weight: 600; color: #8ea6ff; letter-spacing: .02em; }
+  .mark { position: absolute; right: 56px; top: 170px; width: 330px; height: 330px; filter: drop-shadow(12px 12px 0 #1d1a3b); }
+  .brand { display: flex; align-items: center; gap: 16px; font-family: 'Bricolage', sans-serif; font-size: 38px; font-weight: 800; margin-bottom: 30px; }
+  .brand svg { width: 60px; height: 60px; }
+  h1 { margin: 0; font-family: 'Bricolage', sans-serif; font-size: 84px; line-height: 1.02; letter-spacing: -2.5px; font-weight: 800; max-width: 760px; }
+  h1 span { background: #ffc83d; padding: 0 14px; border: 5px solid #1d1a3b; border-radius: 18px; display: inline-block; white-space: nowrap; margin-top: 12px; transform: rotate(-1.5deg); }
+  p { margin: 26px 0 40px; font-size: 30px; font-weight: 500; color: #4a456e; }
+  .site { position: absolute; left: 84px; bottom: 46px; font-size: 28px; font-weight: 700; color: #1d1a3b; }
+  .dot { position: absolute; border: 5px solid #1d1a3b; border-radius: 50%; }
 </style>
 </head>
 <body>
-  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-    <defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#7a5cff"/><stop offset="1" stop-color="#1fb6ff"/></linearGradient></defs>
-    <circle cx="32" cy="32" r="20" fill="none" stroke="url(#r)" stroke-width="5"/>
-    <circle cx="52" cy="32" r="7" fill="#ffb020"/><circle cx="22" cy="49.3" r="7" fill="#12c2b0"/><circle cx="22" cy="14.7" r="7" fill="#ff4fa3"/>
+  <div class="dot" style="width:70px;height:70px;background:#2ed3a5;right:520px;top:60px"></div>
+  <div class="dot" style="width:46px;height:46px;background:#4db5ff;right:90px;top:70px"></div>
+  <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="40" cy="14" r="8" fill="#ffc83d" stroke="#1d1a3b" stroke-width="5"/><circle cx="60" cy="9" r="8" fill="#2ed3a5" stroke="#1d1a3b" stroke-width="5"/><circle cx="80" cy="14" r="8" fill="#4db5ff" stroke="#1d1a3b" stroke-width="5"/>
+    <rect x="10" y="22" width="100" height="88" rx="32" fill="#ff4f8b" stroke="#1d1a3b" stroke-width="6"/>
+    <circle cx="42" cy="62" r="8" fill="#1d1a3b"/><circle cx="78" cy="62" r="8" fill="#1d1a3b"/>
+    <path d="M40 80 Q60 98 80 80" fill="none" stroke="#1d1a3b" stroke-width="6" stroke-linecap="round"/>
   </svg>
   <div class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="20" fill="none" stroke="url(#r)" stroke-width="5"/><circle cx="52" cy="32" r="7" fill="#ffb020"/><circle cx="22" cy="49.3" r="7" fill="#12c2b0"/><circle cx="22" cy="14.7" r="7" fill="#ff4fa3"/></svg>
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="40" cy="14" r="8" fill="#ffc83d" stroke="#1d1a3b" stroke-width="5"/><circle cx="60" cy="9" r="8" fill="#2ed3a5" stroke="#1d1a3b" stroke-width="5"/><circle cx="80" cy="14" r="8" fill="#4db5ff" stroke="#1d1a3b" stroke-width="5"/><rect x="10" y="22" width="100" height="88" rx="32" fill="#ff4f8b" stroke="#1d1a3b" stroke-width="6"/><circle cx="42" cy="62" r="8" fill="#1d1a3b"/><circle cx="78" cy="62" r="8" fill="#1d1a3b"/><path d="M40 80 Q60 98 80 80" fill="none" stroke="#1d1a3b" stroke-width="6" stroke-linecap="round"/></svg>
     Opus Calculator
   </div>
-  <h1>Calculators that show their working</h1>
-  <p>Free · Formula shown · Worked examples</p>
+  <h1>Do the maths.<br><span>See the working.</span></h1>
+  <p>Free calculators with the formula shown</p>
   <div class="site">opuscalculator.com</div>
 </body>
 </html>

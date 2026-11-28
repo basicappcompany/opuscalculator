@@ -14,7 +14,12 @@ const { table, heading, intro } = Astro.props;
     {heading}
   </h2>
   {intro && <p class="mb-3 text-muted">{intro}</p>}
-  <div tabindex="0" role="region" aria-label={`${heading}, scrollable table`} class="overflow-x-auto border-y border-border">
+  <div
+    tabindex="0"
+    role="region"
+    aria-label={`${heading}, scrollable table`}
+    class="overflow-x-auto rounded-lg border-2 border-border-strong bg-card shadow-md"
+  >
     <table class="w-full min-w-max text-left text-sm">
       <thead class="bg-accent-soft text-fg">
         <tr>
