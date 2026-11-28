@@ -271,6 +271,9 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
   const id = (name: string) => `${uid}-${name}`;
   const hasErrors = Object.keys(errors).length > 0 || solveError !== '';
   const compact = variant === 'compact';
+  // Two or three inputs: a side-by-side layout would leave the inputs column mostly empty, so the inputs sit in a row and the result follows.
+  const few = !compact && spec.inputs.length <= 3;
+  const inline = compact || few;
   const shown = spec.outputs.filter((o) => results[o.name]);
   const headline = shown.filter((o) => o.highlight);
   const rest = shown.filter((o) => !o.highlight);
@@ -287,11 +290,12 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
   return (
     <section
       id="calculator"
+      data-stacked={few || variant !== 'split' ? 'true' : undefined}
       tabIndex={-1}
       aria-label="Calculator"
       className={cn(
         'scroll-mt-20 rounded-lg border-2 border-border-strong bg-card shadow-md focus:outline-none',
-        variant === 'split' && 'grid grid-cols-1 gap-6 lg:grid-cols-2',
+        variant === 'split' && (few ? 'grid grid-cols-1 gap-6' : 'grid grid-cols-1 gap-6 lg:grid-cols-2'),
       )}
     >
       <form
@@ -352,7 +356,7 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
           </div>
         )}
 
-        <div className={cn('gap-4', compact ? 'grid sm:grid-cols-2 lg:grid-cols-3' : 'space-y-4')}>
+        <div className={cn('gap-4', inline ? cn('grid', spec.inputs.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3') : 'space-y-4')}>
           {spec.inputs.map((input) => {
             const error = errors[input.name];
             const solving = solveName === input.name;
@@ -371,11 +375,11 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
               onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setField(input.name, e.target.value),
             };
             return (
-              <div key={input.name} className={cn(!compact && 'ledger-row')}>
-                <Label htmlFor={common.id} className={cn(!compact && 'ledger-label')}>
+              <div key={input.name} className={cn(!inline && 'ledger-row')}>
+                <Label htmlFor={common.id} className={cn(!inline && 'ledger-label')}>
                   {labelOf(input.label)}
                 </Label>
-                <div className={cn('flex gap-2', compact ? 'mt-1' : 'ledger-field')}>
+                <div className={cn('flex gap-2', inline ? 'mt-1' : 'ledger-field')}>
                   {input.type === 'select' ? (
                     <Select {...common}>
                       {input.unitOptions?.map((o) => (
@@ -497,7 +501,7 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
         <output aria-live="polite" aria-atomic="true" className="sr-only">
           {announced}
         </output>
-        <dl aria-hidden="true" className="space-y-4">
+        <dl aria-hidden="true" className={cn(few && !compact ? 'grid gap-x-10 gap-y-4 sm:grid-cols-2' : 'space-y-4')}>
           {headline.map((o) => (
             <div key={o.name}>
               <dt className="result-muted text-sm font-medium">{o.label}</dt>

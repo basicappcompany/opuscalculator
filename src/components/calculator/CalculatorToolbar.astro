@@ -24,6 +24,8 @@ const prompt = aiPrompt(config.h1, config.slug, url);
 
 const button =
   'inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-border-strong bg-card px-2.5 text-sm font-medium text-fg transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3';
+const iconBtn =
+  'inline-flex size-10 cursor-pointer items-center justify-center rounded-md border border-border-strong bg-card text-fg transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const action =
   'inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border-strong bg-card px-3 text-sm font-medium text-fg transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const primary =
@@ -52,7 +54,7 @@ const icon = {
 ---
 
 <div data-toolbar-root role="group" aria-label="Share, cite, embed or use with AI" class="flex flex-wrap items-center gap-2">
-  <button type="button" class={button} data-toolbar="share" data-open="share" aria-haspopup="dialog">
+  <button type="button" class={iconBtn} title="Share" data-toolbar="share" data-open="share" aria-haspopup="dialog">
     <svg {...icon}>
       <circle cx="18" cy="5" r="3"></circle>
       <circle cx="6" cy="12" r="3"></circle>
@@ -60,9 +62,9 @@ const icon = {
       <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
       <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
     </svg>
-    <span class="max-sm:sr-only">Share</span>
+    <span class="sr-only">Share</span>
   </button>
-  <button type="button" class={button} data-toolbar="cite" data-open="cite" aria-haspopup="dialog">
+  <button type="button" class={iconBtn} title="Cite" data-toolbar="cite" data-open="cite" aria-haspopup="dialog">
     <svg {...icon}>
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
       <path d="M14 2v6h6"></path>
@@ -70,16 +72,16 @@ const icon = {
       <path d="M16 17H8"></path>
       <path d="M10 9H8"></path>
     </svg>
-    <span class="max-sm:sr-only">Cite</span>
+    <span class="sr-only">Cite</span>
   </button>
-  <button type="button" class={button} data-toolbar="embed" data-open="embed" aria-haspopup="dialog">
+  <button type="button" class={iconBtn} title="Embed" data-toolbar="embed" data-open="embed" aria-haspopup="dialog">
     <svg {...icon}>
       <polyline points="16 18 22 12 16 6"></polyline>
       <polyline points="8 6 2 12 8 18"></polyline>
     </svg>
-    <span class="max-sm:sr-only">Embed</span>
+    <span class="sr-only">Embed</span>
   </button>
-  <button type="button" class={`${button} border-accent text-accent-strong`} data-toolbar="ai" data-open="ai" aria-haspopup="dialog">
+  <button type="button" class={`${button} h-10 border-accent px-4 font-bold text-accent-strong`} data-toolbar="ai" data-open="ai" aria-haspopup="dialog">
     <svg {...icon}>
       <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path>
       <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path>

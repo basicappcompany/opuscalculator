@@ -496,3 +496,53 @@ article > header h1 {
     color: var(--color-muted);
   }
 }
+
+/* The page with ad rails: on a very wide screen (zoomed out to 50 to 67 percent, or a big monitor) a tall ad unit sits in each
+   side margin and stays in view while you scroll. Below that width the side units are not rendered at all. */
+.rails {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ad-side {
+  display: none;
+}
+@media (min-width: 90rem) {
+  .rails {
+    grid-template-columns: 10rem minmax(0, 1fr) 10rem;
+    gap: var(--space-6);
+  }
+  .ad-side {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    display: flex;
+    min-height: var(--size-ad-rail);
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    writing-mode: vertical-rl;
+  }
+}
+
+/* A calculator with few inputs: inputs in a row, result below, so no column is left empty. */
+#calculator[data-stacked='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+#calculator[data-stacked='true'] .result-card {
+  position: relative;
+  top: auto;
+}
+
+/* A copyable address or command: one line. The text shrinks to fit the box (down to a readable minimum, after which it wraps
+   rather than scrolls), so it never needs sideways scrolling. The container query makes it follow the box, not the screen. */
+.copy-field {
+  container-type: inline-size;
+}
+.copy-code {
+  font-size: clamp(0.6875rem, calc((100cqw - 4.5rem) / (var(--chars) * 0.62)), 0.875rem);
+}
