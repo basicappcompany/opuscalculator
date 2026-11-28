@@ -19,7 +19,7 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
 >
   <section class="mx-auto max-w-3xl py-6 text-center sm:py-10">
     <p class="text-sm font-semibold uppercase tracking-widest text-muted">Free · Exact · Built for people and AI agents</p>
-    <h1 class="mt-5 text-4xl leading-tight sm:text-6xl">
+    <h1 class="mt-6 text-4xl font-normal leading-tight sm:text-6xl">
       Exact calculators for <em class="text-accent">people and AI agents</em>
     </h1>
     <p class="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted">
@@ -29,17 +29,14 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
       <button
         type="button"
         data-search-open
-        class="inline-flex h-12 cursor-pointer items-center gap-2 rounded-md bg-accent px-6 text-base font-semibold text-accent-fg transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        class="inline-flex h-12 cursor-pointer items-center gap-2 rounded-sm bg-accent px-6 text-base font-semibold text-accent-fg transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Search calculators{' '}
         <kbd class="rounded border border-accent-fg/50 px-1.5 text-sm" aria-hidden="true">
           /
         </kbd>
       </button>
-      <a
-        href="/agents/"
-        class="inline-flex h-12 items-center rounded-md border border-border-strong bg-card px-6 text-base font-semibold text-fg hover:bg-accent-soft"
-      >
+      <a href="/agents/" class="inline-flex h-12 items-center rounded-sm border border-border-strong px-6 text-base font-semibold text-fg hover:bg-accent-soft">
         Connect your AI
       </a>
     </div>
@@ -49,14 +46,14 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
     <h2 id="categories-heading" class="mb-4 text-2xl font-bold tracking-tight">
       Browse by category
     </h2>
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
       {hubs.map((h) => (
         <li>
           <a
             href={hubPathFor(h.category)}
-            class="block h-full rounded-lg border border-border border-t-accent bg-card p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg"
+            class="flex h-full items-baseline justify-between gap-4 border-t border-border py-4 transition-colors hover:text-accent-strong"
           >
-            <span class="block font-display text-2xl text-fg">{CATEGORY_LABELS[h.category]} calculators</span>
+            <span class="block font-display text-2xl">{CATEGORY_LABELS[h.category]} calculators</span>
             <span class="block text-sm text-muted">
               {getCalculatorsByCategory(h.category).length} {getCalculatorsByCategory(h.category).length === 1 ? 'calculator' : 'calculators'}
             </span>
@@ -74,10 +71,7 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
       <ul class="grid gap-3 sm:grid-cols-2">
         {start.map((c) => (
           <li>
-            <a
-              href={`/calculators/${c.slug}/`}
-              class="flex items-center justify-between rounded-md border border-border bg-card p-4 font-medium text-accent-strong hover:border-accent hover:bg-accent-soft"
-            >
+            <a href={`/calculators/${c.slug}/`} class="flex items-center justify-between border-t border-border py-3 font-medium hover:text-accent-strong">
               {c.h1}
               <span aria-hidden="true">→</span>
             </a>
@@ -87,14 +81,14 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
     </section>
   )}
 
-  <section aria-labelledby="agents-heading" class="mt-12 rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8">
+  <section aria-labelledby="agents-heading" class="mt-16 border-t border-border pt-10">
     <h2 id="agents-heading" class="text-2xl font-bold tracking-tight">
       For AI assistants and agents
     </h2>
     <p class="mt-2 max-w-3xl text-muted">
       A read-only MCP server runs the same decimal.js functions as these pages, so an assistant returns the exact number and cites the page. No account, no key.
     </p>
-    <CopyField id="home-mcp" label="MCP server address" value={MCP_URL} copyLabel="Copy address" />
+    <CopyField id="home-mcp" label="MCP server address" value={MCP_URL} />
     <CopyField id="home-mcp-cmd" label="Claude Code, one command" value={MCP_SETUP.claudeCode} />
     <p class="mt-3 text-sm">
       <a class="font-medium text-accent-strong underline underline-offset-2" href="/agents/">

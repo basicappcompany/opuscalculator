@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils';
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(({ className, ...props }, ref) => (
   <select
     ref={ref}
-    className={cn('h-10 w-full rounded-md border border-border-strong bg-card px-3 text-base text-fg disabled:opacity-50', className)}
+    className={cn('h-10 w-full rounded-sm border border-border-strong bg-transparent px-3 text-base text-fg disabled:opacity-50', className)}
     {...props}
   />
 ));

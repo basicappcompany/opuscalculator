@@ -16,14 +16,9 @@ import { SITE_URL } from '../lib/seo';
     The server is read-only, needs no account or key, and stores nothing. It speaks MCP over HTTP at <code>{MCP_URL}</code> and offers three tools:
     <code>list_calculators</code>, <code>describe_calculator</code> (inputs, defaults and units) and <code>calculate</code>.
   </p>
-  <CopyField id="agents-mcp" label="Server address" value={MCP_URL} copyLabel="Copy address" />
+  <CopyField id="agents-mcp" label="Server address" value={MCP_URL} />
   <CopyField id="agents-cmd" label="Claude Code, one command" value={MCP_SETUP.claudeCode} />
-  <CopyField
-    id="agents-json"
-    label="Clients that read an mcpServers file (key names vary by client, the address is what matters)"
-    value={MCP_SETUP.json}
-    multiline
-  />
+  <CopyField id="agents-json" label="Clients that read an mcpServers file (key names vary by client, the address is what matters)" value={MCP_SETUP.json} />
 
   <h2>Read the site without a browser</h2>
   <ul>
