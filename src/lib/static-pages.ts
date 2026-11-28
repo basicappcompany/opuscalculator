@@ -24,7 +24,7 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   {
     path: '/about/',
     label: 'About',
-    title: 'About Opus Calculator: exact calculators for people and AI agents',
+    title: 'About Opus Calculator: calculators that show their working',
     description: 'Who runs Opus Calculator, why it exists, what the site promises, and how each calculator is built and tested.',
     footer: true,
   },

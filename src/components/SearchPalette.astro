@@ -1,5 +1,5 @@
 ---
-// Site search: a button in the header (and the "/" key) opens a dialog that filters the published calculators as you type.
+// Site search: a button in the header (and the "/" key or Ctrl/Cmd+K) opens a dialog that filters the published calculators as you type.
 // The index is /calculators.json, fetched on first open, so a visitor who never searches downloads nothing extra. Published
 // calculators only (CLAUDE.md rule 6), because that file lists only those.
 ---
@@ -22,7 +22,7 @@
 
 <dialog
   data-search-dialog
-  aria-label="Search calculators"
+  aria-label="Search calculators and commands"
   class="opus-dialog m-auto mt-16 w-full max-w-xl overflow-hidden rounded-lg border border-border bg-card p-0 text-fg shadow-md backdrop:bg-fg/40 backdrop:backdrop-blur-sm max-sm:mt-0 max-sm:max-w-none max-sm:rounded-t-none"
 >
   <div class="border-b border-border p-3">
@@ -33,15 +33,60 @@
       id="site-search"
       type="search"
       autocomplete="off"
-      placeholder="Search calculators, e.g. mortgage, BMI, percentage"
+      placeholder="Search calculators or type a command"
       class="block w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-base text-fg"
       data-search-input
     />
   </div>
   <ul class="max-h-[60vh] overflow-y-auto p-2" data-search-results></ul>
   <p class="border-t border-border px-4 py-2 text-xs text-muted" data-search-status role="status" aria-live="polite">
-    Type to search.
+    Type to search. Press ? for keyboard shortcuts.
   </p>
+</dialog>
+
+<dialog
+  data-shortcuts-dialog
+  aria-label="Keyboard shortcuts"
+  class="opus-dialog m-auto w-full max-w-sm overflow-hidden rounded-lg border border-border bg-card p-0 text-fg backdrop:bg-fg/40"
+>
+  <div class="flex items-center justify-between border-b border-border px-4 py-3">
+    <h2 class="text-lg">Keyboard shortcuts</h2>
+    <form method="dialog">
+      <button class="cursor-pointer rounded-sm px-2 py-1 text-sm text-muted hover:text-fg" aria-label="Close">
+        Esc
+      </button>
+    </form>
+  </div>
+  <dl class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 px-4 py-4 text-sm">
+    <dt>
+      <kbd class="rounded-sm border border-border px-1.5">/</kbd> <kbd class="rounded-sm border border-border px-1.5">Ctrl K</kbd>
+    </dt>
+    <dd>Search and commands</dd>
+    <dt>
+      <kbd class="rounded-sm border border-border px-1.5">?</kbd>
+    </dt>
+    <dd>This list</dd>
+    <dt>
+      <kbd class="rounded-sm border border-border px-1.5">t</kbd>
+    </dt>
+    <dd>Switch light or dark</dd>
+    <dt>
+      <kbd class="rounded-sm border border-border px-1.5">c</kbd>
+    </dt>
+    <dd>Copy the result</dd>
+    <dt>
+      <kbd class="rounded-sm border border-border px-1.5">s</kbd>
+    </dt>
+    <dd>Share the result</dd>
+    <dt>
+      <kbd class="rounded-sm border border-border px-1.5">r</kbd>
+    </dt>
+    <dd>Clear all changes</dd>
+    <dt>
+      <kbd class="rounded-sm border border-border px-1.5">h</kbd>
+    </dt>
+    <dd>Go to the home page</dd>
+  </dl>
 </dialog>
 
 <script>
@@ -56,6 +101,18 @@
   const list = dialog?.querySelector<HTMLElement>('[data-search-results]');
   const status = dialog?.querySelector<HTMLElement>('[data-search-status]');
   let entries: Entry[] | null = null;
+  const shortcuts = document.querySelector<HTMLDialogElement>('[data-shortcuts-dialog]');
+  const click = (sel: string) => document.querySelector<HTMLElement>(sel)?.click();
+  const onPage = (sel: string) => !!document.querySelector(sel);
+  const commands = [
+    { title: 'Switch light or dark', keys: 't', run: () => click('#theme-toggle'), when: () => true },
+    { title: 'Copy the result', keys: 'c', run: () => click('.result-card button[aria-label="Copy results"]'), when: () => onPage('.result-card') },
+    { title: 'Share the result', keys: 's', run: () => click('[data-toolbar="share-result"]'), when: () => onPage('[data-toolbar="share-result"]') },
+    { title: 'Clear all changes', keys: 'r', run: () => click('[data-toolbar="reset"]'), when: () => onPage('[data-toolbar="reset"]') },
+    { title: 'Use this calculator with AI', keys: '', run: () => click('[data-open="ai"]'), when: () => onPage('[data-open="ai"]') },
+    { title: 'Go to the home page', keys: 'h', run: () => location.assign('/'), when: () => true },
+    { title: 'Keyboard shortcuts', keys: '?', run: () => shortcuts?.showModal(), when: () => true },
+  ];
 
   async function load(): Promise<Entry[]> {
     if (entries) return entries;
@@ -92,7 +149,30 @@
           .sort((a, b) => b.s - a.s)
           .slice(0, 8)
       : all.slice(0, 8).map((e) => ({ e, s: 1 }));
+    const cmds = commands.filter((c) => c.when() && terms.every((t) => c.title.toLowerCase().includes(t)));
     list.replaceChildren(
+      ...cmds.map((c) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className =
+          'flex w-full cursor-pointer items-baseline justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent';
+        const t = document.createElement('span');
+        t.textContent = c.title;
+        b.append(t);
+        if (c.keys) {
+          const k = document.createElement('kbd');
+          k.className = 'rounded-sm border border-border px-1.5 text-xs text-muted';
+          k.textContent = c.keys;
+          b.append(k);
+        }
+        b.addEventListener('click', () => {
+          dialog.close();
+          c.run();
+        });
+        li.append(b);
+        return li;
+      }),
       ...hits.map(({ e }) => {
         const li = document.createElement('li');
         const a = document.createElement('a');
@@ -110,8 +190,8 @@
       }),
     );
     status.textContent = terms.length
-      ? hits.length
-        ? `${hits.length} result${hits.length === 1 ? '' : 's'}`
+      ? hits.length + cmds.length
+        ? `${hits.length + cmds.length} result${hits.length + cmds.length === 1 ? '' : 's'}`
         : 'No calculator matches that yet.'
       : 'Type to search.';
   }
@@ -125,22 +205,36 @@
   document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
   input?.addEventListener('input', () => void render());
   input?.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter') list?.querySelector<HTMLAnchorElement>('a')?.click();
-    if (ev.key === 'ArrowDown') list?.querySelector<HTMLAnchorElement>('a')?.focus();
+    if (ev.key === 'Enter') list?.querySelector<HTMLElement>('a, button')?.click();
+    if (ev.key === 'ArrowDown') list?.querySelector<HTMLElement>('a, button')?.focus();
   });
   list?.addEventListener('keydown', (ev) => {
     const a = document.activeElement as HTMLElement;
-    if (ev.key === 'ArrowDown') (a.closest('li')?.nextElementSibling?.querySelector('a') as HTMLElement | null)?.focus();
-    if (ev.key === 'ArrowUp') ((a.closest('li')?.previousElementSibling?.querySelector('a') as HTMLElement | null) ?? input)?.focus();
+    if (ev.key === 'ArrowDown') (a.closest('li')?.nextElementSibling?.querySelector('a, button') as HTMLElement | null)?.focus();
+    if (ev.key === 'ArrowUp') ((a.closest('li')?.previousElementSibling?.querySelector('a, button') as HTMLElement | null) ?? input)?.focus();
   });
   dialog?.addEventListener('click', (ev) => {
     if (ev.target === dialog) dialog.close();
   });
   document.addEventListener('keydown', (ev) => {
     const t = ev.target as HTMLElement;
-    if (ev.key === '/' && !ev.metaKey && !ev.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable) {
+    if (ev.altKey) return;
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
       open();
+      return;
+    }
+    if (ev.metaKey || ev.ctrlKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable || document.querySelector('dialog[open]')) return;
+    if (ev.key === '/') {
+      ev.preventDefault();
+      open();
+      return;
+    }
+    const cmd = commands.find((c) => c.keys === ev.key && c.when());
+    if (cmd) {
+      ev.preventDefault();
+      cmd.run();
     }
   });
 </script>
