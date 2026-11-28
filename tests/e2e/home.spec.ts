@@ -6,7 +6,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 test('the home page leads with the agent-first promise, search and the MCP address', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Exact calculators for people and AI agents');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Calculators that show their working');
   await expect(page.locator('#home-mcp')).toHaveText('https://opuscalculator.com/mcp');
   await expectNoAxeViolations(page);
 });
@@ -42,4 +42,20 @@ test('the MCP address can be copied from the home page and from /agents', async 
     await expect(button).toHaveAttribute('data-copied', 'true');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://opuscalculator.com/mcp');
   }
+});
+
+test('keyboard: Ctrl+K opens commands, ? lists shortcuts, t switches theme, h goes home', async ({ page }) => {
+  await page.goto('/calculators/mortgage-calculator/');
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog', { name: /Search calculators and commands/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Switch light or dark/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('?');
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const before = await page.locator('html').getAttribute('data-theme');
+  await page.keyboard.press('t');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? '');
+  await page.keyboard.press('h');
+  await expect(page).toHaveURL(/\/$/);
 });
