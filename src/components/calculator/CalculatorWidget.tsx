@@ -88,7 +88,7 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
       .map((n) => config.outputs.find((o) => o.name === n))
       .filter((o): o is NonNullable<typeof o> => !!o);
     const rows = [{ label: 'Your numbers', over: {} as Record<string, unknown> }, ...config.compare.map((c) => ({ label: c.label, over: c.change(working) }))];
-    setCompareHead(cols.map((c) => c.label));
+    setCompareHead(cols.map((c) => c.label.replace(/ *\(.*?\) *$/, '')));
     setCompare(
       rows.map((r) => {
         const out = withCurrency(currencyRef.current, () => config.calculate({ ...working, ...r.over }));
@@ -543,14 +543,14 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
         <div className="lg:col-span-2">
           <h2 className="mb-2 text-lg">What if?</h2>
           <div tabIndex={0} role="region" aria-label="What if, scrollable table" className="overflow-x-auto border-y border-border">
-            <table className="w-full min-w-max text-left text-sm">
+            <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr>
-                  <th scope="col" className="p-3 font-semibold">
+                  <th scope="col" className="p-2 align-bottom font-semibold sm:p-3">
                     Scenario
                   </th>
                   {compareHead.map((h) => (
-                    <th key={h} scope="col" className="p-3 font-semibold">
+                    <th key={h} scope="col" className="p-2 align-bottom font-semibold sm:p-3">
                       {h}
                     </th>
                   ))}
@@ -559,11 +559,11 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
               <tbody className="divide-y divide-border">
                 {compare.map((r, i) => (
                   <tr key={r.label} className={i === 0 ? 'font-semibold' : undefined}>
-                    <th scope="row" className="p-3 font-medium">
+                    <th scope="row" className="p-2 font-medium sm:p-3">
                       {r.label}
                     </th>
                     {r.cells.map((c, j) => (
-                      <td key={compareHead[j]} className="p-3 tabular-nums">
+                      <td key={compareHead[j]} className="p-2 tabular-nums sm:p-3">
                         {c}
                       </td>
                     ))}

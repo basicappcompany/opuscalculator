@@ -33,7 +33,7 @@ const { more: rest } = leadIntro(config.intro);
 
   {scenarios && <ScenarioTable table={scenarios} heading="Quick reference" intro="Common values worked out for you." />}
 
-  <AdSlot />
+  <AdSlot place="below the calculator" />
 
   {rest && (
     <section aria-labelledby="about-heading" class="prose-calc mt-8 max-w-3xl">
@@ -58,6 +58,8 @@ const { more: rest } = leadIntro(config.intro);
   </div>
 
   <References config={config} />
+
+  <AdSlot place="after the sources" />
   <FaqAccordion faq={config.faq} />
   <RelatedCalculators links={related} variant="grid" />
 </article>

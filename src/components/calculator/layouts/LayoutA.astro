@@ -31,7 +31,7 @@ const { more: rest } = leadIntro(config.intro);
 
   <Disclaimer category={config.category} lastUpdated={config.lastUpdated} />
 
-  <AdSlot />
+  <AdSlot place="below the calculator" />
 
   <section aria-labelledby="how-heading" class="mt-10">
     <h2 id="how-heading" class="mb-3 text-xl font-bold">
@@ -57,6 +57,8 @@ const { more: rest } = leadIntro(config.intro);
     />
   )}
 
+  <AdSlot place="between the explanations" />
+
   {rest && (
     <section aria-labelledby="plain-heading" class="prose-calc mt-10 max-w-3xl">
       <h2 id="plain-heading">In plain English</h2>
@@ -66,5 +68,8 @@ const { more: rest } = leadIntro(config.intro);
 
   <References config={config} />
   <FaqAccordion faq={config.faq} />
+
+  <AdSlot place="after the questions" />
+
   <RelatedCalculators links={related} variant="grid" />
 </article>

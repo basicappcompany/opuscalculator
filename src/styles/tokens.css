@@ -75,8 +75,9 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --space-16: 4rem;
-  /* Reserved height of the one ad slot, so nothing shifts when an ad arrives. */
+  /* Reserved height of an ad slot (a rectangle in the flow; the rail unit is taller), so nothing shifts when an ad arrives. */
   --size-ad-slot: 15.625rem;
+  --size-ad-rail: 37.5rem;
   --size-touch: 2.75rem;
   color-scheme: light;
 }
