@@ -28,6 +28,8 @@ const action =
   'inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border-strong bg-card px-3 text-sm font-medium text-fg transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const primary =
   'inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md bg-accent px-4 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const copyIcon =
+  'inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border-strong text-muted transition-colors hover:bg-accent-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const ghost =
   'inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-accent-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const dialog =
@@ -292,8 +294,17 @@ const icon = {
         </label>
         <textarea id={`ai-prompt-${config.slug}`} readonly rows="4" class={field} data-ai-prompt>{prompt}</textarea>
         <div class="mt-2 flex flex-wrap items-center gap-2">
-          <button type="button" class={primary} data-copy-from={`ai-prompt-${config.slug}`}>
-            <span data-label>Copy prompt</span>
+          <button type="button" class={copyIcon} data-copy-from={`ai-prompt-${config.slug}`} title="Copy" aria-label="Copy prompt">
+            <svg {...icon} data-icon="copy">
+              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+              <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+            </svg>
+            <svg {...icon} data-icon="done" hidden>
+              <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
+            <span data-label class="sr-only">
+              Copy prompt
+            </span>
           </button>
           <p class="text-xs text-muted" data-ai-note>
             This prompt uses the calculator's default numbers. Change the inputs and it follows.
@@ -310,8 +321,17 @@ const icon = {
         </label>
         <div class="flex gap-2">
           <input id={`ai-url-${config.slug}`} readonly value={MCP_URL} class={`${field} font-mono`} />
-          <button type="button" class={action} data-copy-from={`ai-url-${config.slug}`}>
-            <span data-label>Copy address</span>
+          <button type="button" class={copyIcon} data-copy-from={`ai-url-${config.slug}`} title="Copy" aria-label="Copy address">
+            <svg {...icon} data-icon="copy">
+              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+              <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+            </svg>
+            <svg {...icon} data-icon="done" hidden>
+              <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
+            <span data-label class="sr-only">
+              Copy address
+            </span>
           </button>
         </div>
         <label for={`ai-cmd-${config.slug}`} class="mt-3 block text-sm text-muted">
@@ -319,16 +339,34 @@ const icon = {
         </label>
         <div class="mt-1 flex gap-2">
           <input id={`ai-cmd-${config.slug}`} readonly value={MCP_SETUP.claudeCode} class={`${field} font-mono`} />
-          <button type="button" class={action} data-copy-from={`ai-cmd-${config.slug}`}>
-            <span data-label>Copy</span>
+          <button type="button" class={copyIcon} data-copy-from={`ai-cmd-${config.slug}`} title="Copy" aria-label="Copy">
+            <svg {...icon} data-icon="copy">
+              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+              <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+            </svg>
+            <svg {...icon} data-icon="done" hidden>
+              <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
+            <span data-label class="sr-only">
+              Copy
+            </span>
           </button>
         </div>
         <label for={`ai-json-${config.slug}`} class="mt-3 block text-sm text-muted">
           Clients that read an mcpServers file (key names vary by client; the address is what matters)
         </label>
         <textarea id={`ai-json-${config.slug}`} readonly rows="7" class={`${field} mt-1 font-mono`}>{MCP_SETUP.json}</textarea>
-        <button type="button" class={`${action} mt-2`} data-copy-from={`ai-json-${config.slug}`}>
-          <span data-label>Copy config</span>
+        <button type="button" class={`${copyIcon} mt-2`} data-copy-from={`ai-json-${config.slug}`} title="Copy" aria-label="Copy config">
+          <svg {...icon} data-icon="copy">
+            <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+            <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+          </svg>
+          <svg {...icon} data-icon="done" hidden>
+            <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+          </svg>
+          <span data-label class="sr-only">
+            Copy config
+          </span>
         </button>
       </div>
       <div>
@@ -379,10 +417,16 @@ const icon = {
     const label = button.querySelector<HTMLElement>('[data-label]');
     const original = label?.textContent ?? '';
     if (label) label.textContent = done;
+    const iconCopy = button.querySelector<SVGElement>('[data-icon="copy"]');
+    const iconDone = button.querySelector<SVGElement>('[data-icon="done"]');
+    iconCopy?.setAttribute('hidden', '');
+    iconDone?.removeAttribute('hidden');
     const status = dialog.querySelector<HTMLElement>('[data-dialog-status]');
     if (status) status.textContent = message;
     setTimeout(() => {
       if (label) label.textContent = original;
+      iconDone?.setAttribute('hidden', '');
+      iconCopy?.removeAttribute('hidden');
       if (status) status.textContent = '';
     }, 2000);
   }
