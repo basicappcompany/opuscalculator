@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import JsonLd from '../../components/JsonLd.astro';
 import Breadcrumbs from '../../components/calculator/Breadcrumbs.astro';
 import CalculatorWidget from '../../components/calculator/CalculatorWidget';
+import AdSlot from '../../components/calculator/AdSlot.astro';
 import LayoutA from '../../components/calculator/layouts/LayoutA.astro';
 import LayoutB from '../../components/calculator/layouts/LayoutB.astro';
 import LayoutC from '../../components/calculator/layouts/LayoutC.astro';
@@ -56,17 +57,23 @@ const jsonLd = calculatorJsonLd(config, path, crumbs);
   <JsonLd slot="head" data={jsonLd} />
   <link slot="head" rel="alternate" type="text/markdown" href={markdownPath(config.slug)} title="Markdown copy of this calculator" />
   <Breadcrumbs items={crumbs} />
-  {layout === 'A' ? (
-    <LayoutA config={config} scenarios={scenarios} related={related}>
-      <CalculatorWidget slot="widget" client:load spec={spec} variant={WIDGET_VARIANT[layout]} />
-    </LayoutA>
-  ) : layout === 'B' ? (
-    <LayoutB config={config} related={related}>
-      <CalculatorWidget slot="widget" client:load spec={spec} variant={WIDGET_VARIANT[layout]} />
-    </LayoutB>
-  ) : (
-    <LayoutC config={config} scenarios={scenarios} related={related}>
-      <CalculatorWidget slot="widget" client:load spec={spec} variant={WIDGET_VARIANT[layout]} />
-    </LayoutC>
-  )}
+  <div class="rails">
+    <AdSlot size="side" place="left margin" />
+    <div class="min-w-0">
+      {layout === 'A' ? (
+        <LayoutA config={config} scenarios={scenarios} related={related}>
+          <CalculatorWidget slot="widget" client:load spec={spec} variant={WIDGET_VARIANT[layout]} />
+        </LayoutA>
+      ) : layout === 'B' ? (
+        <LayoutB config={config} related={related}>
+          <CalculatorWidget slot="widget" client:load spec={spec} variant={WIDGET_VARIANT[layout]} />
+        </LayoutB>
+      ) : (
+        <LayoutC config={config} scenarios={scenarios} related={related}>
+          <CalculatorWidget slot="widget" client:load spec={spec} variant={WIDGET_VARIANT[layout]} />
+        </LayoutC>
+      )}
+    </div>
+    <AdSlot size="side" place="right margin" />
+  </div>
 </BaseLayout>
