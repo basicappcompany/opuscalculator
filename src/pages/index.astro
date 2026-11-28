@@ -19,7 +19,7 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
 >
   <section class="mx-auto max-w-3xl py-6 text-center sm:py-10">
     <p class="text-sm font-semibold uppercase tracking-widest text-muted">Free · Exact · Built for people and AI agents</p>
-    <h1 class="mt-6 text-4xl font-normal leading-tight sm:text-6xl">
+    <h1 class="mt-6 text-4xl font-normal leading-tight sm:text-5xl">
       Exact calculators for <em class="text-accent">people and AI agents</em>
     </h1>
     <p class="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted">
@@ -53,8 +53,8 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
             href={hubPathFor(h.category)}
             class="flex h-full items-baseline justify-between gap-4 border-t border-border py-4 transition-colors hover:text-accent-strong"
           >
-            <span class="block font-display text-2xl">{CATEGORY_LABELS[h.category]} calculators</span>
-            <span class="block text-sm text-muted">
+            <span class="block text-base font-semibold">{CATEGORY_LABELS[h.category]} calculators</span>
+            <span class="block whitespace-nowrap text-sm text-muted">
               {getCalculatorsByCategory(h.category).length} {getCalculatorsByCategory(h.category).length === 1 ? 'calculator' : 'calculators'}
             </span>
           </a>

@@ -26,6 +26,7 @@ html {
   scroll-behavior: smooth;
 }
 html {
+  font-variant-numeric: tabular-nums;
   font-feature-settings: 'kern', 'liga';
   -webkit-font-smoothing: antialiased;
 }
@@ -80,13 +81,16 @@ body {
   font-size: 0.9em;
 }
 
-/* The result card: no box. One ink rule, the answer in large serif figures, the working ruled beneath it. */
+/* The result card: a readout. A signal-colour top edge, the answer in large figures, the working ruled beneath it. */
 .result-card {
   position: relative;
   overflow: hidden;
-  padding: var(--space-6) 0 0;
+  padding: var(--space-4);
   color: var(--color-fg);
-  border-top: 1px solid var(--color-fg);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
 }
 .result-card > * {
   position: relative;
@@ -113,8 +117,8 @@ body {
   background: var(--color-accent);
 }
 .result-card .result-value {
-  font-family: var(--font-display);
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.02em;
   transition: opacity 0.2s;
@@ -246,5 +250,29 @@ body {
   .ledger-row {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
+  }
+}
+
+/* Instrument layout (the site layout since 28 Nov): a working tool. Inputs and result sit side by side and the result
+   stays in view while you scroll; on a phone the result follows the inputs. */
+main {
+  max-width: 76rem;
+}
+article > header h1 {
+  font-size: var(--text-2xl);
+}
+#calculator {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-4);
+}
+@media (min-width: 64rem) {
+  #calculator {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  #calculator .result-card {
+    position: sticky;
+    top: 5rem;
   }
 }
