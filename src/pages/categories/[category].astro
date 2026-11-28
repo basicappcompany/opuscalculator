@@ -7,6 +7,8 @@ import Breadcrumbs from '../../components/calculator/Breadcrumbs.astro';
 import type { HubContent } from '../../content/categories/types';
 import { CATEGORY_LABELS } from '../../lib/categories';
 import { getRenderableHubs, hubPathFor } from '../../lib/hubs';
+import AdSlot from '../../components/calculator/AdSlot.astro';
+import { hubAdCount } from '../../config/ads';
 import { getCalculatorsByCategory } from '../../lib/registry';
 import { hubJsonLd } from '../../lib/seo';
 import type { CalculatorConfig } from '../../lib/types';
@@ -51,6 +53,8 @@ for (const [key, items] of [...bySub].sort(([a], [b]) => (a < b ? -1 : 1))) {
   } else groups.push({ label: groups.length ? `More ${label.toLowerCase()} calculators` : `${label} calculators`, items: sorted });
 }
 
+// Ads only on a hub with enough on it (ads.ts: hubAdCount); today every hub is below that, so none shows yet.
+const adCount = hubAdCount(published.length);
 const featured = hub.featured.filter((f) => bySlug.has(f.slug));
 const guide = hub.guide.filter((g) => bySlug.has(g.slug));
 
@@ -111,6 +115,8 @@ const jsonLd = hubJsonLd(
       ))}
     </section>
 
+    {adCount > 0 && <AdSlot kind="hub" place="below the calculator list" />}
+
     {featured.length > 0 && (
       <section aria-labelledby="popular-heading" class="mt-10">
         <h2 id="popular-heading" class="mb-3 text-xl font-bold">
@@ -149,6 +155,8 @@ const jsonLd = hubJsonLd(
         </ul>
       </section>
     )}
+
+    {adCount > 1 && <AdSlot kind="hub" place="before the guide text" />}
 
     <div class="prose-calc mt-10">
       {hub.sections.map((s) => (

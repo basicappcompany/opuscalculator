@@ -139,7 +139,7 @@ describe('secret leak scan (Prompt 15, step 3)', () => {
   it('flags a PUBLIC_ variable with a secret-looking name', () => {
     expect(checkPublicVars({ PUBLIC_API_KEY: 'x' }, '')).toHaveLength(1);
     expect(checkPublicVars({}, 'PUBLIC_SECRET_THING=')).toHaveLength(1);
-    expect(checkPublicVars({ PUBLIC_AD_SCRIPT_URL: 'x' }, 'PUBLIC_AD_SCRIPT_URL=')).toEqual([]);
+    expect(checkPublicVars({ PUBLIC_ADS_DISABLED: 'true' }, 'PUBLIC_ADS_DISABLED=')).toEqual([]);
   });
 
   it('.env.example lists every variable the code reads and holds no values for secrets', () => {
@@ -151,7 +151,7 @@ describe('secret leak scan (Prompt 15, step 3)', () => {
       'PLAUSIBLE_DOMAIN',
       'SEARCH_CONSOLE_CREDENTIALS',
       'PROMOTION_GATE_SKIP',
-      'PUBLIC_AD_SCRIPT_URL',
+      'PUBLIC_ADS_DISABLED',
     ]) {
       expect(example, name).toMatch(new RegExp(`^${name}=`, 'm'));
     }

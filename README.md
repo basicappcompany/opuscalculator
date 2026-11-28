@@ -87,17 +87,17 @@ Pruning and deleting: `npm run prune -- --write` records pages for noindex (they
 
 ## Environment variables
 
-| Variable                     | Purpose                                                                                  |
-| :--------------------------- | :--------------------------------------------------------------------------------------- |
-| `COHORT_1_PUBLISHED`         | Defaults to `true`. Read in `src/config/rollout.ts`.                                     |
-| `COHORT_2_PUBLISHED`         | Defaults to `false`. Do not set it until the promotion gate is met (`CLAUDE.md` rule 5). |
-| `COHORT_3_PUBLISHED`         | Defaults to `false`.                                                                     |
-| `PLAUSIBLE_DOMAIN`           | If set, the base layout adds one Plausible script tag. Unset means no analytics.         |
-| `NODE_VERSION`               | Cloudflare Pages only: set to `22`.                                                      |
-| `PUBLIC_AD_SCRIPT_URL`       | If set, the deferred ad loader injects this script. Unset means an empty placeholder.    |
-| `SEARCH_CONSOLE_CREDENTIALS` | Service account JSON for `npm run indexation`. Your machine only; never committed.       |
-| `SEARCH_CONSOLE_SITE`        | Search Console property, default `https://opuscalculator.com/`.                          |
-| `PROMOTION_GATE_SKIP`        | `local-only` skips the promotion gate for a test build; ignored on CI and Cloudflare.    |
+| Variable                     | Purpose                                                                                                                     |
+| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
+| `COHORT_1_PUBLISHED`         | Defaults to `true`. Read in `src/config/rollout.ts`.                                                                        |
+| `COHORT_2_PUBLISHED`         | Defaults to `false`. Do not set it until the promotion gate is met (`CLAUDE.md` rule 5).                                    |
+| `COHORT_3_PUBLISHED`         | Defaults to `false`.                                                                                                        |
+| `PLAUSIBLE_DOMAIN`           | If set, the base layout adds one Plausible script tag. Unset means no analytics.                                            |
+| `NODE_VERSION`               | Cloudflare Pages only: set to `22`.                                                                                         |
+| `PUBLIC_ADS_DISABLED`        | `true` turns every ad slot back into an empty placeholder (the kill switch). The ad network ids are in `src/config/ads.ts`. |
+| `SEARCH_CONSOLE_CREDENTIALS` | Service account JSON for `npm run indexation`. Your machine only; never committed.                                          |
+| `SEARCH_CONSOLE_SITE`        | Search Console property, default `https://opuscalculator.com/`.                                                             |
+| `PROMOTION_GATE_SKIP`        | `local-only` skips the promotion gate for a test build; ignored on CI and Cloudflare.                                       |
 
 `.env.example` lists every variable the code reads, names only; never put a real value in it. Anything prefixed `PUBLIC_` is visible to every visitor. The flags are applied by `isPublished()` in `src/lib/registry.ts`: a page is live when `publish` is true and its tier's flag is on, and `rollout.ts` refuses to start a build that turns on cohort 2 or 3 without the promotion gate. The canonical host is written in `astro.config.mjs` and `src/lib/seo.ts`, not read from the environment.
 
@@ -118,7 +118,7 @@ Connected and live since 27 Nov 2026 (tracker items 9.6 to 9.10). The project `o
 - `public/_headers` becomes the response headers (security headers and long caching for hashed assets).
 - `SITE_URL` appears in the plan's Appendix A but nothing reads it: the address is written in `astro.config.mjs` and `src/lib/seo.ts`. Setting it on Cloudflare does nothing.
 - Cloudflare bills build minutes. With the repository public you can turn off preview builds for branches other than `main` (Settings, Builds, Branch control) if you do not use previews.
-- Do not set `PUBLIC_AD_SCRIPT_URL` until an ad network is chosen (12.11) and `/privacy` and the CSP are updated for it.
+- Do not fill in `src/config/ads.ts` until an ad network is approved (12.11) and `/privacy`, the CSP and `public/ads.txt` are updated for it: `docs/ADS_SETUP.md` has the steps.
 - The custom domain is `opuscalculator.com` (`CNAME @` to `opuscalculator.pages.dev`). `www.opuscalculator.com` is not a Pages domain: a Cloudflare Single Redirect rule named "Redirect www to apex" (request URL `*://www.*`, target `https://${2}`, 301) sends every www request to the same path on the apex, and the `www` DNS record must stay proxied for the rule to apply.
 - If a page shows old registrar or parking content after a DNS change, purge the cache (Caching, Configuration, Purge Everything). Cloudflare cached the parking `robots.txt` for 4 hours on 27 Nov.
 

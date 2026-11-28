@@ -356,7 +356,7 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
           </div>
         )}
 
-        <div className={cn('gap-4', inline ? cn('grid', spec.inputs.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3') : 'space-y-4')}>
+        <div className={cn(inline ? 'few-inputs' : 'space-y-4')}>
           {spec.inputs.map((input) => {
             const error = errors[input.name];
             const solving = solveName === input.name;

@@ -262,7 +262,7 @@ body {
   }
 }
 
-/* Calculator layout: inputs and result side by side; the result stays in view while you scroll, and on a phone it follows the inputs. */
+/* Calculator layout: inputs and result side by side (the result stays where it is as you scroll); on a phone it follows the inputs. */
 .page-wrap {
   width: 100%;
   max-width: 120rem;
@@ -280,10 +280,6 @@ article > header h1 {
 @media (min-width: 64rem) {
   #calculator {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  }
-  #calculator .result-card {
-    position: sticky;
-    top: 5rem;
   }
 }
 
@@ -497,8 +493,8 @@ article > header h1 {
   }
 }
 
-/* The page with ad rails: on a very wide screen (zoomed out to 50 to 67 percent, or a big monitor) a tall ad unit sits in each
-   side margin and stays in view while you scroll. Below that width the side units are not rendered at all. */
+/* The page with ad rails: from 80rem wide (a 1280 pixel screen at 100 percent zoom, a bigger screen at 125 percent or less) a tall
+   ad unit sits in each side margin and stays in view while you scroll. Below that width the side units are not shown. */
 .rails {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -506,7 +502,7 @@ article > header h1 {
 .ad-side {
   display: none;
 }
-@media (min-width: 90rem) {
+@media (min-width: 80rem) {
   .rails {
     grid-template-columns: 10rem minmax(0, 1fr) 10rem;
     gap: var(--space-6);
@@ -545,4 +541,12 @@ article > header h1 {
 }
 .copy-code {
   font-size: clamp(0.6875rem, calc((100cqw - 4.5rem) / (var(--chars) * 0.62)), 0.875rem);
+}
+
+/* Inputs of a tool with few inputs sit in a row, as many per row as fit (each at least 13rem wide, so a long dropdown label is
+   never cut off), whatever the screen or the zoom. */
+.few-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-4);
 }
