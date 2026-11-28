@@ -299,7 +299,10 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
       id="calculator"
       tabIndex={-1}
       aria-label="Calculator"
-      className={cn('scroll-mt-20 rounded-lg border border-border bg-card focus:outline-none', variant === 'split' && 'grid grid-cols-1 gap-6 lg:grid-cols-2')}
+      className={cn(
+        'scroll-mt-20 rounded-lg border-2 border-border-strong bg-card shadow-md focus:outline-none',
+        variant === 'split' && 'grid grid-cols-1 gap-6 lg:grid-cols-2',
+      )}
     >
       <form
         className="space-y-4"

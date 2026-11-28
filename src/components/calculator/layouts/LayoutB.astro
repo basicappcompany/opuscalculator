@@ -40,7 +40,7 @@ const formulaHtml = config.formulaLatex ? renderLatex(config.formulaLatex, true)
             tabindex="0"
             role="region"
             aria-label="The formula, scrollable"
-            class="overflow-x-auto border-y border-border py-4 text-lg"
+            class="overflow-x-auto p-4 text-lg rounded-lg border-2 border-border-strong bg-card shadow-md"
             set:html={formulaHtml}
           />
         )}
@@ -64,7 +64,7 @@ const formulaHtml = config.formulaLatex ? renderLatex(config.formulaLatex, true)
         <h2 id="example-heading" class="mb-3 text-xl font-bold">
           Worked example
         </h2>
-        <p class="border-l border-border-strong pl-4 leading-relaxed">{config.workedExample}</p>
+        <p class="rounded-lg border-2 border-border-strong bg-accent-soft p-4 leading-relaxed">{config.workedExample}</p>
       </section>
 
       {rest && (

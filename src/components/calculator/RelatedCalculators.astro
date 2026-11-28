@@ -7,7 +7,8 @@ interface Props {
 }
 const { links, variant = 'grid' } = Astro.props;
 const listClass = variant === 'list' ? 'space-y-2' : 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
-const linkClass = 'block border-t border-border py-3 font-medium text-fg hover:text-accent-strong';
+const linkClass =
+  'block rounded-md border-2 border-border-strong bg-card p-3 font-bold text-fg shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-accent-soft';
 const groups = [
   { id: 'start', heading: 'Start here', items: links.start },
   { id: 'siblings', heading: links.clusterLabel ? `More in ${links.clusterLabel.toLowerCase()}` : 'More in this category', items: links.siblings },

@@ -18,7 +18,7 @@ const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStrin
     <h2 id="sources-heading" class="mb-3 text-xl font-bold">
       Sources and method
     </h2>
-    <div class="border-t border-border pt-4 leading-relaxed text-muted">
+    <div class="p-4 leading-relaxed text-muted rounded-lg border-2 border-border-strong bg-card shadow-md">
       <p>Every number is worked out with exact decimal arithmetic, not floating point, and rounded only when it is shown.</p>
       {assumptions.length > 0 && (
         <>

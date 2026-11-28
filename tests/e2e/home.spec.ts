@@ -6,7 +6,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 test('the home page leads with the agent-first promise, search and the MCP address', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Calculators that show their working');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Do the maths\.\s*See the working\./);
   await expect(page.locator('#home-mcp')).toHaveText('https://opuscalculator.com/mcp');
   await expectNoAxeViolations(page);
 });

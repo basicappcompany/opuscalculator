@@ -31,29 +31,50 @@ const og = resolve('public/og-template.png');
 shot(pathToFileURL(resolve('scripts/brand/og-template.html')).href, og, 1200, 630);
 console.log('wrote', og);
 
-// The favicon.ico is drawn directly from the same shapes as public/logo-mark.svg (a gradient ring with three nodes), 4x4
-// supersampled, because a headless browser will not render a 48-pixel window. Modern browsers use favicon.svg; the ICO is the fallback.
+// The favicon.ico is drawn directly from the same shapes as public/logo-mark.svg (Opi, the mascot: a pink rounded body, three
+// beads, two eyes and a smile), 4x4 supersampled, because a headless browser will not render a 48-pixel window. Modern
+// browsers use favicon.svg; the ICO is the fallback.
 import { crc32, deflateSync } from 'node:zlib';
 
 const SIZE = 48;
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const stops = [hex('#ff4fa3'), hex('#7a5cff'), hex('#1fb6ff')];
-const ringColour = (t) => {
-  const p = Math.min(Math.max(t, 0), 1) * 2;
-  const i = Math.min(Math.floor(p), 1);
-  return stops[i].map((c, k) => c + (stops[i + 1][k] - c) * (p - i));
+const INK = hex('#1d1a3b');
+const disc = (cx, cy, r, fill, sw) => (x, y) => {
+  const d = Math.hypot(x - cx, y - cy);
+  if (d > r + sw / 2) return null;
+  return d <= r - sw / 2 ? fill : INK;
 };
-const dots = [
-  [52, 32, 7, hex('#ffb020')],
-  [22, 49.3, 7, hex('#12c2b0')],
-  [22, 14.7, 7, hex('#ff4fa3')],
+const body = (fill) => (x, y) => {
+  // rounded rectangle 10..110 x 22..110, corner radius 32, stroke 6 (centred on the edge)
+  const qx = Math.abs(x - 60) - (50 - 32);
+  const qy = Math.abs(y - 66) - (44 - 32);
+  const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 32;
+  if (d > 3) return null;
+  return d <= -3 ? fill : INK;
+};
+const smile = (x, y) => {
+  let best = 1e9;
+  for (let t = 0; t <= 1; t += 0.02) {
+    const px = (1 - t) ** 2 * 40 + 2 * t * (1 - t) * 60 + t * t * 80;
+    const py = (1 - t) ** 2 * 80 + 2 * t * (1 - t) * 98 + t * t * 80;
+    best = Math.min(best, Math.hypot(x - px, y - py));
+  }
+  return best <= 3 ? INK : null;
+};
+const layers = [
+  disc(40, 14, 8, hex('#ffc83d'), 5),
+  disc(60, 9, 8, hex('#2ed3a5'), 5),
+  disc(80, 14, 8, hex('#4db5ff'), 5),
+  body(hex('#ff4f8b')),
+  disc(42, 62, 8, INK, 0),
+  disc(78, 62, 8, INK, 0),
+  smile,
 ];
-// Colour and coverage of one point in the 64-unit logo space, or null when it is empty.
+// Colour of one point in the 120-unit logo space, or null when it is empty (later layers paint over earlier ones).
 const sample = (x, y) => {
-  for (const [cx, cy, r, c] of dots) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) return c;
-  const d = Math.hypot(x - 32, y - 32);
-  if (Math.abs(d - 20) <= 2.5) return ringColour((x + y) / 128);
-  return null;
+  let out = null;
+  for (const layer of layers) out = layer(x, y) ?? out;
+  return out;
 };
 const rgba = Buffer.alloc(SIZE * SIZE * 4);
 const SS = 4;
@@ -65,7 +86,7 @@ for (let y = 0; y < SIZE; y++) {
       n = 0;
     for (let sy = 0; sy < SS; sy++)
       for (let sx = 0; sx < SS; sx++) {
-        const c = sample(((x + (sx + 0.5) / SS) * 64) / SIZE, ((y + (sy + 0.5) / SS) * 64) / SIZE);
+        const c = sample(((x + (sx + 0.5) / SS) * 120) / SIZE, ((y + (sy + 0.5) / SS) * 120) / SIZE);
         if (c) {
           r += c[0];
           g += c[1];
