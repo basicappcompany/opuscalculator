@@ -1,35 +1,65 @@
 ---
 /**
- * A read-only value with a Copy button: the MCP address, the Claude Code command and the mcpServers JSON on the home
- * page and /agents. The value is in the HTML, so it can be selected without JavaScript; the button needs the clipboard.
+ * A value in a code block with an icon-only Copy button in its corner: the MCP address, the Claude Code command and the
+ * mcpServers JSON on the home page and /agents. The value is plain text in the HTML, so it can be selected without
+ * JavaScript; the button needs the clipboard.
  */
 interface Props {
   id: string;
   label: string;
   value: string;
-  multiline?: boolean;
-  copyLabel?: string;
 }
-const { id, label, value, multiline = false, copyLabel = 'Copy' } = Astro.props;
-const field = 'block w-full min-w-0 rounded-md border border-border-strong bg-card px-3 py-2 font-mono text-sm text-fg';
+const { id, label, value } = Astro.props;
 ---
 
-<div class="mt-4 max-w-2xl" data-copyfield>
-  <label for={id} class="block text-sm font-medium">
+<div class="mt-6 max-w-2xl" data-copyfield>
+  <p id={`${id}-label`} class="text-sm text-muted">
     {label}
-  </label>
-  <div class="mt-1 flex items-start gap-2">
-    {multiline ? (
-      <textarea id={id} readonly rows={value.split('\n').length} class={field}>{value}</textarea>
-    ) : (
-      <input id={id} readonly value={value} class={field} />
-    )}
+  </p>
+  <div class="relative mt-2">
+    <pre
+      id={id}
+      tabindex="0"
+      aria-labelledby={`${id}-label`}
+      class="overflow-x-auto rounded-sm border border-border py-3 pl-4 pr-14 font-mono text-sm leading-relaxed text-fg"
+    ><code>{value}</code></pre>
     <button
       type="button"
       data-copy-for={id}
-      class="inline-flex h-11 shrink-0 cursor-pointer items-center rounded-md border border-border-strong bg-card px-4 text-sm font-semibold text-fg hover:bg-accent-soft"
+      aria-label={`Copy: ${label}`}
+      title="Copy"
+      class="absolute right-2 top-2 grid size-9 cursor-pointer place-items-center rounded-sm text-muted hover:bg-accent-soft hover:text-fg"
     >
-      <span data-label>{copyLabel}</span>
+      <svg
+        data-icon="copy"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+        <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+      </svg>
+      <svg
+        data-icon="done"
+        hidden
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+      </svg>
     </button>
   </div>
   <p class="sr-only" role="status" data-copy-status></p>
@@ -38,24 +68,30 @@ const field = 'block w-full min-w-0 rounded-md border border-border-strong bg-ca
 <script>
   document.querySelectorAll<HTMLElement>('[data-copyfield]').forEach((box) => {
     const button = box.querySelector<HTMLButtonElement>('[data-copy-for]');
-    const source = box.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
+    const source = box.querySelector<HTMLElement>('pre');
     const status = box.querySelector<HTMLElement>('[data-copy-status]');
-    const label = button?.querySelector<HTMLElement>('[data-label]');
-    if (!button || !source || !label) return;
-    const original = label.textContent ?? 'Copy';
+    const copyIcon = button?.querySelector<SVGElement>('[data-icon="copy"]');
+    const doneIcon = button?.querySelector<SVGElement>('[data-icon="done"]');
+    if (!button || !source || !copyIcon || !doneIcon) return;
     button.addEventListener('click', async () => {
-      let done = 'Copied';
+      const text = source.textContent ?? '';
+      let copied = true;
       try {
-        await navigator.clipboard.writeText(source.value);
+        await navigator.clipboard.writeText(text);
       } catch {
-        source.focus();
-        source.select(); // clipboard blocked: leave the text selected so Ctrl+C works
-        done = 'Press Ctrl+C';
+        copied = false;
+        window.getSelection()?.selectAllChildren(source); // clipboard blocked: leave the text selected so Ctrl+C works
       }
-      label.textContent = done;
-      if (status) status.textContent = done === 'Copied' ? 'Copied to the clipboard' : 'Selected, press Ctrl+C to copy';
+      if (copied) {
+        copyIcon.setAttribute('hidden', '');
+        doneIcon.removeAttribute('hidden');
+        button.dataset.copied = 'true';
+      }
+      if (status) status.textContent = copied ? 'Copied to the clipboard' : 'Selected, press Ctrl+C to copy';
       setTimeout(() => {
-        label.textContent = original;
+        doneIcon.setAttribute('hidden', '');
+        copyIcon.removeAttribute('hidden');
+        delete button.dataset.copied;
         if (status) status.textContent = '';
       }, 2000);
     });

@@ -7,7 +7,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 test('the home page leads with the agent-first promise, search and the MCP address', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Exact calculators for people and AI agents');
-  await expect(page.getByLabel('MCP server address')).toHaveValue('https://opuscalculator.com/mcp');
+  await expect(page.locator('#home-mcp')).toHaveText('https://opuscalculator.com/mcp');
   await expectNoAxeViolations(page);
 });
 
@@ -29,7 +29,7 @@ test('the agents page explains the MCP set-up and is linked from the footer', as
   await page.getByRole('contentinfo').getByRole('link', { name: 'For AI agents' }).click();
   await expect(page).toHaveURL(/\/agents\//);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Opus Calculator for AI agents');
-  await expect(page.getByLabel('Claude Code, one command')).toHaveValue('claude mcp add --transport http opus-calculator https://opuscalculator.com/mcp');
+  await expect(page.locator('#agents-cmd')).toHaveText('claude mcp add --transport http opus-calculator https://opuscalculator.com/mcp');
   await expectNoAxeViolations(page);
 });
 
@@ -39,7 +39,7 @@ test('the MCP address can be copied from the home page and from /agents', async 
     await page.goto(path);
     const button = page.locator('[data-copy-for$="-mcp"]');
     await button.click();
-    await expect(button).toHaveText('Copied');
+    await expect(button).toHaveAttribute('data-copied', 'true');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://opuscalculator.com/mcp');
   }
 });

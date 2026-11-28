@@ -9,26 +9,26 @@
  */
 @theme static {
   /* Colour. Contrast: text on bg and card is at least 4.5:1, UI outlines at least 3:1 (see tests/design-tokens.test.ts). */
-  --color-bg: #f6f5f8;
-  --color-fg: #15111c;
-  --color-muted: #564f63;
+  --color-bg: #f8f8f6;
+  --color-fg: #171717;
+  --color-muted: #5f5f5c;
   --color-card: #ffffff;
-  --color-border: #e0dce6;
+  --color-border: #e3e3df;
   /* Outlines of controls (inputs, selects, buttons): at least 3:1 against the card, as WCAG 1.4.11 requires. */
-  --color-border-strong: #7b7488;
-  --color-accent: #b8175f;
+  --color-border-strong: #868682;
+  --color-accent: #171717;
   --color-accent-fg: #ffffff;
-  --color-accent-strong: #8c0e47;
-  --color-accent-soft: #fdeaf3;
-  --color-accent-2: #7a5cff;
+  --color-accent-strong: #000000;
+  --color-accent-soft: #efefeb;
+  --color-accent-2: #4a4a47;
   --color-danger: #c2262e;
   --color-danger-soft: #fdecee;
   --color-success: #0f7a4a;
   --color-warn: #8a5a00;
   --color-warn-soft: #fff6e0;
   /* The result card keeps one gradient and white text in both themes, so its contrast never depends on the theme. */
-  --color-hero-from: #1b1028;
-  --color-hero-to: #321448;
+  --color-hero-from: #171717;
+  --color-hero-to: #262626;
   --color-hero-fg: #ffffff;
 
   /* Type scale: six named steps. Other Tailwind sizes (text-xl, text-3xl, ...) keep their defaults. */
@@ -46,9 +46,9 @@
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
-  --shadow-md: 0 4px 14px rgb(15 23 42 / 0.08);
-  --shadow-lg: 0 16px 40px rgb(13 19 48 / 0.18);
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
 
   /* Fonts */
   --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
@@ -74,24 +74,24 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #0d0b12;
-    --color-fg: #efeaf5;
-    --color-muted: #aaa3b8;
-    --color-card: #16121e;
-    --color-border: #2f2a3b;
-    --color-border-strong: #857d96;
-    --color-accent: #ff6fb0;
-    --color-accent-fg: #0d0b12;
-    --color-accent-strong: #ffb3d6;
-    --color-accent-soft: #2a1427;
-    --color-accent-2: #a893ff;
+    --color-bg: #0e0e0e;
+    --color-fg: #ececea;
+    --color-muted: #a3a3a0;
+    --color-card: #141414;
+    --color-border: #2a2a29;
+    --color-border-strong: #7d7d7a;
+    --color-accent: #ececea;
+    --color-accent-fg: #0e0e0e;
+    --color-accent-strong: #ffffff;
+    --color-accent-soft: #1d1d1c;
+    --color-accent-2: #bdbdba;
     --color-danger: #ff8a90;
     --color-danger-soft: #3a1a20;
     --color-success: #4cd694;
     --color-warn: #f5c451;
     --color-warn-soft: #3a2f10;
-    --color-hero-from: #2a1238;
-    --color-hero-to: #3d1a52;
+    --color-hero-from: #262626;
+    --color-hero-to: #333333;
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-md: 0 4px 14px rgb(0 0 0 / 0.4);
     --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.5);
@@ -100,24 +100,24 @@
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #0d0b12;
-  --color-fg: #efeaf5;
-  --color-muted: #aaa3b8;
-  --color-card: #16121e;
-  --color-border: #2f2a3b;
-  --color-border-strong: #857d96;
-  --color-accent: #ff6fb0;
-  --color-accent-fg: #0d0b12;
-  --color-accent-strong: #ffb3d6;
-  --color-accent-soft: #2a1427;
-  --color-accent-2: #a893ff;
+  --color-bg: #0e0e0e;
+  --color-fg: #ececea;
+  --color-muted: #a3a3a0;
+  --color-card: #141414;
+  --color-border: #2a2a29;
+  --color-border-strong: #7d7d7a;
+  --color-accent: #ececea;
+  --color-accent-fg: #0e0e0e;
+  --color-accent-strong: #ffffff;
+  --color-accent-soft: #1d1d1c;
+  --color-accent-2: #bdbdba;
   --color-danger: #ff8a90;
   --color-danger-soft: #3a1a20;
   --color-success: #4cd694;
   --color-warn: #f5c451;
   --color-warn-soft: #3a2f10;
-  --color-hero-from: #2a1238;
-  --color-hero-to: #3d1a52;
+  --color-hero-from: #262626;
+  --color-hero-to: #333333;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 14px rgb(0 0 0 / 0.4);
   --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.5);

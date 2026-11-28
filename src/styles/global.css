@@ -33,7 +33,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -80,25 +80,13 @@ body {
   font-size: 0.9em;
 }
 
-/* The result card: a sheet of paper with the answer in large serif figures, the working ruled beneath it. */
+/* The result card: no box. One ink rule, the answer in large serif figures, the working ruled beneath it. */
 .result-card {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  padding: var(--space-6) 0 0;
   color: var(--color-fg);
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-md);
-}
-/* A fine strip in the logo's colours along the top edge: the only decoration on the card. */
-.result-card::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, #ff4fa3, #7a5cff, #1fb6ff);
-  pointer-events: none;
+  border-top: 1px solid var(--color-fg);
 }
 .result-card > * {
   position: relative;
@@ -133,7 +121,7 @@ body {
 }
 /* An invalid input: keep the last valid result, dim it, and tag it stale. */
 .result-card[data-stale='true'] .result-value {
-  opacity: 0.5;
+  opacity: 0.7;
 }
 .stale-tag {
   display: inline-block;
@@ -248,7 +236,7 @@ body {
 .ledger-label {
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 500;
+  font-weight: 400;
 }
 .ledger-field input {
   text-align: right;
@@ -256,7 +244,7 @@ body {
 }
 @media (max-width: 30rem) {
   .ledger-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
   }
 }
