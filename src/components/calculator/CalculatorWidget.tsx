@@ -45,6 +45,8 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
   const [targetValue, setTargetValue] = useState('');
   const [solveError, setSolveError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [compare, setCompare] = useState<{ label: string; cells: string[] }[] | null>(null);
+  const [compareHead, setCompareHead] = useState<string[]>([]);
   const [linkCopied, setLinkCopied] = useState(false);
 
   // Currency. `native` is what the server HTML is written in (absent: this calculator shows no money, so no selector).
@@ -66,7 +68,10 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
   useEffect(() => {
     let live = true;
     loadCalculatorConfig(spec.slug).then((c) => {
-      if (live) configRef.current = c;
+      if (live) {
+        configRef.current = c;
+        runCompare(c, spec.defaults);
+      }
     });
     return () => {
       live = false;
@@ -75,6 +80,22 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
       clearTimeout(linkTimer.current);
     };
   }, [spec.slug]);
+
+  // The "what if" rows: the visitor's numbers, then each change applied on top of them, all through the same calculate().
+  const runCompare = (config: CalculatorConfig, working: Values) => {
+    if (!config.compare?.length) return;
+    const cols = (config.compareOutputs ?? config.outputs.slice(0, 3).map((o) => o.name))
+      .map((n) => config.outputs.find((o) => o.name === n))
+      .filter((o): o is NonNullable<typeof o> => !!o);
+    const rows = [{ label: 'Your numbers', over: {} as Record<string, unknown> }, ...config.compare.map((c) => ({ label: c.label, over: c.change(working) }))];
+    setCompareHead(cols.map((c) => c.label));
+    setCompare(
+      rows.map((r) => {
+        const out = withCurrency(currencyRef.current, () => config.calculate({ ...working, ...r.over }));
+        return { label: r.label, cells: cols.map((c) => out[c.name] ?? '') };
+      }),
+    );
+  };
 
   const compute = useCallback(
     async (next: Values, solve: string, output: string, target: string) => {
@@ -102,6 +123,7 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
       if (Object.keys(nextErrors).length === 0 && !nextSolveError) {
         shownCurrency.current = currencyRef.current;
         setResults(withCurrency(currencyRef.current, () => config.calculate(working)));
+        runCompare(config, working);
       }
     },
     [spec.slug],
@@ -514,6 +536,41 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
           </span>
         </div>
       </div>
+      {compare && (
+        <div className="lg:col-span-2">
+          <h2 className="mb-2 text-lg">What if?</h2>
+          <div tabIndex={0} role="region" aria-label="What if, scrollable table" className="overflow-x-auto border-y border-border">
+            <table className="w-full min-w-max text-left text-sm">
+              <thead>
+                <tr>
+                  <th scope="col" className="p-3 font-semibold">
+                    Scenario
+                  </th>
+                  {compareHead.map((h) => (
+                    <th key={h} scope="col" className="p-3 font-semibold">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {compare.map((r, i) => (
+                  <tr key={r.label} className={i === 0 ? 'font-semibold' : undefined}>
+                    <th scope="row" className="p-3 font-medium">
+                      {r.label}
+                    </th>
+                    {r.cells.map((c, j) => (
+                      <td key={compareHead[j]} className="p-3 tabular-nums">
+                        {c}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
