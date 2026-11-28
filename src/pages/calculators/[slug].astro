@@ -32,7 +32,8 @@ const { config } = Astro.props;
 
 const layout = layoutFor(config.category);
 const spec = toWidgetSpec(config);
-const scenarios = scenarioTable(config);
+// A calculator with a live "what if" table shows that (inside its widget) instead of the fixed scenario table.
+const scenarios = config.compare?.length ? null : scenarioTable(config);
 const related = linksFor(config);
 const path = `/calculators/${config.slug}/`;
 const crumbs = [

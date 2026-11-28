@@ -124,3 +124,16 @@ describe('related links (rule 6: published pages only)', () => {
     expect(linkedCalculators(linksFor(bmi)).length).toBeGreaterThanOrEqual(4);
   });
 });
+
+describe('compare table', () => {
+  it('mortgage has a live compare table that starts with the visitor numbers and is built from calculate()', async () => {
+    const { compareTable } = await import('../src/lib/scenarios');
+    const { default: mortgage } = await import('../src/calculators/mortgage-calculator');
+    const { defaultInputs } = await import('../src/lib/calc-utils');
+    const t = compareTable(mortgage, defaultInputs(mortgage))!;
+    expect(t.rows[0]?.label).toBe('Your numbers');
+    expect(t.rows[0]?.cells[0]).toBe('$2,022.62');
+    expect(t.head[0]).toBe('Monthly payment');
+    expect(t.rows.length).toBeGreaterThan(3);
+  });
+});

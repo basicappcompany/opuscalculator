@@ -20,7 +20,7 @@ const { table, heading, intro } = Astro.props;
     aria-label={`${heading}, scrollable table`}
     class="overflow-x-auto rounded-lg border-2 border-border-strong bg-card shadow-md"
   >
-    <table class="w-full text-left text-xs sm:text-sm">
+    <table class="stack-table w-full text-left text-sm">
       <thead class="bg-accent-soft text-fg">
         <tr>
           <th scope="col" class="p-2 align-bottom font-semibold sm:p-3">
@@ -40,7 +40,9 @@ const { table, heading, intro } = Astro.props;
               {r.label}
             </th>
             {table.columns.map((c) => (
-              <td class="p-2 tabular-nums sm:p-3">{r.results[c.name]}</td>
+              <td class="p-2 tabular-nums sm:p-3" data-label={c.label}>
+                {r.results[c.name]}
+              </td>
             ))}
           </tr>
         ))}
