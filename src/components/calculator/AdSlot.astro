@@ -1,26 +1,35 @@
 ---
-// The one ad unit per page (CLAUDE.md). It sits after the calculator content and never above the fold.
-// The box reserves its height so nothing shifts when an ad arrives. No ad network is chosen yet, so
-// the loader only does anything when PUBLIC_AD_SCRIPT_URL is set; until then the slot stays an empty placeholder.
+// Ad units. A calculator page carries a few of them (owner decision, 28 Nov; before that it was one): below the tool, between
+// the explanations, after the questions and, in the side column, a tall one that stays in view. None sits above the calculator
+// or inside it, and none is ever focusable. Each box reserves its height so nothing shifts when an ad arrives. No ad network is
+// chosen yet, so the loader only does anything when PUBLIC_AD_SCRIPT_URL is set; until then the slots stay empty placeholders.
+interface Props {
+  /** rect: a rectangle in the flow. rail: a tall unit in the side column that sticks while you scroll. */
+  size?: 'rect' | 'rail';
+  /** Where the unit sits; it becomes part of the accessible name so every slot on a page is distinct. */
+  place?: string;
+}
+const { size = 'rect', place = 'in the page' } = Astro.props;
+const box = [
+  'flex items-center justify-center rounded-lg border-2 border-dashed border-border-strong text-xs uppercase tracking-wide text-muted',
+  size === 'rail' ? 'min-h-[var(--size-ad-rail)] lg:sticky lg:top-24' : 'my-8 min-h-[var(--size-ad-slot)]',
+].join(' ');
 const adScriptUrl = (import.meta.env.PUBLIC_AD_SCRIPT_URL as string | undefined) ?? '';
 ---
 
-<aside
-  aria-label="Advertisement"
-  data-ad-slot
-  data-ad-src={adScriptUrl}
-  class="my-8 flex min-h-[var(--size-ad-slot)] items-center justify-center rounded-lg border-2 border-dashed border-border-strong text-xs uppercase tracking-wide text-muted"
->
+<aside aria-label={`Advertisement, ${place}`} data-ad-slot data-ad-src={adScriptUrl} class={box}>
   Advertisement
 </aside>
 
 <script is:inline>
-  // Deferred load: wait for the page to finish loading (the calculator island is hydrated by then),
-  // then for the browser to be idle, then for the slot to come within 200px of the viewport.
+  // Deferred load, once per page: wait for the page to finish loading (the calculator island is hydrated by then), then for the
+  // browser to be idle, then for the first slot to come within 200px of the viewport.
   (function () {
-    var slot = document.querySelector('[data-ad-slot]');
-    var src = slot && slot.getAttribute('data-ad-src');
-    if (!slot || !src) return;
+    if (window.__opusAds) return;
+    window.__opusAds = true;
+    var slots = document.querySelectorAll('[data-ad-slot]');
+    var src = slots.length && slots[0].getAttribute('data-ad-src');
+    if (!src) return;
     function load() {
       var s = document.createElement('script');
       s.async = true;
@@ -42,7 +51,9 @@ const adScriptUrl = (import.meta.env.PUBLIC_AD_SCRIPT_URL as string | undefined)
         },
         { rootMargin: '200px' },
       );
-      io.observe(slot);
+      slots.forEach(function (s) {
+        io.observe(s);
+      });
     }
     function idle() {
       if ('requestIdleCallback' in window) requestIdleCallback(whenNear, { timeout: 4000 });

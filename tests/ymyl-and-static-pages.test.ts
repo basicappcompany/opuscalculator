@@ -41,7 +41,7 @@ describe('YMYL disclaimers (Prompt 12)', () => {
       expect(src, layout).toContain('<Disclaimer');
       const widget = src.indexOf('<slot name="widget"');
       const disclaimer = src.indexOf('<Disclaimer');
-      const ad = src.indexOf('<AdSlot />');
+      const ad = src.indexOf('<AdSlot'); // the first ad unit: every one sits after the widget and its disclaimer
       expect(widget).toBeLessThan(disclaimer);
       expect(disclaimer).toBeLessThan(ad);
     }

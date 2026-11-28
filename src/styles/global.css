@@ -64,6 +64,7 @@ body {
 
 /* Reading text for formula, example and explanation sections. */
 .prose-calc p {
+  max-width: 75ch;
   margin: 0 0 var(--space-4);
   line-height: 1.7;
 }
@@ -262,8 +263,10 @@ body {
 }
 
 /* Calculator layout: inputs and result side by side; the result stays in view while you scroll, and on a phone it follows the inputs. */
-main {
-  max-width: 76rem;
+.page-wrap {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
 }
 article > header h1 {
   font-size: var(--text-2xl);

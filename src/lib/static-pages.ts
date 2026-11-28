@@ -47,8 +47,8 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   {
     path: '/how-we-make-money/',
     label: 'How we make money',
-    title: 'How Opus Calculator makes money: one ad per page',
-    description: 'A plain explanation of the one-ad-per-page model, why ad placement never changes a result, and what the site does not do.',
+    title: 'How Opus Calculator makes money: a few ads per page',
+    description: 'A plain explanation of the few-ads-per-page model, why ad placement never changes a result, and what the site does not do.',
     footer: true,
   },
   {

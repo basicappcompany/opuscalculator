@@ -74,13 +74,15 @@ const formulaHtml = config.formulaLatex ? renderLatex(config.formulaLatex, true)
         </section>
       )}
 
-      <AdSlot />
+      <AdSlot place="after the explanations" />
       <References config={config} />
       <FaqAccordion faq={config.faq} />
+      <AdSlot place="after the questions" />
     </div>
 
-    <aside aria-label="Related calculators" class="lg:sticky lg:top-6 lg:self-start">
+    <aside aria-label="Related calculators" class="flex flex-col gap-6">
       <RelatedCalculators links={related} variant="list" />
+      <AdSlot size="rail" place="side column" />
     </aside>
   </div>
 </article>
