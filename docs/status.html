@@ -326,7 +326,7 @@ const ENV_VARS = [
   ["COHORT_2_PUBLISHED", "false", "Flip only when Cohort 1 indexation > 40%", "Cloudflare Pages env"],
   ["COHORT_3_PUBLISHED", "false", "Flip only when Cohort 2 indexation > 40%", "Cloudflare Pages env"],
   ["PLAUSIBLE_DOMAIN", "opuscalculator.com", "Analytics. The Plausible script tag is emitted only when this is set (item 3.8; open question 12.9: Plausible or Umami)", "Cloudflare Pages env"],
-  ["PUBLIC_AD_SCRIPT_URL", "(unset)", "Not in the plan. Script the deferred ad loader injects; with it unset the slot stays an empty placeholder (open question 12.11)", "Cloudflare Pages env"],
+  ["PUBLIC_ADS_DISABLED", "(unset)", "Not in the plan. Kill switch: true turns every ad slot back into an empty placeholder. The publisher and ad unit ids live in src/config/ads.ts (open question 12.11)", "Cloudflare Pages env"],
   ["PROMOTION_GATE_SKIP", "(unset)", "Test builds only: `local-only` lets a build run with a cohort flag on without the promotion gate. Ignored on CI and Cloudflare Pages", "Your machine only"],
   ["NODE_VERSION", "22", "Cloudflare Pages build environment; package.json requires Node 22 or newer", "Cloudflare Pages env"],
   ["SEARCH_CONSOLE_CREDENTIALS", "service account JSON", "Only for `check-indexation.ts`, never in the client bundle", "Local machine / CI secret only"],

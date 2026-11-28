@@ -1,49 +1,84 @@
 ---
-// Ad units. A calculator page carries a few of them (owner decision, 28 Nov; before that it was one): below the tool, between
-// the explanations, after the questions and, in the side column, a tall one that stays in view. None sits above the calculator
-// or inside it, and none is ever focusable. Each box reserves its height so nothing shifts when an ad arrives. No ad network is
-// chosen yet, so the loader only does anything when PUBLIC_AD_SCRIPT_URL is set; until then the slots stay empty placeholders.
+// Ad units (owner decision, 28 Nov; before that one per page). A calculator page carries a few: below the tool, between the
+// explanations, before the sources, after the questions and, in the side column, a tall one that stays in view; wide screens also
+// get a tall unit in each side margin. Category pages with enough content get one or two. None sits above or inside the tool,
+// and none is ever focusable. Each box reserves its height so nothing shifts when an ad arrives.
+//
+// Plug and play: src/config/ads.ts holds the publisher id and the ad unit ids. With them empty this is an empty labelled
+// placeholder; with them filled in it renders a Google AdSense responsive unit and the script below loads Google's code once.
+import { ADS, adIsLive, slotIdFor, type AdKind, type AdSize } from '../../config/ads';
+
 interface Props {
-  /** rect: a rectangle in the flow. rail: a tall unit in the side column that sticks while you scroll. side: a tall unit in the left or right margin of a very wide screen, hidden below that. */
-  size?: 'rect' | 'rail' | 'side';
-  /** Where the unit sits; it becomes part of the accessible name so every slot on a page is distinct. */
+  /** rect: a rectangle in the flow. rail: a tall unit in the side column that sticks while you scroll. side: a tall unit in the left or right margin of a wide screen, hidden below that. */
+  size?: AdSize;
+  /** Where the unit sits; it becomes part of the accessible name so every slot on a page is distinct, and it can pick its own ad unit id. */
   place?: string;
+  /** calc: a calculator page. hub: a category page. */
+  kind?: AdKind;
 }
-const { size = 'rect', place = 'in the page' } = Astro.props;
+const { size = 'rect', place = 'in the page', kind = 'calc' } = Astro.props;
+const slotId = slotIdFor(ADS, size, kind, place);
+// PUBLIC_ADS_DISABLED=true (Cloudflare Pages variable, then redeploy) is the kill switch: every slot goes back to a placeholder.
+const off = import.meta.env.PUBLIC_ADS_DISABLED === 'true';
+const live = !off && adIsLive(ADS, slotId);
 const box = [
-  'flex items-center justify-center rounded-lg border-2 border-dashed border-border-strong text-xs uppercase tracking-wide text-muted',
+  'flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border-strong text-xs uppercase tracking-wide text-muted',
   size === 'side'
     ? 'ad-side'
     : size === 'rail'
       ? 'min-h-[var(--size-ad-slot)] lg:min-h-[var(--size-ad-rail)] lg:sticky lg:top-24'
       : 'my-8 min-h-[var(--size-ad-slot)]',
 ].join(' ');
-const adScriptUrl = (import.meta.env.PUBLIC_AD_SCRIPT_URL as string | undefined) ?? '';
 ---
 
-<aside aria-label={`Advertisement, ${place}`} data-ad-slot data-ad-src={adScriptUrl} class={box}>
-  Advertisement
+<aside aria-label={`Advertisement, ${place}`} data-ad-slot data-ad-client={live ? ADS.client : undefined} class={box}>
+  <span>Advertisement</span>
+  {live && (
+    <ins
+      class="adsbygoogle block w-full"
+      data-ad-client={ADS.client}
+      data-ad-slot={slotId}
+      data-ad-format={size === 'rect' ? 'auto' : 'vertical'}
+      data-full-width-responsive={size === 'rect' ? 'true' : 'false'}
+    />
+  )}
 </aside>
 
 <script>
-  // Deferred load, once per page (Astro bundles this script once however many slots there are): wait for the page to finish
-  // loading (the calculator island is hydrated by then), then for the browser to be idle, then for a slot to come within 200px.
-  const slots = document.querySelectorAll<HTMLElement>('[data-ad-slot]');
-  const src = slots[0]?.getAttribute('data-ad-src');
-  if (src) {
-    const load = () => {
+  // Deferred, once per page (Astro bundles this script once however many slots there are). Nothing loads until the page has
+  // finished loading (the calculator island is hydrated by then) and the browser is idle; a slot then asks Google for its ad
+  // when it is within 200px of the screen. Placeholders (no publisher id) do nothing.
+  const slots = document.querySelectorAll<HTMLElement>('[data-ad-slot][data-ad-client]');
+  const client = slots[0]?.dataset.adClient;
+  if (client) {
+    let loaded = false;
+    const loadScript = () => {
+      if (loaded) return;
+      loaded = true;
       const s = document.createElement('script');
       s.async = true;
-      s.src = src;
+      s.crossOrigin = 'anonymous';
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
       document.head.appendChild(s);
     };
-    const whenNear = () => {
-      if (!('IntersectionObserver' in window)) return load();
+    const fill = () => {
+      const w = window as unknown as { adsbygoogle?: unknown[] };
+      loadScript();
+      try {
+        (w.adsbygoogle = w.adsbygoogle || []).push({});
+      } catch {
+        /* an ad that fails to start must never break the page */
+      }
+    };
+    const watch = () => {
+      if (!('IntersectionObserver' in window)) return slots.forEach(fill);
       const io = new IntersectionObserver(
         (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
-            load();
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              io.unobserve(e.target);
+              fill();
+            }
           }
         },
         { rootMargin: '200px' },
@@ -51,8 +86,8 @@ const adScriptUrl = (import.meta.env.PUBLIC_AD_SCRIPT_URL as string | undefined)
       slots.forEach((s) => io.observe(s));
     };
     const idle = () => {
-      if ('requestIdleCallback' in window) requestIdleCallback(whenNear, { timeout: 4000 });
-      else setTimeout(whenNear, 2000);
+      if ('requestIdleCallback' in window) requestIdleCallback(watch, { timeout: 4000 });
+      else setTimeout(watch, 2000);
     };
     if (document.readyState === 'complete') idle();
     else window.addEventListener('load', idle, { once: true });

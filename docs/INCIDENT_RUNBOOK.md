@@ -85,7 +85,7 @@ General rules for every incident:
 **First 15 minutes**
 
 1. Read the notice. Do not ignore a policy warning even if the account still works.
-2. **Remove the ad script within the hour.** Clear `PUBLIC_AD_SCRIPT_URL` in the Cloudflare Pages environment variables and trigger a new deployment (or redeploy the last build after the variable change). The slot then stays an empty placeholder and loads nothing.
+2. **Remove the ad script within the hour.** Set `PUBLIC_ADS_DISABLED` to `true` in the Cloudflare Pages environment variables and trigger a new deployment (or redeploy the last build after the variable change). Every slot then stays an empty placeholder and loads nothing.
 3. Do not click your own ads and do not try to test them.
 
 **First hour**
