@@ -60,9 +60,9 @@ test('keyboard: Ctrl+K opens commands, ? lists shortcuts, t switches theme, h go
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('mortgage "What if?" table follows the typed numbers', async ({ page }) => {
+test('mortgage "Compare scenarios" table follows the typed numbers', async ({ page }) => {
   await page.goto('/calculators/mortgage-calculator/');
-  const table = page.getByRole('region', { name: /What if/ });
+  const table = page.getByRole('region', { name: /Compare scenarios/ });
   await expect(table.getByRole('row', { name: /15-year term/ })).toBeVisible();
   await expect(table.getByRole('row', { name: /Your numbers/ })).toContainText('$2,022.62');
   await page.getByLabel('Interest rate (% per year)').fill('5.5');

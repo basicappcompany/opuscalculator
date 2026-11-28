@@ -1,5 +1,6 @@
 import { defaultInputs } from './calc-utils';
 import { currencyOf } from './currency-of';
+import { compareTable, type CompareTable } from './scenarios';
 import type { CalculatorConfig, CalculatorInput, CalculatorOutput } from './types';
 
 /**
@@ -15,6 +16,8 @@ export interface WidgetSpec {
   defaults: Record<string, string>;
   /** Formatted result for the defaults, computed at build time so it is in the initial HTML. */
   initialResults: Record<string, string>;
+  /** The "what if" table for the defaults, when the calculator defines one. */
+  initialCompare?: CompareTable;
   solveFor?: string;
   /** ISO code of the currency the results above are written in. Absent when the calculator shows no money (no selector). */
   currency?: string;
@@ -29,6 +32,7 @@ export function toWidgetSpec(config: CalculatorConfig): WidgetSpec {
     outputs: config.outputs,
     defaults,
     initialResults: config.calculate(defaultInputs(config)),
+    initialCompare: compareTable(config, defaultInputs(config)) ?? undefined,
     solveFor: config.solveFor,
     currency: currencyOf(config),
   };

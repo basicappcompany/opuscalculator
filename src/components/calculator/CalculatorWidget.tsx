@@ -10,6 +10,7 @@ import { currencyLongLabel, getCurrency, symbolOf, withCurrency } from '../../li
 import { OPEN_SELECTOR_EVENT, getCurrencyState, onCurrencyChange, startCurrency, type CurrencyState } from '../../lib/currency-store';
 import { convertValue } from '../../lib/units';
 import { solveInput } from '../../lib/solve';
+import { compareTable } from '../../lib/scenarios';
 import { readShareParams, shareResultUrl } from '../../lib/toolbar';
 import type { CalculatorConfig } from '../../lib/types';
 import type { WidgetSpec } from '../../lib/widget-spec';
@@ -45,8 +46,7 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
   const [targetValue, setTargetValue] = useState('');
   const [solveError, setSolveError] = useState('');
   const [copied, setCopied] = useState(false);
-  const [compare, setCompare] = useState<{ label: string; cells: string[] }[] | null>(null);
-  const [compareHead, setCompareHead] = useState<string[]>([]);
+  const [compare, setCompare] = useState(spec.initialCompare ?? null);
   const [linkCopied, setLinkCopied] = useState(false);
 
   // Currency. `native` is what the server HTML is written in (absent: this calculator shows no money, so no selector).
@@ -83,18 +83,8 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
 
   // The "what if" rows: the visitor's numbers, then each change applied on top of them, all through the same calculate().
   const runCompare = (config: CalculatorConfig, working: Values) => {
-    if (!config.compare?.length) return;
-    const cols = (config.compareOutputs ?? config.outputs.slice(0, 3).map((o) => o.name))
-      .map((n) => config.outputs.find((o) => o.name === n))
-      .filter((o): o is NonNullable<typeof o> => !!o);
-    const rows = [{ label: 'Your numbers', over: {} as Record<string, unknown> }, ...config.compare.map((c) => ({ label: c.label, over: c.change(working) }))];
-    setCompareHead(cols.map((c) => c.label.replace(/ *\(.*?\) *$/, '')));
-    setCompare(
-      rows.map((r) => {
-        const out = withCurrency(currencyRef.current, () => config.calculate({ ...working, ...r.over }));
-        return { label: r.label, cells: cols.map((c) => out[c.name] ?? '') };
-      }),
-    );
+    const table = withCurrency(currencyRef.current, () => compareTable(config, working));
+    if (table) setCompare(table);
   };
 
   const compute = useCallback(
@@ -541,15 +531,16 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
       </div>
       {compare && (
         <div className="lg:col-span-2">
-          <h2 className="mb-2 text-lg">What if?</h2>
-          <div tabIndex={0} role="region" aria-label="What if, scrollable table" className="overflow-x-auto border-y border-border">
-            <table className="w-full text-left text-xs sm:text-sm">
+          <h2 className="mb-1 text-lg">Compare scenarios</h2>
+          <p className="mb-2 text-sm text-muted">Your numbers beside common changes. It updates as you type.</p>
+          <div tabIndex={0} role="region" aria-label="Compare scenarios, scrollable table" className="overflow-x-auto border-y border-border">
+            <table className="stack-table w-full text-left text-sm">
               <thead>
                 <tr>
                   <th scope="col" className="p-2 align-bottom font-semibold sm:p-3">
                     Scenario
                   </th>
-                  {compareHead.map((h) => (
+                  {compare.head.map((h) => (
                     <th key={h} scope="col" className="p-2 align-bottom font-semibold sm:p-3">
                       {h}
                     </th>
@@ -557,13 +548,13 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {compare.map((r, i) => (
+                {compare.rows.map((r, i) => (
                   <tr key={r.label} className={i === 0 ? 'font-semibold' : undefined}>
                     <th scope="row" className="p-2 font-medium sm:p-3">
                       {r.label}
                     </th>
                     {r.cells.map((c, j) => (
-                      <td key={compareHead[j]} className="p-2 tabular-nums sm:p-3">
+                      <td key={compare.head[j]} data-label={compare.head[j]} className="p-2 tabular-nums sm:p-3">
                         {c}
                       </td>
                     ))}

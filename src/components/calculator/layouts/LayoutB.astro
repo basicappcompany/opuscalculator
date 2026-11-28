@@ -47,6 +47,8 @@ const formulaHtml = config.formulaLatex ? renderLatex(config.formulaLatex, true)
         <p class="mt-3 leading-relaxed text-muted">{config.formulaDescription}</p>
       </section>
 
+      <AdSlot place="between the explanations" />
+
       {config.derivation?.length ? (
         <section aria-labelledby="derivation-heading" class="mt-10">
           <h2 id="derivation-heading" class="mb-3 text-xl font-bold">
