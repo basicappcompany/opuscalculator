@@ -134,6 +134,13 @@ export interface CalculatorConfig {
    * Only the inputs named here override the defaults.
    */
   scenarios?: Scenario[];
+  /**
+   * "What if" rows shown live under the widget, worked out from what the visitor has typed: each one changes some of the
+   * current inputs (the function gets the current values and returns the overrides). The first row is always the visitor's own
+   * numbers. `compareOutputs` names the result columns to show (default: the first three outputs).
+   */
+  compare?: { label: string; change: (values: Record<string, unknown>) => Record<string, unknown> }[];
+  compareOutputs?: string[];
   workedExample: string;
   /**
    * What the method takes for granted, one plain sentence each (for example "A year is 365.25 days"). Shown with the method

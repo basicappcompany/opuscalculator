@@ -59,6 +59,17 @@ const config: CalculatorConfig = {
     { label: 'Higher rate: 7.5%', inputs: { interestRate: 7.5 } },
     { label: 'Smaller down payment: $40,000', inputs: { downPayment: 40000 } },
   ],
+  compare: [
+    { label: '15-year term', change: () => ({ termYears: 15 }) },
+    { label: '20-year term', change: () => ({ termYears: 20 }) },
+    { label: 'Rate 1 point lower', change: (v) => ({ interestRate: Math.max(0, Number(v.interestRate) - 1) }) },
+    { label: 'Rate 1 point higher', change: (v) => ({ interestRate: Math.min(30, Number(v.interestRate) + 1) }) },
+    {
+      label: '5% more down',
+      change: (v) => ({ downPayment: Math.min(Number(v.homePrice), Number(v.downPayment) + Number(v.homePrice) * 0.05) }),
+    },
+  ],
+  compareOutputs: ['monthlyPayment', 'totalInterest', 'totalPaid'],
   assumptions: [
     'A fixed rate and equal monthly payments for the whole term.',
     'Principal and interest only: taxes, insurance and fees are not included.',
