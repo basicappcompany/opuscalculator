@@ -1,6 +1,6 @@
 # Opus Calculator (opuscalculator.com)
 
-Free calculators for everyday questions. A programmatic-SEO calculator site: static output, no database, one ad unit per page. The rules the project is built under are in [`CLAUDE.md`](CLAUDE.md), the plan is in [`plan/`](plan/), and the live progress tracker is [`docs/status.html`](docs/status.html) (open it straight from disk).
+Calculators that show their working. A programmatic-SEO calculator site: static output, no database, a few labelled ad slots per page. The rules the project is built under are in [`CLAUDE.md`](CLAUDE.md), the plan is in [`plan/`](plan/), and the live progress tracker is [`docs/status.html`](docs/status.html) (open it straight from disk).
 
 ## Stack
 
