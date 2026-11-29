@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COHORT1_PROMOTIONS } from '../../src/config/cohort1-promotions';
 import generate, { HANDWRITTEN_PAIRS } from '../../src/generators/units';
 import { runWith } from '../../src/lib/calc-utils';
 import { D } from '../../src/lib/decimal';
@@ -47,7 +48,8 @@ describe('units generator: the catalogue', () => {
     expect(by('stone-to-mg').tier).toBe(3);
     expect(configs.every((c) => c.publish && c.tier >= 2)).toBe(true);
     expect(configs.some(isPublished)).toBe(false);
-    expect(getPublishableCalculators().some((c) => c.category === 'conversion')).toBe(false);
+    // only the conversions promoted into Cohort 1 (src/config/cohort1-promotions.ts) are live
+    expect(getPublishableCalculators().filter((c) => c.category === 'conversion' && !COHORT1_PROMOTIONS.has(c.slug))).toEqual([]);
   });
 
   it('is in the conversion category, grouped by family', () => {

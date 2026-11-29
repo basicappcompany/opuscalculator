@@ -35,7 +35,8 @@ describe('the 20 seed calculators', () => {
   it('are exactly the planned set and every one passes the quality gate', () => {
     expect(configs.map((c) => c.slug).sort()).toEqual(EXPECTED.map(([s]) => s).sort());
     expect(registry.excluded).toEqual([]);
-    expect(registry.valid.filter((c) => configs.includes(c))).toHaveLength(20);
+    const seeds = new Set(configs.map((c) => c.slug));
+    expect(registry.valid.filter((c) => seeds.has(c.slug))).toHaveLength(20);
   });
 
   it('each lives in a file named after its slug', () => {
