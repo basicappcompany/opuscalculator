@@ -1,4 +1,5 @@
 import { CATALOG_AUDIT } from '../config/catalog-audit';
+import { COHORT1_PROMOTIONS } from '../config/cohort1-promotions';
 import { isCohortPublished } from '../config/rollout';
 import { validateAll } from './quality-gate';
 import type { CalculatorConfig, Category, Tier } from './types';
@@ -58,7 +59,13 @@ const withAudit = (c: CalculatorConfig): CalculatorConfig => {
   return audit ? { ...c, audit } : c;
 };
 
-export const registry: Registry = buildRegistry([...handWritten, ...generated].map(withAudit));
+/** Move a calculator into Cohort 1 with its verified references (src/config/cohort1-promotions.ts). */
+const withPromotion = (c: CalculatorConfig): CalculatorConfig => {
+  const promotion = COHORT1_PROMOTIONS.get(c.slug);
+  return promotion ? { ...c, tier: 1, publish: true, references: [...(c.references ?? []), ...promotion.references] } : c;
+};
+
+export const registry: Registry = buildRegistry([...handWritten, ...generated].map(withAudit).map(withPromotion));
 
 const bySlug = new Map(registry.valid.map((c) => [c.slug, c]));
 

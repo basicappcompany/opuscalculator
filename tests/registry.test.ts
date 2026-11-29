@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { COHORT1_PROMOTIONS } from '../src/config/cohort1-promotions';
 import loan from '../src/calculators/loan-calculator';
 import mortgage from '../src/calculators/mortgage-calculator';
 import bmi from '../src/calculators/bmi-calculator';
@@ -46,15 +47,10 @@ describe('buildRegistry', () => {
 });
 
 describe('the real registry', () => {
-  it('publishes only the five Tier 1 calculators', () => {
-    expect(slugs(getPublishableCalculators())).toEqual([
-      'age-calculator',
-      'bmi-calculator',
-      'compound-interest-calculator',
-      'mortgage-calculator',
-      'percentage-calculator',
-    ]);
-    expect(getPublishableCalculators(1)).toHaveLength(5);
+  it('publishes only the launch five and the calculators promoted into Cohort 1', () => {
+    const launch = ['age-calculator', 'bmi-calculator', 'compound-interest-calculator', 'mortgage-calculator', 'percentage-calculator'];
+    expect(slugs(getPublishableCalculators())).toEqual([...launch, ...COHORT1_PROMOTIONS.keys()].sort());
+    expect(getPublishableCalculators(1)).toHaveLength(launch.length + COHORT1_PROMOTIONS.size);
     expect(getPublishableCalculators(2)).toEqual([]);
     expect(getPublishableCalculators(3)).toEqual([]);
   });
@@ -64,15 +60,21 @@ describe('the real registry', () => {
     expect(handWritten).toHaveLength(20);
     expect(getAllSlugs()).toContain('loan-calculator');
     expect(getCalculatorBySlug('bmi-calculator')?.slug).toBe(bmi.slug);
-    expect(getCalculatorBySlug('loan-calculator')?.publish).toBe(false);
+    expect(getCalculatorBySlug('discount-calculator')?.publish).toBe(false);
     expect(getCalculatorBySlug('does-not-exist')).toBeUndefined();
   });
 
   it('getCalculatorsByCategory returns published pages only unless asked (rule 6)', () => {
-    expect(slugs(getCalculatorsByCategory('finance'))).toEqual(['compound-interest-calculator', 'mortgage-calculator']);
+    expect(slugs(getCalculatorsByCategory('finance'))).toEqual([
+      'amortization-calculator',
+      'auto-loan-calculator',
+      'compound-interest-calculator',
+      'loan-calculator',
+      'mortgage-calculator',
+    ]);
     // generated finance pages exist too; the six hand-written ones are the seeds
-    expect(getCalculatorsByCategory('finance', { includeUnpublished: true }).filter((c) => handWritten.includes(c))).toHaveLength(6);
-    expect(slugs(getCalculatorsByCategory('health'))).toEqual(['bmi-calculator']);
+    expect(getCalculatorsByCategory('finance', { includeUnpublished: true }).filter((c) => handWritten.some((h) => h.slug === c.slug))).toHaveLength(6);
+    expect(slugs(getCalculatorsByCategory('health'))).toEqual(['bmi-calculator', 'bmr-calculator']);
     expect(getCalculatorsByCategory('physics')).toEqual([]);
     // biology has generated pages, but none is live while its cohort is off (rule 6)
     expect(getCalculatorsByCategory('biology')).toEqual([]);
