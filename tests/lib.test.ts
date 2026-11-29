@@ -54,6 +54,11 @@ describe('inputs', () => {
     for (const ok of [5, '5', ' 5.5 ', '1,0', '.5', '-0']) expect(numberField().safeParse(ok).success, String(ok)).toBe(true);
     expect(numberField().safeParse('1,000').success).toBe(true);
   });
+  it('numberField accepts exponent notation only when scientific is set, and still checks the range', () => {
+    const sci = numberField({ min: 1e-40, max: 1e45, scientific: true });
+    for (const ok of ['5.972e24', '9.109e-31', 5.972e24, '1E5', '2e+3']) expect(sci.safeParse(ok).success, String(ok)).toBe(true);
+    for (const bad of ['1e46', '1e-41', 'e5', '1e', '1e5.5', 'abc']) expect(sci.safeParse(bad).success, bad).toBe(false);
+  });
   it('numberField rejects empty, text, out-of-range and fractional-when-integer', () => {
     for (const bad of ['', '  ', 'abc', '1e5', '1.2.3', '5%']) expect(numberField().safeParse(bad).success, bad).toBe(false);
     expect(n.safeParse(-1).success).toBe(false);

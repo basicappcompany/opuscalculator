@@ -26,6 +26,17 @@ export const intField = (name: string, label: string, def: number, min: number, 
   validator: numberField({ min, max, integer: true }),
 });
 
+/** A number input that also accepts exponent notation (5.972e24), for physics values far outside plain decimals. */
+export const sciField = (name: string, label: string, def: number, min: number, max: number) => ({
+  name,
+  label,
+  type: 'number' as const,
+  default: def,
+  min,
+  max,
+  validator: numberField({ min, max, scientific: true }),
+});
+
 /** Scenarios from rows of numbers, one value per input name. */
 export const rows = (names: string[], data: number[][], label: (v: number[]) => string): Scenario[] =>
   data.map((v) => ({ label: label(v), inputs: Object.fromEntries(names.map((n, k) => [n, v[k]])) }));
