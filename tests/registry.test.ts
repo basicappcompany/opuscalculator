@@ -71,6 +71,8 @@ describe('the real registry', () => {
       'compound-interest-calculator',
       'loan-calculator',
       'mortgage-calculator',
+      'simple-interest-calculator',
+      'vat-calculator',
     ]);
     // generated finance pages exist too; the six hand-written ones are the seeds
     expect(getCalculatorsByCategory('finance', { includeUnpublished: true }).filter((c) => handWritten.some((h) => h.slug === c.slug))).toHaveLength(6);
