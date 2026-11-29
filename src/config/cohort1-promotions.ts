@@ -48,6 +48,22 @@ const MIFFLIN: Reference = {
     'The Mifflin-St Jeor equation: resting energy expenditure = 10 x weight (kg) + 6.25 x height (cm) - 5 x age (years) + 5 for men and - 161 for women. The record was read through Europe PMC; the Harris-Benedict result on this page is not covered by this source.',
 };
 
+const openstax = (title: string, url: string, supports: string): Reference => ({
+  title,
+  publisher: 'OpenStax, Rice University',
+  url,
+  accessed: ACCESSED,
+  supports,
+});
+
+const OPENSTAX_PERCENT: Reference = {
+  title: 'Solve General Applications of Percent (Prealgebra, section 6.2)',
+  publisher: 'OpenStax, Rice University',
+  url: 'https://openstax.org/books/prealgebra/pages/6-2-solve-general-applications-of-percent',
+  accessed: '2026-11-26',
+  supports: 'Translating "what is A percent of B" and "A is what percent of B" into equations, and finding percent increase and percent decrease.',
+};
+
 export interface Cohort1Promotion {
   readonly references: readonly Reference[];
 }
@@ -77,6 +93,57 @@ export const COHORT1_PROMOTIONS: ReadonlyMap<string, Cohort1Promotion> = new Map
   ['gallons-to-liters', nist('The gallon (U.S.) row: 1 gal = 3.785 412 liters, a value rounded to seven digits (not marked exact on this page).')],
   ['inches-to-feet', nist('The inch row (1 in = 2.54 E+00 cm) and the foot row (1 ft = 3.048 E-01 m), both printed in boldface as exact.')],
   ['cm-to-inches', nist('The inch row: 1 in = 2.54 E+00 cm = 2.54 E-02 m, printed in boldface as exact.')],
+  // Math
+  [
+    'quadratic-formula-calculator',
+    {
+      references: [
+        openstax(
+          '9.3 Solve Quadratic Equations Using the Quadratic Formula (Intermediate Algebra 2e)',
+          'https://openstax.org/books/intermediate-algebra-2e/pages/9-3-solve-quadratic-equations-using-the-quadratic-formula',
+          'The quadratic formula for ax^2 + bx + c = 0 with a not equal to 0, and the discriminant b^2 - 4ac: positive gives 2 real solutions, zero gives 1 real solution, negative gives 2 complex solutions. The vertex output is not covered by this page.',
+        ),
+      ],
+    },
+  ],
+  [
+    'pythagorean-theorem-calculator',
+    {
+      references: [
+        openstax(
+          '9.3 Use Properties of Angles, Triangles, and the Pythagorean Theorem (Prealgebra 2e)',
+          'https://openstax.org/books/prealgebra-2e/pages/9-3-use-properties-of-angles-triangles-and-the-pythagorean-theorem',
+          'The theorem: in a right triangle the sum of the squares of the two legs equals the square of the hypotenuse (a^2 + b^2 = c^2), with the hypotenuse opposite the 90 degree angle. The page works an example that finds the hypotenuse; finding a leg is the same relation rearranged.',
+        ),
+      ],
+    },
+  ],
+  [
+    'mean-median-mode-calculator',
+    {
+      references: [
+        openstax(
+          '2.5 Measures of the Center of the Data (Introductory Statistics 2e)',
+          'https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data',
+          'The mean (the sum divided by the count), the median (the middle value, or the two middle values added and divided by two when n is even) and the mode (the most frequent value, with more than one mode possible). The range output is not covered by this page.',
+        ),
+      ],
+    },
+  ],
+  [
+    'fraction-calculator',
+    {
+      references: [
+        openstax(
+          'Ch. 4 Key Concepts (Prealgebra 2e)',
+          'https://openstax.org/books/prealgebra-2e/pages/4-key-concepts',
+          'Multiplying fractions (numerators and denominators multiplied), dividing (multiply by the reciprocal of the second), and adding or subtracting (convert to equivalent fractions with the least common denominator first).',
+        ),
+      ],
+    },
+  ],
+  ['percentage-increase-calculator', { references: [OPENSTAX_PERCENT] }],
+  ['percentage-decrease-calculator', { references: [OPENSTAX_PERCENT] }],
   // Loans
   ['loan-calculator', { references: [CFPB_AMORTIZING] }],
   ['auto-loan-calculator', { references: [CFPB_AMORTIZING] }],
