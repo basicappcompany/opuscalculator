@@ -128,6 +128,28 @@ const icon = {
           <span data-label>Copy result text</span>
         </button>
       </div>
+      <div hidden data-share-image-wrap>
+        <p class="mb-2 text-sm font-medium" id={`share-image-${config.slug}`}>
+          Result as a picture
+        </p>
+        <canvas
+          class="block h-auto w-full rounded-md border border-border"
+          role="img"
+          aria-labelledby={`share-image-${config.slug}`}
+          data-share-canvas
+        ></canvas>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button type="button" class={action} data-image-action="share" hidden>
+            <span data-label>Share image</span>
+          </button>
+          <button type="button" class={action} data-image-action="download" disabled>
+            <span data-label>Download image</span>
+          </button>
+          <button type="button" class={action} data-image-action="copy" hidden>
+            <span data-label>Copy image</span>
+          </button>
+        </div>
+      </div>
       <div>
         <p class="mb-2 text-sm font-medium">Share with</p>
         <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3" data-share-links>
@@ -472,6 +494,73 @@ const icon = {
     const pageTitle = share.dataset.title ?? document.title;
     let current = { url: pageUrl, title: pageTitle, text: '' };
 
+    // The result card as a picture, drawn in the browser (nothing is uploaded). The drawing code loads only now.
+    const imageWrap = share.querySelector<HTMLElement>('[data-share-image-wrap]') as HTMLElement;
+    const canvas = share.querySelector<HTMLCanvasElement>('[data-share-canvas]');
+    const imgButton = (name: string) => share.querySelector<HTMLButtonElement>(`[data-image-action="${name}"]`);
+    let blob: Blob | null = null;
+    let file: File | null = null;
+    const toBlob = () => new Promise<Blob | null>((resolve) => (canvas ? canvas.toBlob(resolve, 'image/png') : resolve(null)));
+    async function renderImage(title: string) {
+      const card = document.querySelector<HTMLElement>('#calculator .result-card');
+      if (!card || !canvas) {
+        imageWrap.hidden = true;
+        return;
+      }
+      blob = null;
+      file = null;
+      const download = imgButton('download');
+      if (download) download.disabled = true;
+      try {
+        const { drawResultImage } = await import('../../lib/share-image');
+        const address = pageUrl.replace(/^https?:\/\//, '');
+        canvas.setAttribute('aria-label', await drawResultImage(canvas, { card, title, address }));
+        canvas.removeAttribute('aria-labelledby');
+        blob = await toBlob();
+      } catch {
+        imageWrap.hidden = true;
+        return;
+      }
+      if (!blob) return;
+      file = new File([blob], `${pageUrl.split('/').filter(Boolean).pop() || 'result'}-result.png`, { type: 'image/png' });
+      if (download) download.disabled = false;
+      const shareBtn = imgButton('share');
+      if (shareBtn) shareBtn.hidden = !(typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }));
+      const copyBtn = imgButton('copy');
+      if (copyBtn) copyBtn.hidden = !(typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write);
+    }
+    imgButton('share')?.addEventListener('click', async () => {
+      if (!file) return;
+      try {
+        await navigator.share({ files: [file], title: current.title, text: current.text, url: current.url });
+      } catch {
+        /* the visitor closed the system sheet */
+      }
+    });
+    imgButton('download')?.addEventListener('click', (event) => {
+      if (!blob || !file) return;
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = file.name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 10000);
+      confirm(share, event.currentTarget as HTMLElement, 'Saved', 'Image downloaded');
+    });
+    imgButton('copy')?.addEventListener('click', async (event) => {
+      if (!blob) return;
+      const button = event.currentTarget as HTMLElement;
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        confirm(share, button, 'Copied', 'Image copied to the clipboard');
+      } catch {
+        const status = share.querySelector<HTMLElement>('[data-dialog-status]');
+        if (status) status.textContent = 'Could not copy the image here. Use Download image instead.';
+      }
+    });
+
     const show = (next: { url: string; title: string; text?: string; result?: boolean }) => {
       current = { url: next.url, title: next.title, text: next.text ?? '' };
       if (urlBox) urlBox.value = next.url;
@@ -479,6 +568,8 @@ const icon = {
       if (sub) sub.textContent = next.result ? 'This link reopens the calculator with your numbers filled in.' : next.title;
       if (summaryWrap) summaryWrap.hidden = !next.result || !next.text;
       if (summary) summary.value = next.text ?? '';
+      imageWrap.hidden = !next.result;
+      if (next.result) void renderImage(next.title);
       for (const l of shareLinks(next.url, next.title, next.text ?? '')) {
         const a = share.querySelector<HTMLAnchorElement>(`[data-network="${l.id}"]`);
         if (a) a.href = l.href;
