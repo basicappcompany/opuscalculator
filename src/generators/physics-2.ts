@@ -2,7 +2,7 @@ import { selectField } from '../lib/calc-utils';
 import { D, ZERO, toD, type Dec } from '../lib/decimal';
 import { fmtNumber } from '../lib/format';
 import { defineCalculator, mixed, type Spec } from '../lib/spec';
-import { field, sci, varied } from '../lib/spec-helpers';
+import { field, sciField, sci, varied } from '../lib/spec-helpers';
 import type { CalculatorConfig } from '../lib/types';
 
 /**
@@ -323,9 +323,9 @@ export const SPECS: Spec[] = [
     about:
       'Every pair of masses attracts with a force proportional to the product of the masses and inversely proportional to the square of the distance between their centres. The constant G is tiny, 6.6743×10⁻¹¹, so the force only becomes noticeable when one mass is a planet. Enter two masses in kilograms (scientific notation such as 5.972e24 works) and their separation to get the force and the acceleration the second mass feels. The defaults are the Earth and the Moon.',
     inputs: [
-      pos('m1', 'Mass 1 (kg, e.g. 5.972e24 for the Earth)', 5.972e24, 1e45),
-      pos('m2', 'Mass 2 (kg)', 7.342e22, 1e45),
-      pos('r', 'Distance between centres (m)', 3.844e8, 1e45),
+      sciField('m1', 'Mass 1 (kg, e.g. 5.972e24 for the Earth)', 5.972e24, 0.000001, 1e45),
+      sciField('m2', 'Mass 2 (kg)', 7.342e22, 0.000001, 1e45),
+      sciField('r', 'Distance between centres (m)', 3.844e8, 0.000001, 1e45),
     ],
     outputs: [out('f', 'Gravitational force', true), out('a', 'Acceleration of mass 2')],
     calculate: (i) => {

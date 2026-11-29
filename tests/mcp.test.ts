@@ -100,11 +100,9 @@ describe('calculate', () => {
     expect((await call('calculate')).isError).toBe(true);
   });
 
-  // Found by this very test: these two physics calculators prefill a value their own validator rejects (5.972e24 has no
-  // plain-decimal form the input accepts, and 9.109e-31 is below the 0.000001 minimum), so on the page any edit shows
-  // "Enter a number" and over MCP the defaults cannot be used. Tracked as a defect (docs/status.html 5.16). When one is fixed
-  // this test fails until it is removed from the list, so the list cannot go stale.
-  const KNOWN_DEFAULT_INPUT_DEFECTS = ['de-broglie-wavelength-calculator', 'gravitational-force-calculator']; // sorted
+  // A calculator whose default its own validator rejects is a defect. The list is empty since 5.16 was fixed (the two physics
+  // calculators now use sciField, which accepts exponent notation); if one reappears, fix it, do not add it here.
+  const KNOWN_DEFAULT_INPUT_DEFECTS: string[] = [];
 
   it('gives, for EVERY calculator in the registry, the same numbers the page shows by default', async () => {
     expect(registry.valid.length).toBeGreaterThan(1000);

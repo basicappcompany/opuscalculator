@@ -7,16 +7,21 @@ const clean = (v: unknown): string =>
     .trim()
     .replace(/,/g, '');
 const isNumeric = (v: unknown): boolean => /^[+-]?(\d+\.?\d*|\.\d+)$/.test(clean(v));
+const isScientific = (v: unknown): boolean => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(clean(v));
 
-/** A number typed by a person (string or number). Checked as text so "" and "abc" are rejected. */
-export function numberField(opts: { min?: number; max?: number; integer?: boolean } = {}) {
-  const { min, max, integer } = opts;
+/**
+ * A number typed by a person (string or number). Checked as text so "" and "abc" are rejected.
+ * Exponent notation ("5.972e24") is refused unless `scientific` is set, which only the physics fields that need it do.
+ */
+export function numberField(opts: { min?: number; max?: number; integer?: boolean; scientific?: boolean } = {}) {
+  const { min, max, integer, scientific } = opts;
+  const isNumeric_ = scientific ? isScientific : isNumeric;
   return z
     .union([z.string(), z.number()])
-    .refine(isNumeric, 'Enter a number')
-    .refine((v) => !isNumeric(v) || !integer || Number.isInteger(Number(clean(v))), 'Enter a whole number')
-    .refine((v) => !isNumeric(v) || min === undefined || Number(clean(v)) >= min, `Must be at least ${min}`)
-    .refine((v) => !isNumeric(v) || max === undefined || Number(clean(v)) <= max, `Must be at most ${max}`);
+    .refine(isNumeric_, 'Enter a number')
+    .refine((v) => !isNumeric_(v) || !integer || Number.isInteger(Number(clean(v))), 'Enter a whole number')
+    .refine((v) => !isNumeric_(v) || min === undefined || Number(clean(v)) >= min, `Must be at least ${min}`)
+    .refine((v) => !isNumeric_(v) || max === undefined || Number(clean(v)) <= max, `Must be at most ${max}`);
 }
 
 export function selectField(values: readonly [string, ...string[]]) {

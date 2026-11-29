@@ -2,7 +2,7 @@ import { selectField } from '../lib/calc-utils';
 import { D, toD, type Dec } from '../lib/decimal';
 import { fmtNumber } from '../lib/format';
 import { defineCalculator, mixed, type Spec } from '../lib/spec';
-import { field, intField, sci, varied } from '../lib/spec-helpers';
+import { field, intField, sciField, sci, varied } from '../lib/spec-helpers';
 import type { CalculatorConfig } from '../lib/types';
 
 /**
@@ -1290,7 +1290,7 @@ export const SPECS: Spec[] = [
     metaDescription: 'Calculate the de Broglie wavelength of a particle or object from its mass and speed, with its kinetic energy in electronvolts.',
     about:
       'Quantum mechanics says every moving particle has a wavelength, the Planck constant divided by its momentum. For an electron the wavelength is comparable with the spacing of atoms, which is why electrons diffract from crystals and why electron microscopes can see fine detail. For a thrown ball it is absurdly small, far below anything measurable. Enter the mass in kilograms (scientific notation such as 9.109e-31 works) and the speed in metres per second to get the wavelength and the kinetic energy.',
-    inputs: [pos('m', 'Mass (kg, e.g. 9.109e-31 for an electron)', 9.109e-31, 1e12), pos('v', 'Speed (m/s, below about 3×10⁷)', 1e6, 3e7)],
+    inputs: [sciField('m', 'Mass (kg, e.g. 9.109e-31 for an electron)', 9.109e-31, 1e-40, 1e12), pos('v', 'Speed (m/s, below about 3×10⁷)', 1e6, 3e7)],
     outputs: [out('nm', 'Wavelength', true), out('m', 'In metres'), out('ev', 'Kinetic energy')],
     calculate: (i) => {
       const m = toD(i.m);
