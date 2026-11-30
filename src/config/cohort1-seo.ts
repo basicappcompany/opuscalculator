@@ -84,7 +84,14 @@ export const COHORT1_SEO: ReadonlyMap<string, { title?: string; metaDescription?
         'Work out your monthly mortgage payment, total interest and total cost from the home price, down payment, interest rate and loan term. Free and exact.',
     },
   ],
-  ['percentage-calculator', { title: 'Percentage Calculator: Percent Of, Change, What Percent' }],
+  [
+    'percentage-calculator',
+    {
+      title: 'Percentage Calculator: Percent Of, Change, What Percent',
+      metaDescription:
+        'Solve the three common percentage problems: what is X% of Y, X is what percent of Y, and the percentage change between two numbers. Exact answers.',
+    },
+  ],
   [
     'percentage-increase-calculator',
     {
