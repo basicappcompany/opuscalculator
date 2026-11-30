@@ -23,6 +23,7 @@ export const REQUIRED_HEADERS: Record<string, RegExp> = {
 /** Hosts the CSP may name, and the optional feature each one belongs to. A host not listed here fails the build. */
 export const KNOWN_HOSTS: Record<string, string> = {
   'https://plausible.io': 'PLAUSIBLE_DOMAIN (cookieless analytics)',
+  'https://cloudflareinsights.com': 'Cloudflare Web Analytics (where the beacon sends its measurements)',
   'https://static.cloudflareinsights.com': 'Cloudflare Web Analytics (switched on in the Cloudflare Pages project)',
 };
 

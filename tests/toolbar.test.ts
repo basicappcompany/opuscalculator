@@ -135,7 +135,7 @@ describe('only /embed/* may be framed (plan/PROMPT 19)', () => {
     expect(
       checkEmbedHeaders(
         headersFile.replace(
-          "script-src 'self' 'unsafe-inline' https://plausible.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://plausible.io; object-src 'none'; frame-ancestors *",
+          "script-src 'self' 'unsafe-inline' https://plausible.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://plausible.io https://cloudflareinsights.com; object-src 'none'; frame-ancestors *",
           "script-src 'self' https://evil.example; frame-ancestors *",
         ),
       ).join(),
