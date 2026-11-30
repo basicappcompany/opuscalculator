@@ -12,7 +12,7 @@ export const SITE = {
   /** Law that governs the terms. The owner fills this in before launch (npm run prelaunch fails until it is set). */
   jurisdiction: '',
   /** Date the legal texts were last changed. ISO. */
-  legalUpdated: '2026-11-23',
+  legalUpdated: '2026-11-30',
   /** Set to true by the owner after a legal read-through. Reported by `npm run prelaunch`. */
   legalReviewed: false,
   accessibilityTarget: 'WCAG 2.2 AA',

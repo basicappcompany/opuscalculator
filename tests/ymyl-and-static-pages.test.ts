@@ -139,7 +139,8 @@ describe("the site's own pages", () => {
     expect(read('privacy')).toMatch(/CCPA/);
     expect(read('terms')).toMatch(/Limitation of liability/);
     expect(read('terms')).toMatch(/Governing law/);
-    expect(read('ad-disclosure')).toMatch(/Ads are always below the calculator/);
+    expect(read('ad-disclosure')).toMatch(/always\s+be\s+below\s+the\s+calculator/);
+    expect(read('ad-disclosure')).toMatch(/No\s+advertisements\s+are\s+shown\s+on\s+Opus\s+Calculator\s+yet/); // true while ads are off; remove when ads go on
     expect(read('ad-disclosure')).toMatch(/never\s+influenced by the calculation/);
     expect(read('dmca')).toMatch(/counter-notice/i);
     expect(read('accessibility')).toMatch(/SITE\.accessibilityTarget/);

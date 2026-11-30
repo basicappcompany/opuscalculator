@@ -31,6 +31,7 @@ AdSense unit and Google's script loads once, after the calculator is ready and a
   connection sources). I will take the exact list from Google's current CSP guidance for AdSense when I do it, and the build's
   security check will fail until the two files agree.
 - `/privacy` and `/ad-disclosure`: the cookies Google's ads can set (the privacy page already has the text for that).
+- The wording on `/ad-disclosure`, `/how-we-make-money`, `/about`, `/editorial-policy`, `/privacy` and `/accessibility`: since 30 Nov they say no advertisements are shown yet. Change them back to the present tense, and update the matching assertion in `tests/ymyl-and-static-pages.test.ts`.
 - A cookie-consent banner, if you want EEA, UK and Swiss visitors: Google requires a certified consent tool for them. This needs
   a decision (a free certified tool, or serving non-personalised ads only) and is a separate pull request.
 

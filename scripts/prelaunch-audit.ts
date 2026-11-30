@@ -242,7 +242,9 @@ export default async function main(): Promise<number> {
       '11.9',
       'ad slot below the fold and reserving its height',
       problems,
-      `on a 390x844 phone and a 1280x800 desktop the slot starts below the first screen (desktop tops ${heights.join(', ')} px) and is at least 200 px tall; the loader waits for window load, then browser idle, then 200 px proximity`,
+      heights.length
+        ? `on a 390x844 phone and a 1280x800 desktop the slot starts below the first screen (desktop tops ${heights.join(', ')} px) and is at least 200 px tall; the loader waits for window load, then browser idle, then 200 px proximity`
+        : 'no ad slot is drawn on the pages checked (ads are off, owner decision 30 Nov): nothing to measure; slots are checked once ads are on',
     );
   }
 
