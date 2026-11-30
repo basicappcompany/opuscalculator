@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADS, adIsLive, hubAdCount, placeSlug, slotIdFor, type AdsConfig } from '../src/config/ads';
+import { ADS, adIsLive, hubAdCount, placeSlug, slotIdFor, slotIsLive, type AdsConfig } from '../src/config/ads';
 
 const live: AdsConfig = {
   client: 'ca-pub-1234567890123456',
@@ -7,8 +7,11 @@ const live: AdsConfig = {
 };
 
 describe('ad configuration (plug and play)', () => {
-  it('ships switched off: no publisher id, so every slot is an empty placeholder', () => {
+  it('ships switched off: no publisher id, so no slot is drawn at all', () => {
     expect(ADS.client).toBe('');
+    expect(slotIsLive('rect', 'calc', 'below the calculator')).toBe(false);
+    expect(slotIsLive('side', 'calc', 'left margin')).toBe(false);
+    expect(slotIsLive('rect', 'hub', 'below the calculator list')).toBe(false);
     expect(adIsLive(ADS, slotIdFor(ADS, 'rect', 'calc', 'below the calculator'))).toBe(false);
   });
 

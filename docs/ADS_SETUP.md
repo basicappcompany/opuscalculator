@@ -1,6 +1,6 @@
 # Switching on real ads (Google AdSense)
 
-The ad slots are built and live as empty, labelled placeholders. Everything is wired so that switching on needs one config
+The ad slots are built, and since 30 Nov (owner decision) they draw nothing at all until ads are switched on: no empty box, no "Advertisement" label, no reserved height, no side-margin grid. Everything is wired so that switching on needs one config
 file and a few one-line changes. This page is the checklist. Written 29 Nov 2026.
 
 ## What I need from you
@@ -20,7 +20,7 @@ Send them in chat. Nothing in them is secret (they are visible in any page's HTM
 ## Where they go
 
 `src/config/ads.ts`: set `client` and fill `slots` (`default`, and any of the kinds above, or the exact place such as
-`after-the-questions`). With `client` empty every slot is a placeholder. With it set, each slot with an id becomes a responsive
+`after-the-questions`). With `client` or the slot ids empty nothing is drawn. With both set, each slot with an id becomes a responsive
 AdSense unit and Google's script loads once, after the calculator is ready and as the slot nears the screen. A test
 (`tests/ads-config.test.ts`) checks the lookup rules and that the repository ships switched off.
 
@@ -46,5 +46,5 @@ AdSense unit and Google's script loads once, after the calculator is ready and a
 
 ## Switching off in an emergency
 
-Set `PUBLIC_ADS_DISABLED` to `true` in the Cloudflare Pages environment variables and redeploy: every slot goes back to an
-empty placeholder and nothing from Google loads. See `docs/INCIDENT_RUNBOOK.md`.
+Set `PUBLIC_ADS_DISABLED` to `true` in the Cloudflare Pages environment variables and redeploy: every slot disappears
+and nothing from Google loads. See `docs/INCIDENT_RUNBOOK.md`.

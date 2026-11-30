@@ -221,8 +221,8 @@ export default async function main(): Promise<number> {
               focusable: !!slot.querySelector('a[href], button, input, select, [tabindex]'),
             };
           });
-          if (!info) problems.push(`${path} has no ad slot`);
-          else {
+          // Ads off: no slot is drawn (owner decision, 30 Nov), which is the expected state. Slots are checked once on.
+          if (info) {
             if (info.top < info.inner)
               problems.push(`${path} [${viewport.name}] ad slot starts at ${Math.round(info.top)}px, inside the first ${info.inner}px screen`);
             if (info.height < 200)
