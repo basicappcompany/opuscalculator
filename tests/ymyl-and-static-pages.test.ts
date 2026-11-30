@@ -133,7 +133,7 @@ describe("the site's own pages", () => {
     const read = (n: string) => readFileSync(`src/pages/${n}.astro`, 'utf8');
     expect(read('privacy')).toMatch(/NID/);
     expect(read('privacy')).toMatch(/ANID/);
-    expect(read('privacy')).toMatch(/plausible\.io\/data-policy/);
+    expect(read('privacy')).toMatch(/Cloudflare Web Analytics/);
     expect(read('privacy')).toMatch(/adssettings\.google\.com/);
     expect(read('privacy')).toMatch(/GDPR/);
     expect(read('privacy')).toMatch(/CCPA/);

@@ -25,10 +25,11 @@ import { SITE } from '../config/site';
 
   <h2>Analytics</h2>
   <p>
-    To learn which pages are useful, the site uses a cookie-free analytics service, <a href="https://plausible.io/data-policy">Plausible Analytics</a>. It sets
-    no cookies, does not follow you between sites, and keeps no personal data about you. It records only aggregate facts about a visit, such as the page
-    address, the page you came from, the type of browser and device, and your country (worked out from your connection without storing your IP address). Nobody
-    can be identified from it. You can read the provider's own explanation in its <a href="https://plausible.io/data-policy">data policy</a>.
+    To learn which pages are useful, the site uses Cloudflare Web Analytics, which is switched on in the hosting settings. Cloudflare says it collects the
+    minimum needed to show how a site performs, timing measurements of page loads and the Core Web Vitals, and that it does not track individual visitors across
+    its customers' sites; see its{' '}
+    <a href="https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/">explanation of what it collects</a>. The site itself sets
+    no cookie for it and the page script is loaded from <code>static.cloudflareinsights.com</code>. We do not use it to identify anyone.
   </p>
 
   <h2>What is stored on your device</h2>
