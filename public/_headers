@@ -2,7 +2,8 @@
 # (scripts/check-security.ts) and, after the first deploy, with `curl -I https://opuscalculator.com/`.
 #
 # Content-Security-Policy hosts, and why each is there. Remove a host the day the feature behind it is removed:
-#   https://static.cloudflareinsights.com   Cloudflare Web Analytics beacon script (switched on in the Pages project, Metrics; the beacon reports to /cdn-cgi/rum on our own domain, which 'self' covers)
+#   https://static.cloudflareinsights.com   Cloudflare Web Analytics beacon script (switched on in the Pages project, Metrics)
+#   https://cloudflareinsights.com   where that beacon sends its measurements (/cdn-cgi/rum), found by loading the live site in Chrome on 30 Nov
 #   https://plausible.io   the cookieless analytics script and its event endpoint (loaded only when PLAUSIBLE_DOMAIN is set)
 # No ad network is allowed yet because none is chosen (docs/status.html 12.11). When one is switched on, add exactly the
 # hosts its documentation lists to script-src, img-src, frame-src and connect-src in the same change, and update /privacy.
@@ -14,7 +15,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://plausible.io; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://plausible.io https://cloudflareinsights.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 
 # The embeddable copy of each calculator (plan/PROMPT 19) is the only thing other sites may frame. The site-wide
 # X-Frame-Options and CSP are detached here and the same CSP is set again with frame-ancestors open; scripts/check-security.ts
@@ -22,7 +23,7 @@
 /embed/*
   ! X-Frame-Options
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://plausible.io; object-src 'none'; frame-ancestors *; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://plausible.io https://cloudflareinsights.com; object-src 'none'; frame-ancestors *; base-uri 'self'; form-action 'self'
 
 # Markdown copies of the calculators (/calculators/<slug>.md) are for AI assistants and agents. They repeat the page, so
 # search engines are told not to index them; llms.txt points at them and they stay fetchable.
