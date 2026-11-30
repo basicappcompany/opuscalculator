@@ -105,14 +105,14 @@ Pruning and deleting: `npm run prune -- --write` records pages for noindex (they
 
 Connected and live since 27 Nov 2026 (tracker items 9.6 to 9.10). The project `opuscalculator` uses exactly these settings; use them again if you ever recreate it:
 
-| Setting                | Value                                                                                                                                                                                                |
-| :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Production branch      | `main`                                                                                                                                                                                               |
-| Framework preset       | None (or Astro; the build command below is what counts)                                                                                                                                              |
-| Build command          | `npm run build` (runs `astro build`, then `verify-dist`, the bundle budget and the security check, and fails on any of them)                                                                         |
-| Build output directory | `dist`                                                                                                                                                                                               |
-| Root directory         | leave blank                                                                                                                                                                                          |
-| Environment variables  | `COHORT_1_PUBLISHED=true`, `COHORT_2_PUBLISHED=false`, `COHORT_3_PUBLISHED=false`, `PLAUSIBLE_DOMAIN=opuscalculator.com` (only after you choose the analytics tool, tracker 12.9), `NODE_VERSION=22` |
+| Setting                | Value                                                                                                                                                                                                                                |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production branch      | `main`                                                                                                                                                                                                                               |
+| Framework preset       | None (or Astro; the build command below is what counts)                                                                                                                                                                              |
+| Build command          | `npm run build` (runs `astro build`, then `verify-dist`, the bundle budget and the security check, and fails on any of them)                                                                                                         |
+| Build output directory | `dist`                                                                                                                                                                                                                               |
+| Root directory         | leave blank                                                                                                                                                                                                                          |
+| Environment variables  | `COHORT_1_PUBLISHED=true`, `COHORT_2_PUBLISHED=false`, `COHORT_3_PUBLISHED=false`, `PLAUSIBLE_DOMAIN=opuscalculator.com` (optional; the chosen tool is Cloudflare Web Analytics, tracker 12.9, so leave it unset), `NODE_VERSION=22` |
 
 - The `functions/` folder is picked up automatically. `dist/_routes.json`, written by the build, sends only `/admin/*` and the gone paths to it, so every other request is a plain static file.
 - `public/_headers` becomes the response headers (security headers and long caching for hashed assets).
@@ -148,7 +148,7 @@ There is no deployed admin page yet: the indexation dashboard is rendered locall
 
 ## Security
 
-`public/_headers` sets HSTS (preload), `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY` and a Content-Security-Policy. The only third party in the CSP is `https://plausible.io`. To add one (an ad network, an error monitor), add exactly its hosts to the CSP **and** to `KNOWN_HOSTS` in `scripts/check-security.ts` with the reason, and update `/privacy`; the build fails if you forget either.
+`public/_headers` sets HSTS (preload), `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY` and a Content-Security-Policy. Third parties in the CSP: Cloudflare Web Analytics (`https://static.cloudflareinsights.com`, `https://cloudflareinsights.com`) and `https://plausible.io` (off unless `PLAUSIBLE_DOMAIN` is set). To add one (an ad network, an error monitor), add exactly its hosts to the CSP **and** to `KNOWN_HOSTS` in `scripts/check-security.ts` with the reason, and update `/privacy`; the build fails if you forget either.
 
 `npm run build` also fails if a secret value or credential shape (private key, service-account JSON, AWS, Anthropic, GitHub or Slack token) appears in `dist/`, or if a `PUBLIC_` variable has a secret-looking name. `.env.example` lists every variable the code reads (names only). `npm audit --audit-level=high` must pass.
 
