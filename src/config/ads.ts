@@ -54,6 +54,15 @@ export function adIsLive(config: AdsConfig, slotId: string): boolean {
 }
 
 /**
+ * Whether a slot is drawn at all. Owner decision, 30 Nov: while ads are not switched on (no publisher id, no unit id, or the
+ * PUBLIC_ADS_DISABLED kill switch) nothing is drawn: no empty box, no "Advertisement" label, no reserved height.
+ */
+export function slotIsLive(size: AdSize, kind: AdKind, place: string): boolean {
+  if (import.meta.env.PUBLIC_ADS_DISABLED === 'true') return false;
+  return adIsLive(ADS, slotIdFor(ADS, size, kind, place));
+}
+
+/**
  * How many ad slots a category page earns. A hub with little on it (a calculator or two) gets none: ads there would
  * outnumber the content, which Google's publisher policies do not allow and readers do not like.
  */
