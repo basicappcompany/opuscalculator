@@ -1,18 +1,18 @@
 name: CI
 
-# One job named `check`, the same name as the minimal workflow it replaces, so a required status check on main keeps
-# working. Pull requests to main only (no run on push to main, no schedule, no matrix); docs-only changes do not trigger it.
+# One job named `check`. Owner decision, 30 Nov 2026 (the repository is private again, so Actions minutes are a cost):
+# no run on pull requests or on push. It runs (1) by hand, `gh workflow run ci.yml --ref <branch>`, for a change that
+# needs it (dependencies, functions/, .github/, build scripts), and (2) on a schedule, the 1st, 11th and 21st of each
+# month (about every 10 days), as a full run on main with `npm audit` always on. No matrix. Every change is still
+# gated by `npm run verify` locally and by the Cloudflare Pages preview build.
 # No browser tests: `npm run a11y`, `npm run e2e` and `npm run visual` are run locally before a release (CLAUDE.md).
 #
 # What it adds over the earlier workflow: lint (oxlint), the link audit on the built site, and `npm audit` when the
 # dependencies change. The build already runs verify-dist, the bundle budget and the security check.
 on:
-  pull_request:
-    branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - 'plan/**'
-      - '**/*.md'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 1,11,21 * *'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -43,14 +43,5 @@ jobs:
       # The build runs verify-dist (links, sitemaps, footer), the bundle budget and the security check.
       - run: npm run build
       - run: npm run audit
-      # A new advisory against a dependency must not turn every unrelated pull request red, so the audit runs only when
-      # this pull request changes package.json or the lockfile (Dependabot's always do).
-      - name: npm audit (only when dependencies change)
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          if git diff --name-only "origin/${BASE_REF}...HEAD" | grep -qE '^package(-lock)?\.json$'; then
-            npm audit --audit-level=high
-          else
-            echo "package.json and the lockfile are unchanged: skipping npm audit"
-          fi
+      # This run is rare, so the audit always runs: a new advisory against a dependency is what it is here to catch.
+      - run: npm audit --audit-level=high
