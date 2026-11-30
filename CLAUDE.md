@@ -40,7 +40,7 @@ Renamed on 26 Nov 2026 from calculator365.net to Opus Calculator, at opuscalcula
 - A PR that has no CI run (docs-only) is not covered by "merge if green": ask the owner. Also ask before merging anything that edits `.github/workflows` or changes how the cohort flags (`COHORT_*`) are read.
 - Never commit secrets. `claude-toggle.bat` holds an API key and is git-ignored; keep it that way.
 - Docs changes (`docs/status.html`, README, this file) are batched into one `docs-sync-YYYY-MM-DD` branch and PR by `/docs-sync`. That PR and any PR that edits `.github/workflows` are left open for the owner to merge (applied 23 Nov: PR #19 is such a draft, and the docs-sync PR is another).
-- The repository has been public since 23 Nov. Everything in it, including history, is visible: never commit a secret, a private-registry URL or personal data.
+- The repository was public from 23 Nov to 30 Nov 2026 and is private again (owner, 30 Nov; checked with `gh repo view`). Its history was visible during that week, so a secret that was ever committed is rotated, not just removed. Still never commit a secret, a private-registry URL or personal data.
 
 ## CI MINUTES (strict rule: save CI minutes)
 
@@ -50,7 +50,7 @@ Renamed on 26 Nov 2026 from calculator365.net to Opus Calculator, at opuscalcula
 - Any workflow added later: trigger on `pull_request` to `main` only (not on every push to every branch), set `concurrency` with `cancel-in-progress: true`, cache dependencies, and run one job with the minimum steps. No matrix builds, no scheduled runs, no browser tests in CI unless the owner asks.
 - Cloudflare Pages also bills build minutes: it has been connected since 27 Nov (item 9.6); consider turning off preview builds for non-production branches (not yet decided; the project is at Cloudflare's default for them, not checked).
 - After a DNS change on the domain, purge the Cloudflare cache (Caching, Configuration, Purge Everything): on 27 Nov a stale copy of the registrar's parking `robots.txt` stayed cached for 4 hours after the site went live.
-- A minimal CI exists on main (`.github/workflows/ci.yml`, PR #2): pull requests to `main` only, `paths-ignore` for `docs/**`, `plan/**` and `**/*.md`, one job named `check` (lint, type check, tests, build, link audit, and `npm audit` only when `package.json` or the lockfile change). Changing it is a decision for the owner. Since 23 Nov the repository is public, so GitHub Actions minutes are no longer a cost; the rules above still hold because they keep CI fast, and a run is still not a way to find out whether something works.
+- A minimal CI exists on main (`.github/workflows/ci.yml`, PR #2): pull requests to `main` only, `paths-ignore` for `docs/**`, `plan/**` and `**/*.md`, one job named `check` (lint, type check, tests, build, link audit, and `npm audit` only when `package.json` or the lockfile change). Changing it is a decision for the owner. The repository was public from 23 Nov so Actions minutes were free; it is private again since 30 Nov, so Actions minutes count against the account's quota once more and the CI MINUTES rules above apply in full. A run is still not a way to find out whether something works.
 
 ## COMMANDS AND CONVENTIONS
 
