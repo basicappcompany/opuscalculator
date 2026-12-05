@@ -25,6 +25,7 @@
     "a11y": "node scripts/a11y.mjs",
     "lighthouse": "node scripts/lighthouse-audit.mjs",
     "e2e": "playwright test tests/e2e",
+    "check:all": "node scripts/check-all.mjs",
     "visual": "playwright test tests/visual --project=chromium",
     "lint": "oxlint src scripts tests functions astro.config.mjs vitest.config.ts playwright.config.ts",
     "format": "prettier --write .",

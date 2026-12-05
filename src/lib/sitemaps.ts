@@ -1,6 +1,7 @@
 import { getRenderableHubs, hubPathFor } from './hubs';
 import { isPruned } from './pruned';
 import { getPublishableCalculators } from './registry';
+import { getLiveTools, toolPath, TOOLS_HUB_PATH } from '../tools/registry';
 import { absoluteUrl } from './seo';
 import { STATIC_PAGES } from './static-pages';
 import type { CalculatorConfig } from './types';
@@ -72,6 +73,9 @@ export function collectEntries(): SitemapEntry[] {
     { path: '/', group: 'pages' },
     ...STATIC_PAGES.map((p) => ({ path: p.path, group: 'pages' })),
     ...getRenderableHubs().map((h) => ({ path: hubPathFor(h.category), group: 'pages' })),
+    // Tools: nothing is listed until TOOLS_WAVE makes a tool live (default 0), the same rule as the pages themselves.
+    ...(getLiveTools().length ? [{ path: TOOLS_HUB_PATH, group: 'pages' }] : []),
+    ...getLiveTools().map((t) => ({ path: toolPath(t.slug), group: 'tools' })),
     ...getPublishableCalculators()
       .filter((c) => !isPruned(c.slug))
       .map((c) => ({ path: `/calculators/${c.slug}/`, lastmod: c.lastUpdated, group: groupOf(c) })),
