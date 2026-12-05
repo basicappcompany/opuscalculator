@@ -448,6 +448,30 @@ article > header h1 {
   gap: var(--space-4);
 }
 
+/* A row of the Quick reference table is a button that loads its numbers into the calculator. It reads as a link in the row's own
+   type; the row that matches what is in the fields is marked, in colour and with a tick, never by colour alone. */
+.scenario-load {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.scenario-load:hover {
+  color: var(--color-accent);
+  text-decoration-style: solid;
+}
+.scenario-load[aria-pressed='true']::after {
+  content: ' ¹3';
+}
+tr[data-active='true'] {
+  background: var(--color-accent-soft);
+}
+
 /* Tables on a phone: each row becomes a small card of label and value pairs, so nothing scrolls sideways. The header row stays
    in the page for screen readers; each cell carries its column name in data-label. */
 @media (max-width: 40rem) {

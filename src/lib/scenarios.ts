@@ -3,7 +3,8 @@ import type { CalculatorConfig } from './types';
 
 export interface ScenarioTable {
   columns: { name: string; label: string }[];
-  rows: { label: string; results: Record<string, string> }[];
+  /** `inputs` are the values the row was worked out from, as the strings the widget's fields hold: a click on the row loads them. */
+  rows: { label: string; inputs: Record<string, string>; results: Record<string, string> }[];
 }
 
 /**
@@ -38,6 +39,10 @@ export function scenarioTable(config: CalculatorConfig): ScenarioTable | null {
   if (!config.scenarios?.length) return null;
   return {
     columns: config.outputs.map((o) => ({ name: o.name, label: o.label })),
-    rows: config.scenarios.map((s) => ({ label: s.label, results: runWith(config, s.inputs) })),
+    rows: config.scenarios.map((s) => ({
+      label: s.label,
+      inputs: Object.fromEntries(Object.entries(s.inputs).map(([k, v]) => [k, String(v)])),
+      results: runWith(config, s.inputs),
+    })),
   };
 }

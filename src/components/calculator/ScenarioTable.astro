@@ -13,7 +13,7 @@ const { table, heading, intro } = Astro.props;
   <h2 id="scenario-heading" class="mb-2 text-xl font-bold">
     {heading}
   </h2>
-  {intro && <p class="mb-3 text-muted">{intro}</p>}
+  <p class="mb-3 text-muted">{intro ? `${intro} ` : ''}Select a row to load it into the calculator.</p>
   <div
     tabindex="0"
     role="region"
@@ -35,9 +35,11 @@ const { table, heading, intro } = Astro.props;
       </thead>
       <tbody class="divide-y divide-border">
         {table.rows.map((r) => (
-          <tr>
+          <tr data-inputs={JSON.stringify(r.inputs)}>
             <th scope="row" class="p-2 font-medium sm:p-3">
-              {r.label}
+              <button type="button" class="scenario-load" data-scenario aria-pressed="false" aria-label={`Load ${r.label} into the calculator`}>
+                {r.label}
+              </button>
             </th>
             {table.columns.map((c) => (
               <td class="p-2 tabular-nums sm:p-3" data-label={c.label}>
@@ -50,3 +52,35 @@ const { table, heading, intro } = Astro.props;
     </table>
   </div>
 </section>
+
+<script>
+  // A row is a shortcut for typing its numbers: it hands them to the calculator, which fills its fields and recomputes through the
+  // same validators and calculate() as a keystroke. The table itself never calculates and nothing is stored or sent anywhere.
+  type Inputs = Record<string, string>;
+  type Pending = { __opusLoad?: Inputs };
+
+  const rowsOf = () => [...document.querySelectorAll<HTMLTableRowElement>('tr[data-inputs]')];
+
+  // Mark the row whose numbers are in the fields right now (so a typed value that matches a row marks it, and any other clears it).
+  const mark = (values: Inputs | null) => {
+    for (const tr of rowsOf()) {
+      const inputs = JSON.parse(tr.dataset.inputs ?? '{}') as Inputs;
+      const on = !!values && Object.entries(inputs).every(([key, value]) => values[key] === value);
+      tr.querySelector('button')?.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) tr.dataset.active = 'true';
+      else delete tr.dataset.active;
+    }
+  };
+
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('button[data-scenario]');
+    const tr = button?.closest<HTMLTableRowElement>('tr[data-inputs]');
+    if (!tr) return;
+    const inputs = JSON.parse(tr.dataset.inputs ?? '{}') as Inputs;
+    // Kept on window as well as sent, in case the calculator has not hydrated yet: it reads this once it has.
+    (window as unknown as Pending).__opusLoad = inputs;
+    window.dispatchEvent(new CustomEvent('opus:load-values', { detail: { inputs } }));
+  });
+
+  window.addEventListener('opus:inputs', (event) => mark((event as CustomEvent<{ values: Inputs }>).detail?.values ?? null));
+</script>

@@ -144,6 +144,38 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
+  // A row chosen in the "Quick reference" table: fill the fields with that row's numbers and recompute at once, through the same
+  // validators and calculate() as typing. The table may be clicked before this island has hydrated, so a pending row is read on mount too.
+  useEffect(() => {
+    const load = (inputs: Values) => {
+      clearTimeout(timer.current);
+      const next = { ...spec.defaults, ...inputs };
+      setValues(next);
+      setSolveName(FORWARD);
+      setTargetValue('');
+      setSolveError('');
+      void compute(next, FORWARD, '', '');
+      const here = document.getElementById('calculator');
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      here?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+      here?.focus({ preventScroll: true });
+    };
+    const holder = window as unknown as { __opusLoad?: Values };
+    if (holder.__opusLoad) {
+      const pending = holder.__opusLoad;
+      delete holder.__opusLoad;
+      load(pending);
+    }
+    const onLoad = (event: Event) => {
+      delete holder.__opusLoad;
+      const inputs = (event as CustomEvent<{ inputs?: Values }>).detail?.inputs;
+      if (inputs) load(inputs);
+    };
+    window.addEventListener('opus:load-values', onLoad);
+    return () => window.removeEventListener('opus:load-values', onLoad);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- register once; load() reads only refs and stable setters
+  }, []);
+
   // Follow the visitor's currency (header selector, saved choice, detection). Only calculators that show money listen.
   useEffect(() => {
     if (!native) return;
