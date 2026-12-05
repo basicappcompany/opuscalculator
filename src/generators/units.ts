@@ -898,7 +898,9 @@ function build(pair: Pair): CalculatorConfig {
   const intro = introSentences.join(' ');
 
   const inputName = 'value';
-  const scenarioValues = [1, 5, 25, 100, 500, 1000].filter((v) => v !== def).slice(0, 5);
+  // The round numbers people actually search for ("10 gallons to liters", "500 inches to feet"). The default is kept too: it is the
+  // value most often typed, and the table is the part of the page a search snippet can quote.
+  const scenarioValues = [1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 250, 500, 1000];
   const wEx = samples[3];
   const faq = [
     {
