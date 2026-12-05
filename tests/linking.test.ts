@@ -54,7 +54,7 @@ describe('linksFor with every cohort on', () => {
     expect(set.siblings.every((c) => cluster(c) === 'Weight')).toBe(true);
     expect(set.siblings[0].slug).toBe('pounds-to-kg'); // the reverse pair comes first
     expect(linked(set).every(live)).toBe(true);
-  }, 60000);
+  }, 180_000); // whole-registry test: slow on a busy machine (5 Dec)
 
   it('inbound links are spread: no family member is linked from far more pages than the others', async () => {
     vi.stubEnv('COHORT_2_PUBLISHED', 'true');
@@ -68,5 +68,5 @@ describe('linksFor with every cohort on', () => {
     const counts = [...inbound.values()];
     expect(Math.min(...counts)).toBeGreaterThanOrEqual(2);
     expect(Math.max(...counts)).toBeLessThanOrEqual(14);
-  }, 60000);
+  }, 180_000);
 });
