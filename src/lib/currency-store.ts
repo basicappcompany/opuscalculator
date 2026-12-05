@@ -67,7 +67,10 @@ export function chooseCurrency(code: string): void {
   publish({ code: upper, source: 'chosen', detail: 'your choice' });
 }
 
-/** Back to detection (forget the choice). */
+/**
+ * Back to detection (forget the choice). The browser language answers at once; the visitor's country from Cloudflare then refines it,
+ * as on arrival: a page that started with a saved choice never asked, so without this the language alone would decide (en-US is USD).
+ */
 export function clearChosenCurrency(): void {
   try {
     globalThis.localStorage?.removeItem(CHOSEN_KEY);
@@ -75,6 +78,7 @@ export function clearChosenCurrency(): void {
     /* ignore */
   }
   publish(detectedNow() ?? { code: DEFAULT_CURRENCY, source: 'default', detail: '' });
+  refineFromCloudflare();
 }
 
 function detectedNow(): CurrencyState | null {
@@ -102,7 +106,11 @@ export function startCurrency(): void {
   }
   const now = detectedNow();
   if (now) publish(now);
+  refineFromCloudflare();
+}
 
+/** The visitor's country from Cloudflare, once per tab session. Skipped when already known, without fetch, or on a local host. */
+function refineFromCloudflare(): void {
   if (read('sessionStorage', DETECTED_KEY) || typeof fetch !== 'function' || isLocalHost(globalThis.location?.hostname)) return;
   const abort = typeof AbortController === 'function' ? new AbortController() : undefined;
   const timer = setTimeout(() => abort?.abort(), 1500);
