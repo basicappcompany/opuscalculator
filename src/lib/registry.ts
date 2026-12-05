@@ -52,7 +52,16 @@ const modules = import.meta.glob<{ default: CalculatorConfig }>('../calculators/
 const generatorModules = import.meta.glob<{ default: () => CalculatorConfig[] }>('../generators/*.ts', { eager: true });
 
 export const handWritten: readonly CalculatorConfig[] = Object.values(modules).map((m) => m.default);
-export const generated: readonly CalculatorConfig[] = Object.values(generatorModules).flatMap((m) => m.default());
+const generatorOfSlug = new Map<string, string>();
+export const generated: readonly CalculatorConfig[] = Object.entries(generatorModules).flatMap(([path, m]) => {
+  const file = path.replace(/^.*\/([^/]+)\.ts$/, '$1');
+  const configs = m.default();
+  for (const c of configs) generatorOfSlug.set(c.slug, file);
+  return configs;
+});
+
+/** The generator file (src/generators/<name>.ts) a generated calculator comes from; undefined for a hand-written one. The browser needs it to load calculate(). */
+export const generatorOf = (slug: string): string | undefined => generatorOfSlug.get(slug);
 
 /** Attach the catalog-audit flag (if any); the config is otherwise unchanged. */
 const withAudit = (c: CalculatorConfig): CalculatorConfig => {

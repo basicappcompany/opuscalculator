@@ -983,6 +983,15 @@ function build(pair: Pair): CalculatorConfig {
   };
 }
 
+/**
+ * One converter by slug, built without the other ~560 (the browser needs only this page's calculate(), and building the whole list
+ * takes about a second on a phone). Same build() as default(); relatedSlugs is not filled in, which calculate() never reads.
+ */
+export function buildOne(slug: string): CalculatorConfig | undefined {
+  const pair = [...FAMILIES.flatMap(toFamilyPairs), ...toTempPairs()].find((p) => `${p.from.slug}-to-${p.to.slug}` === slug);
+  return pair ? build(pair) : undefined;
+}
+
 /** Every pair in every family, with relatedSlugs filled in: the reverse pair first, then pages sharing a unit. */
 export default function generate(): CalculatorConfig[] {
   const pairs = [...FAMILIES.flatMap(toFamilyPairs), ...toTempPairs()];

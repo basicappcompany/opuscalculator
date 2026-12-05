@@ -11,7 +11,7 @@ import LayoutC from '../../components/calculator/layouts/LayoutC.astro';
 import { CATEGORY_LABELS } from '../../lib/categories';
 import { hubPath } from '../../lib/hubs';
 import { WIDGET_VARIANT, layoutFor } from '../../lib/layout';
-import { getPublishableCalculators } from '../../lib/registry';
+import { generatorOf, getPublishableCalculators } from '../../lib/registry';
 import { linksFor } from '../../lib/linking';
 import { isPruned } from '../../lib/pruned';
 import { scenarioTable } from '../../lib/scenarios';
@@ -33,7 +33,8 @@ interface Props {
 const { config } = Astro.props;
 
 const layout = layoutFor(config.category);
-const spec = toWidgetSpec(config);
+// `source` tells the browser which generator file holds this calculator's calculate() (a hand-written one has its own file).
+const spec = { ...toWidgetSpec(config), source: generatorOf(config.slug) };
 // A calculator with a live "what if" table shows that (inside its widget) instead of the fixed scenario table.
 const scenarios = config.compare?.length ? null : scenarioTable(config);
 const related = linksFor(config);
