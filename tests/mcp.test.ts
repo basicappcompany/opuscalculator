@@ -122,7 +122,7 @@ describe('calculate', () => {
     }
     expect(mismatches).toEqual([]);
     expect(failingDefaults.sort()).toEqual(KNOWN_DEFAULT_INPUT_DEFECTS);
-  });
+  }, 60_000); // runs every calculator through MCP: 6.8 s on a busy machine against the 5 s default (5 Dec)
 });
 
 describe('the lazy core (why the Function now starts quickly)', () => {

@@ -200,7 +200,7 @@ describe('files that can hold a secret stay out of git (.gitignore, not only a d
       '.claude/settings.local.json',
     ];
     expect(secretShaped.filter((p) => !ignored(p))).toEqual([]);
-  }, 30000); // a git process per path: slow when the whole suite runs at once on a busy machine
+  }, 90_000); // a git process per path: slow when the whole suite runs at once on a busy machine
 
   it('still commits the example file (names only) and the project docs skill', () => {
     expect(ignored('.env.example')).toBe(false);

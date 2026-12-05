@@ -46,7 +46,7 @@ describe('markdown copy of a calculator (item 20.6)', () => {
       const generated = out.slice(0, out.indexOf('## How it is calculated'));
       expect(generated, config.slug).not.toMatch(/undefined|NaN|\[object/);
     }
-  });
+  }, 60_000); // renders every calculator: slow on a busy machine against the 5 s default (5 Dec)
 });
 
 describe('/llms.txt (item 20.6)', () => {
