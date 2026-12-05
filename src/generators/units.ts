@@ -914,6 +914,13 @@ function build(pair: Pair): CalculatorConfig {
   ];
   const intro = introSentences.join(' ');
 
+  // People search "gallons to liters", not "US gallons to liters" (Search Console, 90 days to 5 Dec: 811 impressions, none for the longer
+  // form), so the title and heading lead with the plain word and keep "US" in the short form. The body copy still says US gallons.
+  const shown = (u: { plural: string; abbr: string }) =>
+    u.plural.startsWith('US ') ? { name: u.plural.slice(3), abbr: `US ${u.abbr}` } : { name: u.plural, abbr: u.abbr };
+  const shownFrom = shown(from);
+  const shownTo = shown(to);
+
   const inputName = 'value';
   // The round numbers people actually search for ("10 gallons to liters", "500 inches to feet"). The default is kept too: it is the
   // value most often typed, and the table is the part of the page a search snippet can quote.
@@ -971,8 +978,8 @@ function build(pair: Pair): CalculatorConfig {
     tier: pair.tier,
     subCluster: pair.family,
     publish: true,
-    title: `${capitalise(from.plural)} to ${capitalise(to.plural)} Converter (${from.abbr} to ${to.abbr})`,
-    h1: `${capitalise(from.plural)} to ${capitalise(to.plural)} Converter`,
+    title: `${capitalise(shownFrom.name)} to ${capitalise(shownTo.name)} Converter (${shownFrom.abbr} to ${shownTo.abbr})`,
+    h1: `${capitalise(shownFrom.name)} to ${capitalise(shownTo.name)} Converter`,
     metaDescription: isTemp
       ? `Convert ${from.plural} to ${to.plural} instantly with the exact formula ${pair.formulaText}, a quick-reference table and a worked example.`
       : `Convert ${from.plural} to ${to.plural} instantly: 1 ${from.singular} = ${fmtSig(oneOut, 8)} ${to.plural}. Free ${pair.noun} converter with the formula and a reference table.`,
