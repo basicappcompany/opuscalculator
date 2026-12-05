@@ -372,7 +372,7 @@ describe('pruned pages stay out of the sitemaps and out of the "not in a sitemap
     const paths = collectEntries().map((e) => e.path);
     expect(paths).not.toContain('/calculators/bmi-calculator/');
     expect(paths).toContain('/calculators/mortgage-calculator/');
-  }, 60000);
+  }, 180_000); // reloads the whole registry: 44 s on a quiet machine, 76 s on a busy one (5 Dec)
 
   it('checkDist accepts a noindex page that is in no sitemap, and still rejects an indexable one', () => {
     const page = (extra: string) => `<html><head>${extra}</head><body><a href="/">home</a></body></html>`;
