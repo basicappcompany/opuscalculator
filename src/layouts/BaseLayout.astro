@@ -7,6 +7,7 @@ import { CATEGORY_LABELS } from '../lib/categories';
 import { getRenderableHubs, hubPathFor } from '../lib/hubs';
 import { SITE_NAME } from '../lib/seo';
 import { FOOTER_PAGES } from '../lib/static-pages';
+import { getLiveTools } from '../tools/registry';
 
 interface Props {
   title: string;
@@ -27,6 +28,8 @@ const ogImage = new URL('/og-template.png', Astro.site).href;
 // One cookieless Plausible script, only when a domain is configured (Appendix A: PLAUSIBLE_DOMAIN).
 // Only hubs that render are linked (CLAUDE.md rule 6).
 const hubs = getRenderableHubs();
+// Tools are linked only while at least one is live (rule 6 applied to tools: TOOLS_WAVE, default 0, means no tool pages).
+const toolsLive = getLiveTools().length > 0;
 const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN as string | undefined;
 ---
 
@@ -81,6 +84,11 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN as string | undefined;
           <span class="sr-only font-display text-xl font-extrabold tracking-tight sm:not-sr-only">Opus Calculator</span>
         </a>
         <nav aria-label="Main" class="ml-4 hidden items-center gap-4 text-sm font-medium lg:flex">
+          {toolsLive && (
+            <a class="text-muted hover:text-fg" href="/tools/">
+              Tools
+            </a>
+          )}
           <a class="text-muted hover:text-fg" href="/agents/">
             For AI agents
           </a>
@@ -109,6 +117,13 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN as string | undefined;
               ))}
             </ul>
           </nav>
+        )}
+        {toolsLive && (
+          <p class="mb-3">
+            <a href="/tools/" class="underline hover:text-accent-strong">
+              Free online tools
+            </a>
+          </p>
         )}
         <nav aria-label="About this site" class="mb-3">
           <ul class="flex flex-wrap gap-x-4 gap-y-1">

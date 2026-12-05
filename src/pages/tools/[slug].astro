@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import Breadcrumbs from '../../components/calculator/Breadcrumbs.astro';
+import FaqAccordion from '../../components/calculator/FaqAccordion.astro';
+import AdSlot from '../../components/calculator/AdSlot.astro';
+import ToolWidget from '../../components/tools/ToolWidget';
+import { getPublishableCalculators } from '../../lib/registry';
+import { initialBlocks } from '../../tools/engine';
+import { getLiveTools, relatedTools, toolPath, TOOLS_HUB_PATH } from '../../tools/registry';
+import { toolJsonLd } from '../../tools/seo';
+import { TOOL_GROUP_LABELS, type ToolSpec } from '../../tools/types';
+
+// Live tools only (CLAUDE.md rules 1, 5 and 6 applied to tools): anything else has no route, so it 404s.
+export function getStaticPaths() {
+  return getLiveTools().map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+
+interface Props {
+  tool: ToolSpec;
+}
+const { tool } = Astro.props;
+const path = toolPath(tool.slug);
+const widget = {
+  slug: tool.slug,
+  group: tool.group,
+  fields: tool.fields,
+  regenerate: Boolean(tool.regenerate),
+  initial: initialBlocks(tool),
+};
+const related = relatedTools(tool);
+const liveCalculators = new Map(getPublishableCalculators().map((c) => [c.slug, c]));
+const relatedCalcs = (tool.relatedCalculators ?? []).map((s) => liveCalculators.get(s)).filter((c) => Boolean(c));
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Tools', href: TOOLS_HUB_PATH }, { label: tool.h1 }];
+---
+
+<BaseLayout
+  title={`${tool.title} | Opus Calculator`}
+  description={tool.metaDescription}
+  path={path}
+  ogType="article"
+  skipTo={{ href: '#tool', label: 'Skip to the tool' }}
+>
+  <JsonLd slot="head" data={toolJsonLd(tool, path, crumbs)} />
+  <Breadcrumbs items={crumbs} />
+  <article>
+    <header class="mb-6">
+      <p class="mb-2 inline-block rounded-full border-2 border-border-strong bg-pop-sky px-3 py-1 text-sm font-extrabold text-ink">
+        {TOOL_GROUP_LABELS[tool.group]}
+      </p>
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{tool.h1}</h1>
+      <p class="mt-3 max-w-3xl text-lg leading-relaxed text-muted">{tool.lead}</p>
+      <ul class="mt-4 flex flex-wrap gap-2 text-sm font-bold" aria-label="What to expect">
+        <li class="rounded-full border-2 border-border-strong bg-card px-3 py-1">Free</li>
+        <li class="rounded-full border-2 border-border-strong bg-card px-3 py-1">No sign-up</li>
+        <li class="rounded-full border-2 border-border-strong bg-card px-3 py-1">Runs in your browser</li>
+      </ul>
+    </header>
+
+    <ToolWidget client:load spec={widget} />
+
+    <AdSlot place="below the calculator" />
+
+    <section aria-labelledby="how-heading" class="mt-10 max-w-3xl">
+      <h2 id="how-heading" class="mb-3 text-xl font-bold">
+        How to use it
+      </h2>
+      <ol class="list-decimal space-y-2 pl-6 leading-relaxed">
+        {tool.steps.map((s) => (
+          <li>{s}</li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="about-heading" class="prose-calc mt-10 max-w-3xl">
+      <h2 id="about-heading">About this tool</h2>
+      <p>{tool.about}</p>
+    </section>
+
+    <AdSlot place="between the explanations" />
+
+    <FaqAccordion faq={tool.faq} />
+
+    <AdSlot place="after the questions" />
+
+    {(related.length > 0 || relatedCalcs.length > 0) && (
+      <section aria-labelledby="related-heading" class="mt-10">
+        <h2 id="related-heading" class="mb-3 text-xl font-bold">
+          Related tools
+        </h2>
+        <ul class="hub-grid">
+          {related.map((r) => (
+            <li>
+              <a href={toolPath(r.slug)} class="hub-card">
+                <span aria-hidden="true" class="hub-card__bar bg-pop-sky"></span>
+                <span class="hub-card__title">{r.name}</span>
+                <span class="hub-card__desc">{r.lead}</span>
+              </a>
+            </li>
+          ))}
+          {relatedCalcs.map((c) => (
+            <li>
+              <a href={`/calculators/${c!.slug}/`} class="hub-card">
+                <span aria-hidden="true" class="hub-card__bar bg-pop-mint"></span>
+                <span class="hub-card__title">{c!.h1}</span>
+                <span class="hub-card__desc">{c!.metaDescription}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</BaseLayout>

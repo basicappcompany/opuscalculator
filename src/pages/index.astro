@@ -7,11 +7,17 @@ import CopyField from '../components/CopyField.astro';
 import Mascot from '../components/Mascot.astro';
 import { CATEGORY_ICON_PATH, TILE_COLOURS } from '../lib/category-art';
 import { MCP_SETUP, MCP_URL } from '../lib/toolbar';
+import { getLiveTools, toolPath } from '../tools/registry';
+import { TOOL_GROUPS, TOOL_GROUP_LABELS } from '../tools/types';
 
 // Only hubs that render are linked (CLAUDE.md rule 6).
 const hubs = getRenderableHubs();
 // The Tier 1 calculators: the pages each category hub is built around.
 const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 : 1));
+// Free tools, shown only while some are live (TOOLS_WAVE, default 0).
+const liveTools = getLiveTools();
+const toolGroups = TOOL_GROUPS.map((g) => ({ g, n: liveTools.filter((t) => t.group === g).length })).filter((x) => x.n > 0);
+const popularTools = liveTools.filter((t) => t.wave === 1).slice(0, 8);
 ---
 
 <BaseLayout
@@ -104,6 +110,44 @@ const start = getPublishableCalculators(1).sort((a, b) => (a.slug < b.slug ? -1 
       ))}
     </ul>
   </section>
+
+  {liveTools.length > 0 && (
+    <section aria-labelledby="tools-heading" class="mt-14">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <h2 id="tools-heading" class="text-3xl">
+          Free tools for everyday jobs
+        </h2>
+        <a href="/tools/" class="pop-btn pop-btn--plain">
+          All {liveTools.length} tools
+        </a>
+      </div>
+      <ul class="pop-tiles">
+        {toolGroups.map(({ g, n }, i) => (
+          <li>
+            <a href={`/tools/#group-${g}`} class={`pop-tile h-full ${TILE_COLOURS[(i + 2) % TILE_COLOURS.length]}`}>
+              <span>
+                <span class="block font-display text-xl font-extrabold">{TOOL_GROUP_LABELS[g]}</span>
+                <span class="block text-sm font-medium">
+                  {n} {n === 1 ? 'tool' : 'tools'}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {popularTools.length > 0 && (
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {popularTools.map((t) => (
+            <li>
+              <a href={toolPath(t.slug)} class="pop-btn pop-btn--plain">
+                {t.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
 
   {start.length > 0 && (
     <section aria-labelledby="popular-heading" class="mt-14">
