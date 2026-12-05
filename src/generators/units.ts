@@ -715,6 +715,23 @@ const TEMP_FORMULA: Record<string, string> = {
 
 const tierFor = (popular: boolean): Tier => (popular ? 2 : 3);
 
+/**
+ * A short fraction that does the conversion in your head: multiply by a, divide by b. Only a simple one (a + b at most 16) within 1 percent of
+ * the real factor counts; a factor that already is that fraction, or has none close, gets no tip rather than a filler sentence.
+ * Decimals throughout, as item 11.10 requires of a generator.
+ */
+function headEstimate(factor: Dec): { a: Dec; b: number; relError: Dec } | undefined {
+  let best: { a: Dec; b: number; relError: Dec } | undefined;
+  for (let b = 1; b <= 14; b++) {
+    const a = factor.mul(b).round();
+    if (a.lt(1) || a.plus(b).gt(16)) continue;
+    const relError = a.div(b).div(factor).minus(1);
+    if (relError.abs().lt('1e-9') || relError.abs().gt('0.01')) continue;
+    if (!best || a.plus(b).lt(best.a.plus(best.b))) best = { a, b, relError };
+  }
+  return best;
+}
+
 /** A converter is a pure function value -> value plus the words used to describe it. */
 interface Pair {
   family: string;
@@ -902,6 +919,18 @@ function build(pair: Pair): CalculatorConfig {
   // value most often typed, and the table is the part of the page a search snippet can quote.
   const scenarioValues = [1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 250, 500, 1000];
   const wEx = samples[3];
+  const tipExample = new D(100);
+  const head = isTemp ? undefined : headEstimate(pair.factor!);
+  const tempTip: Record<string, { how: string; est: (c: Dec) => Dec; at: number }> = {
+    'celsius>fahrenheit': { how: 'Double the Celsius figure and add 30', est: (c) => c.mul(2).plus(30), at: 20 },
+    'fahrenheit>celsius': { how: 'Subtract 30 from the Fahrenheit figure and halve it', est: (f) => f.minus(30).div(2), at: 70 },
+  };
+  const tTip = isTemp ? tempTip[`${from.slug}>${to.slug}`] : undefined;
+  const tipAnswer = head
+    ? `Yes. ${head.a.eq(1) ? `Divide by ${head.b}` : head.b === 1 ? `Multiply by ${head.a}` : `Multiply by ${head.a} and divide by ${head.b}`}, which is a factor of ${fmtSig(new D(head.a).div(head.b), 6)} against the exact ${fmtSig(pair.factor!, 8)}. It comes out about ${fmtSig(head.relError.abs().mul(100), 2)} percent ${head.relError.gt(0) ? 'high' : 'low'}. For example, 100 ${from.abbr} gives ${fmtSig(tipExample.mul(head.a).div(head.b), 5)} ${to.abbr} this way and exactly ${fmtSig(pair.convert(tipExample), 5)} ${to.abbr} with the converter, so use the converter above when the exact figure matters.`
+    : tTip
+      ? `Yes. ${tTip.how}. It is close for everyday temperatures and drifts further away at extremes. For example, ${tTip.at} ${from.abbr} gives ${fmtSig(tTip.est(new D(tTip.at)), 4)} ${to.abbr} this way and exactly ${fmtSig(pair.convert(new D(tTip.at)), 4)} ${to.abbr} with the converter, so use the converter above when the exact figure matters.`
+      : undefined;
   const faq = [
     {
       question: `How do I convert ${from.plural} to ${to.plural}?`,
@@ -933,6 +962,7 @@ function build(pair: Pair): CalculatorConfig {
           ? `Yes. The factor ${fmtSig(pair.factor!, 12)} is exact, because both units are defined exactly, so the only rounding is in the number shown.`
           : `The factor is a repeating or very long decimal, so it is shown rounded to 10 significant digits. The calculation itself keeps 40 digits of precision.`,
     },
+    ...(tipAnswer ? [{ question: `Is there a quick way to estimate ${from.plural} to ${to.plural} in my head?`, answer: tipAnswer }] : []),
   ];
 
   return {

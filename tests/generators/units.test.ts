@@ -141,4 +141,37 @@ describe('units generator: known values (exact definitions)', () => {
     }
     expect(checked).toBeGreaterThan(400);
   });
+  describe('the quick-estimate answer', () => {
+    const tip = (slug: string) => by(slug).faq?.find((q) => q.question.includes('in my head'))?.answer;
+
+    it('gives a short fraction with its real error where one is close, and nothing where none is', () => {
+      expect(tip('km-to-miles')).toContain('Multiply by 5 and divide by 8');
+      expect(tip('km-to-miles')).toContain('about 0.58 percent high');
+      expect(tip('km-to-miles')).toContain('100 km gives 62.5 mi this way and exactly 62.137 mi');
+      expect(tip('miles-to-km')).toContain('Multiply by 8 and divide by 5');
+      expect(tip('miles-to-km')).toContain('about 0.58 percent low');
+      expect(tip('kg-to-pounds')).toContain('Multiply by 11 and divide by 5');
+      // No close short fraction (or the factor is already simple): no filler answer.
+      expect(tip('gallons-to-liters')).toBeUndefined();
+      expect(tip('kg-to-grams')).toBeUndefined();
+    });
+
+    it('the temperature tips are the usual rules of thumb with their real numbers', () => {
+      expect(tip('celsius-to-fahrenheit')).toContain('20 °C gives 70 °F this way and exactly 68 °F');
+      expect(tip('fahrenheit-to-celsius')).toContain('70 °F gives 20 °C this way and exactly 21.11 °C');
+      expect(tip('celsius-to-kelvin')).toBeUndefined();
+    });
+
+    it('every tip stays within 1 percent of the real factor (the claim the answer makes)', () => {
+      let n = 0;
+      for (const c of configs) {
+        const a = c.faq?.find((q) => q.question.includes('in my head'))?.answer;
+        const m = a?.match(/about ([\d.]+) percent (high|low)/);
+        if (!m) continue;
+        expect(Number(m[1]), c.slug).toBeLessThanOrEqual(1);
+        n++;
+      }
+      expect(n).toBeGreaterThan(15);
+    });
+  });
 });
