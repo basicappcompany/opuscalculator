@@ -11,13 +11,15 @@ const others = CURRENCIES.filter((c) => !(POPULAR_CURRENCIES as readonly string[
   <select
     id="currency-select"
     aria-label="Currency"
-    class="h-9 w-28 sm:w-36 rounded-sm border border-border-strong bg-transparent px-2 text-sm font-medium text-fg focus-visible:outline-2"
+    class="h-9 w-32 sm:w-44 rounded-sm border border-border-strong bg-transparent px-2 text-sm font-medium text-fg focus-visible:outline-2"
   >
+    {/* No saved choice: the currency follows the visitor's country or browser language. The label names what was found (set by the script). */}
+    <option value="auto" selected>
+      Automatic (USD)
+    </option>
     <optgroup label="Popular">
       {popular.map((c) => (
-        <option value={c.code} selected={c.code === 'USD'}>
-          {currencyOptionLabel(c)}
-        </option>
+        <option value={c.code}>{currencyOptionLabel(c)}</option>
       ))}
     </optgroup>
     <optgroup label="All currencies">
@@ -29,14 +31,21 @@ const others = CURRENCIES.filter((c) => !(POPULAR_CURRENCIES as readonly string[
 </label>
 
 <script>
-  import { OPEN_SELECTOR_EVENT, chooseCurrency, getCurrencyState, onCurrencyChange, startCurrency } from '../lib/currency-store';
+  import { OPEN_SELECTOR_EVENT, chooseCurrency, clearChosenCurrency, getCurrencyState, onCurrencyChange, startCurrency } from '../lib/currency-store';
 
   const select = document.getElementById('currency-select') as HTMLSelectElement | null;
   if (select) {
+    const automatic = select.querySelector<HTMLOptionElement>('option[value="auto"]');
     const sync = () => {
-      select.value = getCurrencyState().code;
+      const state = getCurrencyState();
+      if (state.source === 'chosen') select.value = state.code;
+      else {
+        // Nothing saved: show "Automatic" and which currency it found, so the header still says what the results are written in.
+        if (automatic) automatic.textContent = `Automatic (${state.code})`;
+        select.value = 'auto';
+      }
     };
-    select.addEventListener('change', () => chooseCurrency(select.value));
+    select.addEventListener('change', () => (select.value === 'auto' ? clearChosenCurrency() : chooseCurrency(select.value)));
     onCurrencyChange(sync);
     // The widget's "Change" link asks for the picker to open.
     window.addEventListener(OPEN_SELECTOR_EVENT, () => {

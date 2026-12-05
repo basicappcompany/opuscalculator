@@ -277,6 +277,39 @@ describe('the currency store', () => {
     expect(store.getCurrencyState().source).toBe('default');
   });
 
+  it('clearing a choice forgets it and goes back to detection, asking Cloudflare again', async () => {
+    Object.defineProperty(globalThis, 'navigator', { value: { language: 'en-US' }, configurable: true });
+    const asked: string[] = [];
+    g.fetch = (url: string) => {
+      asked.push(url);
+      return Promise.resolve({ ok: true, text: () => Promise.resolve('fl=1\nloc=IN\n') });
+    };
+    store.chooseCurrency('USD');
+    store.startCurrency(); // a saved choice: no lookup on this page
+    expect(store.getCurrencyState()).toMatchObject({ code: 'USD', source: 'chosen' });
+    expect(asked).toEqual([]);
+
+    store.clearChosenCurrency();
+    expect((g.localStorage as Storage).getItem('opus-currency')).toBeNull();
+    // At once: the browser language (en-US is USD). Then: the visitor's country from Cloudflare.
+    expect(store.getCurrencyState()).toMatchObject({ code: 'USD', source: 'detected', detail: 'from your browser language' });
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(asked).toEqual(['/cdn-cgi/trace']);
+    expect(store.getCurrencyState()).toMatchObject({ code: 'INR', source: 'detected', detail: 'from your location' });
+  });
+
+  it('a choice made while the lookup is in flight still wins', async () => {
+    Object.defineProperty(globalThis, 'navigator', { value: { language: 'en-US' }, configurable: true });
+    g.fetch = () => Promise.resolve({ ok: true, text: () => Promise.resolve('loc=IN\n') });
+    store.chooseCurrency('EUR');
+    store.clearChosenCurrency();
+    store.chooseCurrency('GBP');
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(store.getCurrencyState()).toMatchObject({ code: 'GBP', source: 'chosen' });
+  });
+
   it('with nothing chosen it detects from the browser language', () => {
     Object.defineProperty(globalThis, 'navigator', { value: { language: 'en-IN' }, configurable: true });
     store.startCurrency();
