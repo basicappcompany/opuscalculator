@@ -2,7 +2,7 @@
 import EmbedLayout from '../../layouts/EmbedLayout.astro';
 import Disclaimer from '../../components/Disclaimer.astro';
 import CalculatorWidget from '../../components/calculator/CalculatorWidget';
-import { getPublishableCalculators } from '../../lib/registry';
+import { generatorOf, getPublishableCalculators } from '../../lib/registry';
 import { toWidgetSpec } from '../../lib/widget-spec';
 import type { CalculatorConfig } from '../../lib/types';
 
@@ -15,7 +15,8 @@ interface Props {
   config: CalculatorConfig;
 }
 const { config } = Astro.props;
-const spec = toWidgetSpec(config);
+// `source` tells the browser which generator file holds this calculator's calculate() (a hand-written one has its own file).
+const spec = { ...toWidgetSpec(config), source: generatorOf(config.slug) };
 ---
 
 <EmbedLayout title={`${config.h1} (embedded copy)`} description={config.metaDescription} canonicalPath={`/calculators/${config.slug}/`}>

@@ -21,6 +21,8 @@ export interface WidgetSpec {
   solveFor?: string;
   /** ISO code of the currency the results above are written in. Absent when the calculator shows no money (no selector). */
   currency?: string;
+  /** The generator file a generated calculator comes from (src/generators/<source>.ts); absent for a hand-written one. The browser loads calculate() from it. */
+  source?: string;
 }
 
 export function toWidgetSpec(config: CalculatorConfig): WidgetSpec {

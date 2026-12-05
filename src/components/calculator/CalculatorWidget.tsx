@@ -67,14 +67,21 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
   // Load calculate() and the validators after hydration. The first paint never waits for this.
   useEffect(() => {
     let live = true;
-    loadCalculatorConfig(spec.slug).then((c) => {
-      if (live) {
-        configRef.current = c;
-        runCompare(c, spec.defaults);
-      }
-    });
+    // When the browser is idle: a generated calculator is built from its generator file, which can take a moment, and that must not
+    // delay the first keystroke. Typing before then loads it on demand (see compute()).
+    const start = () =>
+      loadCalculatorConfig(spec.slug, spec.source).then((c) => {
+        if (live) {
+          configRef.current = c;
+          runCompare(c, spec.defaults);
+        }
+      });
+    const idle =
+      typeof requestIdleCallback === 'function' ? requestIdleCallback(() => void start(), { timeout: 2000 }) : window.setTimeout(() => void start(), 300);
     return () => {
       live = false;
+      if (typeof requestIdleCallback === 'function') cancelIdleCallback(idle as number);
+      else clearTimeout(idle as number);
       clearTimeout(timer.current);
       clearTimeout(copiedTimer.current);
       clearTimeout(linkTimer.current);
@@ -89,7 +96,7 @@ export default function CalculatorWidget({ spec, variant = 'stack' }: Calculator
 
   const compute = useCallback(
     async (next: Values, solve: string, output: string, target: string) => {
-      const config = (configRef.current ??= await loadCalculatorConfig(spec.slug));
+      const config = (configRef.current ??= await loadCalculatorConfig(spec.slug, spec.source));
       const nextErrors: Record<string, string> = {};
       for (const input of config.inputs) {
         if (input.name === solve) continue; // its value is the answer, not something to validate
