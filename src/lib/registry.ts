@@ -1,6 +1,7 @@
 import { CATALOG_AUDIT } from '../config/catalog-audit';
 import { COHORT1_SEO } from '../config/cohort1-seo';
 import { COHORT1_PROMOTIONS } from '../config/cohort1-promotions';
+import { BATCH33_REFERENCES } from '../config/batch33-references';
 import { COHORT1_EXTRAS } from '../config/cohort1-extras';
 import { isCohortPublished } from '../config/rollout';
 import { validateAll } from './quality-gate';
@@ -87,7 +88,15 @@ const withExtras = (c: CalculatorConfig): CalculatorConfig => {
   return extras ? { ...c, faq: [...c.faq, ...(extras.faq ?? [])], assumptions: [...(c.assumptions ?? []), ...(extras.assumptions ?? [])] } : c;
 };
 
-export const registry: Registry = buildRegistry([...handWritten, ...generated].map(withAudit).map(withPromotion).map(withExtras).map(withSeo));
+/** Verified sources for pages that are built but not live yet (src/config/batch33-references.ts). */
+const withBatchReferences = (c: CalculatorConfig): CalculatorConfig => {
+  const refs = BATCH33_REFERENCES.get(c.slug);
+  return refs ? { ...c, references: [...(c.references ?? []), ...refs] } : c;
+};
+
+export const registry: Registry = buildRegistry(
+  [...handWritten, ...generated].map(withAudit).map(withPromotion).map(withBatchReferences).map(withExtras).map(withSeo),
+);
 
 const bySlug = new Map(registry.valid.map((c) => [c.slug, c]));
 
