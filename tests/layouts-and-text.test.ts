@@ -82,6 +82,23 @@ describe('scenario tables', () => {
     expect(table.rows.find((r) => r.label === '100 kg at 175 cm')!.results.category).toBe('Obese');
   });
 
+  it('gives every row the inputs it was worked out from, as strings, so a click can load them into the fields', () => {
+    const table = scenarioTable(bmi)!;
+    table.rows.forEach((row, i) => {
+      expect(Object.keys(row.inputs).sort(), row.label).toEqual(Object.keys(bmi.scenarios![i].inputs).sort());
+      for (const v of Object.values(row.inputs)) expect(typeof v).toBe('string');
+    });
+    // The numbers a row loads are the ones its results were computed from: running calculate() on them gives the same row.
+    const loaded = table.rows[0];
+    expect(
+      Object.fromEntries(
+        Object.entries(bmi.calculate({ ...Object.fromEntries(bmi.inputs.map((i) => [i.name, i.default])), ...loaded.inputs })).filter(
+          ([k]) => k in loaded.results,
+        ),
+      ),
+    ).toEqual(loaded.results);
+  });
+
   it('is null when a calculator has no scenarios', () => {
     expect(scenarioTable({ ...bmi, scenarios: undefined })).toBeNull();
   });
