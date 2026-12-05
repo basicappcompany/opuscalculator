@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Opus Calculator launch film</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  @font-face { font-family: 'Bricolage'; src: url('../public/fonts/bricolage-grotesque-latin-wght-normal.woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'DM'; src: url('../public/fonts/dm-sans-latin-wght-normal.woff2'); font-weight: 100 1000; }
+  :root { --k: 1; --u: calc(1vw * var(--k)); --bg: #fff6e5; --ink: #1d1a3b; --grape: #5b3fe0; --pink: #ff4f8b; --sun: #ffc83d; --mint: #2ed3a5; --sky: #4db5ff; --lilac: #c9c0ff; --peach: #ffb98a; }
+  body.r916 { --k: 2.05; }
+  body.r11 { --k: 1.3; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'DM', system-ui, sans-serif; }
+  #dots { position: absolute; inset: 0; z-index: 0; }
+  .scene { z-index: 1; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 6); text-align: center; opacity: 0; }
+  h1, h2 { font-family: 'Bricolage', sans-serif; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+  h1 { font-size: calc(var(--u) * 6.4); }
+  h2 { font-size: calc(var(--u) * 5.2); }
+  .sub { font-size: calc(var(--u) * 2.4); font-weight: 600; }
+  .card { background: #fff; border: calc(var(--u) * .28) solid var(--ink); border-radius: calc(var(--u) * 1.6); box-shadow: calc(var(--u) * .7) calc(var(--u) * .7) 0 var(--ink); padding: calc(var(--u) * 2.4) calc(var(--u) * 3); }
+  .big { font-family: 'Bricolage', sans-serif; font-weight: 800; font-size: calc(var(--u) * 11); }
+  .grape { background: var(--grape); color: #fff; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+  .strike { text-decoration: line-through; text-decoration-thickness: calc(var(--u) * .35); text-decoration-color: var(--pink); color: #6b6790; }
+  table { border-collapse: collapse; font-size: calc(var(--u) * 2.3); font-weight: 600; }
+  th, td { padding: calc(var(--u) * 1) calc(var(--u) * 2.4); border-bottom: calc(var(--u) * .12) solid #d9d3f0; text-align: left; }
+  th { background: #ece7ff; }
+  tr.on td { background: var(--sun); }
+  .chips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4); justify-content: center; }
+  .chip { font-weight: 800; font-size: calc(var(--u) * 2.6); padding: calc(var(--u) * .9) calc(var(--u) * 2.2); border: calc(var(--u) * .25) solid var(--ink); border-radius: 999px; box-shadow: calc(var(--u) * .45) calc(var(--u) * .45) 0 var(--ink); }
+  .dot { position: absolute; border-radius: 50%; border: calc(var(--u) * .2) solid var(--ink); }
+  .opi { width: calc(var(--u) * 13); height: calc(var(--u) * 15); background: var(--pink); border: calc(var(--u) * .35) solid var(--ink); border-radius: calc(var(--u) * 2.6); position: relative; box-shadow: calc(var(--u) * .8) calc(var(--u) * .8) 0 var(--ink); }
+  .opi .screen { position: absolute; left: 12%; right: 12%; top: 10%; height: 36%; background: #fff; border: calc(var(--u) * .25) solid var(--ink); border-radius: calc(var(--u) * 1); }
+  .opi .eye { position: absolute; top: 20%; width: 11%; height: 22%; background: var(--ink); border-radius: 50%; }
+  .opi .bead { position: absolute; bottom: 12%; width: 20%; aspect-ratio: 1; border-radius: 50%; border: calc(var(--u) * .22) solid var(--ink); }
+  .url { font-size: calc(var(--u) * 3.4); font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="dots"></div>
+
+<section class="scene" id="s1"><h1>Most calculators<br />give you a number.</h1><div class="big card" style="transform: rotate(-2deg)">1,330.60</div><p class="sub">Where did it come from?</p></section>
+
+<section class="scene" id="s2"><h2>Ours shows<br />the working.</h2>
+  <div class="card"><p class="mono" style="font-size: calc(var(--u) * 2.6)">M = P · r(1+r)ⁿ ÷ ((1+r)ⁿ − 1)</p><p class="sub" style="margin-top: calc(var(--u) * 1.4)">$200,000 · 7% · 30 years</p></div>
+  <div class="card grape"><p class="sub">Formula, worked example, sources</p></div></section>
+
+<section class="scene" id="s3"><h2>Exact decimals.</h2>
+  <div class="card"><p class="mono big" style="font-size: calc(var(--u) * 5)">0.1 + 0.2 = <span class="strike">0.30000000000000004</span></p></div>
+  <div class="card grape"><p class="mono big" style="font-size: calc(var(--u) * 6)">0.1 + 0.2 = 0.3</p></div></section>
+
+<section class="scene" id="s4"><h2>Click a row.<br />See it work.</h2>
+  <div class="card" style="padding: 0; overflow: hidden"><table><tr><th>Scenario</th><th>Payment</th></tr><tr id="r1"><td>$150,000 · 30 yr</td><td>$997.95</td></tr><tr id="r2"><td>$200,000 · 30 yr</td><td>$1,330.60</td></tr><tr id="r3"><td>$300,000 · 15 yr</td><td>$2,696.48</td></tr></table></div></section>
+
+<section class="scene" id="s5"><h2>Ask your AI.<br />It can calculate too.</h2>
+  <div class="card grape"><p class="mono url" style="color: #fff">opuscalculator.com/mcp</p></div>
+  <div class="chips"><span class="chip" style="background: var(--sky)">list_calculators</span><span class="chip" style="background: var(--mint)">describe_calculator</span><span class="chip" style="background: var(--sun)">calculate</span></div>
+  <p class="sub">Free · read-only · no key</p></section>
+
+<section class="scene" id="s6"><h2>Free. No sign-up.<br />Works on your phone.</h2>
+  <div class="chips"><span class="chip" style="background: var(--pink)">Share</span><span class="chip" style="background: var(--lilac)">Cite</span><span class="chip" style="background: var(--peach)">Embed</span><span class="chip" style="background: var(--mint)">Dark mode</span></div>
+  <p class="sub">27 calculators, and counting</p></section>
+
+<section class="scene" id="s7"><div class="opi" id="opi"><div class="screen"></div><div class="eye" style="left: 28%"></div><div class="eye" style="right: 28%"></div><div class="bead" style="left: 14%; background: var(--sun)"></div><div class="bead" style="left: 40%; background: var(--mint)"></div><div class="bead" style="right: 14%; background: var(--sky)"></div></div>
+  <h1>Opus Calculator</h1><p class="sub">Calculators that show their working</p><p class="url" style="color: var(--grape)">opuscalculator.com</p></section>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  document.body.className = { '9x16': 'r916', '1x1': 'r11' }[q.get('ratio')] || '';
+  // Floating dots, fixed seed so every render is the same.
+  const colors = ['--pink', '--sun', '--mint', '--sky', '--lilac', '--peach'];
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const dots = document.getElementById('dots');
+  for (let i = 0; i < 14; i++) {
+    const d = document.createElement('div'); d.className = 'dot';
+    const s = 1.4 + rnd() * 3; d.style.cssText = `left:${rnd() * 96}%;top:${rnd() * 96}%;width:calc(var(--u)*${s});height:calc(var(--u)*${s});background:var(${colors[i % 6]})`;
+    dots.appendChild(d);
+    d.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${(rnd() - 0.5) * 12}vh)` }, { transform: 'translateY(0)' }], { duration: 6000 + rnd() * 4000, iterations: Infinity });
+  }
+  const scenes = [['s1', 0, 4.2], ['s2', 4.2, 8.6], ['s3', 8.6, 13.4], ['s4', 13.4, 18.4], ['s5', 18.4, 23.4], ['s6', 23.4, 28], ['s7', 28, 33]];
+  const T0 = performance.now();
+  for (const [id, a, b] of scenes) {
+    const el = document.getElementById(id), last = id === 's7';
+    el.animate([{ opacity: 0, transform: 'translateY(4vh) scale(.97)' }, { opacity: 1, transform: 'none' }, { opacity: 1, transform: 'none' }, { opacity: last ? 1 : 0, transform: last ? 'none' : 'translateY(-3vh)' }],
+      { duration: (b - a) * 1000, delay: a * 1000, offset: undefined, fill: 'both', easing: 'ease-out' }).effect.updateTiming({});
+    // Re-time keyframes: in over .45 s, hold, out over .35 s.
+    const dur = (b - a) * 1000;
+    el.getAnimations()[0].effect.setKeyframes([{ opacity: 0, transform: 'translateY(4vh) scale(.97)', offset: 0 }, { opacity: 1, transform: 'none', offset: 450 / dur }, { opacity: 1, transform: 'none', offset: last ? 1 : 1 - 350 / dur }, { opacity: last ? 1 : 0, transform: last ? 'none' : 'translateY(-3vh)', offset: 1 }]);
+  }
+  // Inner beats: highlight a table row, tick the mascot.
+  const hl = (id, at) => setTimeout(() => { document.querySelectorAll('tr').forEach((r) => r.classList.remove('on')); document.getElementById(id).classList.add('on'); }, at * 1000);
+  hl('r1', 15.2); hl('r2', 16.4); hl('r3', 17.5);
+  document.getElementById('opi').animate([{ transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-4deg)' }], { duration: 1600, iterations: Infinity });
+  window.__done = new Promise((r) => setTimeout(r, 33200));
+</script>
+</body>
+</html>

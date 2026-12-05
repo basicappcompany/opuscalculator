@@ -58,3 +58,8 @@ plan/private/
 test-results/
 playwright-report/
 blob-report/
+
+# rendered launch films (launch-film/render.mjs)
+launch-film/out/
+# the music file is downloaded by hand (see launch-film/music/SOURCE.txt); the licence does not allow handing the file on
+launch-film/music/*.mp3
