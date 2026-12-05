@@ -1,6 +1,7 @@
 import { CATALOG_AUDIT } from '../config/catalog-audit';
 import { COHORT1_SEO } from '../config/cohort1-seo';
 import { COHORT1_PROMOTIONS } from '../config/cohort1-promotions';
+import { COHORT1_EXTRAS } from '../config/cohort1-extras';
 import { isCohortPublished } from '../config/rollout';
 import { validateAll } from './quality-gate';
 import type { CalculatorConfig, Category, Tier } from './types';
@@ -80,7 +81,13 @@ const withPromotion = (c: CalculatorConfig): CalculatorConfig => {
   return promotion ? { ...c, tier: 1, publish: true, references: [...(c.references ?? []), ...promotion.references] } : c;
 };
 
-export const registry: Registry = buildRegistry([...handWritten, ...generated].map(withAudit).map(withPromotion).map(withSeo));
+/** Extra questions and stated assumptions for live Cohort 1 pages (src/config/cohort1-extras.ts); the intro is never touched. */
+const withExtras = (c: CalculatorConfig): CalculatorConfig => {
+  const extras = COHORT1_EXTRAS.get(c.slug);
+  return extras ? { ...c, faq: [...c.faq, ...(extras.faq ?? [])], assumptions: [...(c.assumptions ?? []), ...(extras.assumptions ?? [])] } : c;
+};
+
+export const registry: Registry = buildRegistry([...handWritten, ...generated].map(withAudit).map(withPromotion).map(withExtras).map(withSeo));
 
 const bySlug = new Map(registry.valid.map((c) => [c.slug, c]));
 
