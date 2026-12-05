@@ -174,4 +174,14 @@ describe('units generator: known values (exact definitions)', () => {
       expect(n).toBeGreaterThan(15);
     });
   });
+  it('leads the title and heading with the word people type, and keeps US in the short form', () => {
+    expect(by('gallons-to-liters').title).toBe('Gallons to Liters Converter (US gal to L)');
+    expect(by('gallons-to-liters').h1).toBe('Gallons to Liters Converter');
+    expect(by('liters-to-gallons').title).toBe('Liters to Gallons Converter (L to US gal)');
+    expect(by('gallons-to-quarts').title).toContain('(US gal to US qt)');
+    // The body copy still names the unit in full, and no two converters share a title.
+    expect(by('gallons-to-liters').intro).toContain('US gallons');
+    const titles = configs.map((c) => c.title);
+    expect(new Set(titles).size).toBe(titles.length);
+  });
 });
