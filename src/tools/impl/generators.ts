@@ -1,3 +1,4 @@
+import { GENERATORS_K } from './batch-nineteen';
 import { GENERATORS_J } from './batch-seventeen';
 import { GENERATORS_I } from './batch-fifteen';
 import { GENERATORS_G } from './batch-nine';
@@ -829,4 +830,5 @@ export default [
   ...GENERATORS_G,
   ...GENERATORS_I,
   ...GENERATORS_J,
+  ...GENERATORS_K,
 ];

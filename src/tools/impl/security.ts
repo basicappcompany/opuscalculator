@@ -1,3 +1,4 @@
+import { SECURITY_R } from './batch-nineteen';
 import { SECURITY_Q } from './batch-eighteen';
 import { SECURITY_P } from './batch-seventeen';
 import { SECURITY_O } from './batch-sixteen';
@@ -603,4 +604,5 @@ export default [
   ...SECURITY_O,
   ...SECURITY_P,
   ...SECURITY_Q,
+  ...SECURITY_R,
 ];
