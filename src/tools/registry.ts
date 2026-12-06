@@ -6,12 +6,24 @@ import DATA_TOOLS from './impl/data';
 import SECURITY_TOOLS from './impl/security';
 import DESIGN_TOOLS from './impl/design';
 import TIME_TOOLS from './impl/time';
+import BUSINESS_TOOLS from './impl/business';
+import SOCIAL_TOOLS from './impl/social';
 
 /**
  * The tools registry (ADR 006). A tool is a TypeScript object like a calculator; the widget loads its run() on demand from the
  * implementation file named by its group. Add a group file here when it exists.
  */
-export const ALL_TOOLS: ToolSpec[] = [...TEXT_TOOLS, ...GENERATOR_TOOLS, ...DEVELOPER_TOOLS, ...DATA_TOOLS, ...SECURITY_TOOLS, ...DESIGN_TOOLS, ...TIME_TOOLS];
+export const ALL_TOOLS: ToolSpec[] = [
+  ...TEXT_TOOLS,
+  ...GENERATOR_TOOLS,
+  ...DEVELOPER_TOOLS,
+  ...DATA_TOOLS,
+  ...SECURITY_TOOLS,
+  ...DESIGN_TOOLS,
+  ...TIME_TOOLS,
+  ...BUSINESS_TOOLS,
+  ...SOCIAL_TOOLS,
+];
 
 const read = (name: string): string | undefined => (import.meta.env?.[name] ?? process.env[name]) as string | undefined;
 
