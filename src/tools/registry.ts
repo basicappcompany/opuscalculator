@@ -24,6 +24,7 @@ export const ALL_TOOLS: ToolSpec[] = [
   ...TIME_TOOLS,
   ...BUSINESS_TOOLS,
   ...SOCIAL_TOOLS,
+  ...FILES_TOOLS,
 ];
 
 const read = (name: string): string | undefined => (import.meta.env?.[name] ?? process.env[name]) as string | undefined;

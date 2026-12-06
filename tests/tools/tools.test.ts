@@ -15,6 +15,10 @@ describe('tools registry', () => {
     for (const t of ALL_TOOLS) expect(TOOL_GROUPS).toContain(t.group);
   });
 
+  it('every group has at least one tool (a group file left out of the registry fails here)', () => {
+    for (const g of TOOL_GROUPS) expect(ALL_TOOLS.filter((t) => t.group === g).length, g).toBeGreaterThan(0);
+  });
+
   it('the browser loader finds every tool by slug in its group file', async () => {
     for (const t of ALL_TOOLS) expect((await loadTool(t.slug, t.group)).slug).toBe(t.slug);
   });

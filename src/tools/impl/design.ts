@@ -71,11 +71,11 @@ export const DESIGN: ReturnType<typeof T>[] = [
         'As (L1 + 0.05) divided by (L2 + 0.05), where L is relative luminance and L1 is the lighter colour, following the WCAG definition.',
       ],
     ],
-    fields: [f.color('fg', 'Text colour', '#777777'), f.color('bg', 'Background colour', '#ffffff')],
+    fields: [f.color('fg', 'Text colour', '#767676'), f.color('bg', 'Background colour', '#ffffff')],
     run: (v) => {
       const a = parseHex(v.fg);
       const b = parseHex(v.bg);
-      if (!a || !b) return [msg('error', 'Enter both colours as hex, for example #777777.')];
+      if (!a || !b) return [msg('error', 'Enter both colours as hex, for example #767676.')];
       const [hi, lo] = [Math.max(lum(a), lum(b)), Math.min(lum(a), lum(b))];
       const r = (hi + 0.05) / (lo + 0.05);
       const pf = (min: number): string => (r >= min ? 'Pass' : 'Fail');
@@ -98,7 +98,7 @@ export const DESIGN: ReturnType<typeof T>[] = [
       ];
     },
     checks: [
-      { includes: ['Contrast ratio: 4.48:1', 'AA\tFail\tPass', 'AAA\tFail\tFail'] },
+      { includes: ['Contrast ratio: 4.54:1', 'AA\tPass\tPass', 'AAA\tFail\tPass'] },
       { values: { fg: '#000000' }, includes: ['Contrast ratio: 21.00:1', 'AAA\tPass\tPass'] },
       { values: { fg: 'red?' }, includes: ['Enter both colours'] },
     ],

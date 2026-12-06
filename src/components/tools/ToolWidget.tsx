@@ -42,17 +42,27 @@ function download(name: string, type: string, value: string): void {
   URL.revokeObjectURL(url);
 }
 
+/** Turns "a-b:1;c:2" into a React style object, so the preview is styled in the server HTML as well. */
+function styleOf(css: string): React.CSSProperties {
+  const out: Record<string, string> = {};
+  for (const part of css.split(';')) {
+    const k = part.indexOf(':');
+    if (k < 1) continue;
+    const name = part
+      .slice(0, k)
+      .trim()
+      .replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase());
+    out[name] = part.slice(k + 1).trim();
+  }
+  return out as React.CSSProperties;
+}
+
 function CssPreview({ css, text }: { css: string; text?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (ref.current) ref.current.style.cssText = css;
-  }, [css]);
   return (
     <div
-      ref={ref}
       aria-hidden="true"
       className="flex min-h-32 items-center justify-center rounded-md border-2 border-border-strong p-4 text-center font-bold"
-      style={{ cssText: css } as React.CSSProperties}
+      style={styleOf(css)}
     >
       {text}
     </div>
