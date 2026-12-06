@@ -9,6 +9,8 @@ const LOADERS: Partial<Record<ToolGroup, Loader>> = {
   developer: () => import('./impl/developer'),
   data: () => import('./impl/data'),
   security: () => import('./impl/security'),
+  design: () => import('./impl/design'),
+  time: () => import('./impl/time'),
 };
 
 export async function loadTool(slug: string, group: ToolGroup): Promise<ToolSpec> {
