@@ -1,0 +1,32 @@
+---
+// "See all N tools" block under every calculator. Renders nothing while no tool is live (TOOLS_WAVE, default 0),
+// so a calculator never links to a page that does not exist (rule 6).
+import { getLiveTools, toolPath, TOOLS_HUB_PATH } from '../../tools/registry';
+
+const live = getLiveTools();
+const popular = live.filter((t) => t.wave === 1).slice(0, 6);
+---
+
+{live.length > 0 && (
+  <section aria-labelledby="related-tools-heading" class="mt-10">
+    <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <h2 id="related-tools-heading" class="text-xl font-bold">
+        Free tools
+      </h2>
+      <a href={TOOLS_HUB_PATH} class="pop-btn pop-btn--plain">
+        See all {live.length} tools
+      </a>
+    </div>
+    {popular.length > 0 && (
+      <ul class="flex flex-wrap gap-2">
+        {popular.map((t) => (
+          <li>
+            <a href={toolPath(t.slug)} class="pop-btn pop-btn--plain">
+              {t.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}
