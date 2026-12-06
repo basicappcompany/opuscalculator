@@ -1,3 +1,4 @@
+import { DESIGN_D } from './batch-five';
 import { DESIGN_C } from './batch-four';
 import { DESIGN_B } from './batch-two';
 import { f, isOn, msg, stats, text } from '../engine';
@@ -461,4 +462,4 @@ export const DESIGN: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...DESIGN, ...DESIGN_B, ...DESIGN_C];
+export default [...DESIGN, ...DESIGN_B, ...DESIGN_C, ...DESIGN_D];
