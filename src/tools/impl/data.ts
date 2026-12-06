@@ -1,3 +1,4 @@
+import { DATA_D } from './batch-five';
 import { DATA_C } from './batch-three';
 import { DATA_B } from './batch-two';
 import { D } from '../../lib/decimal';
@@ -612,4 +613,4 @@ export const DATA: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...DATA, ...DATA_B, ...DATA_C];
+export default [...DATA, ...DATA_B, ...DATA_C, ...DATA_D];

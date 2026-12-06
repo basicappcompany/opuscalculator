@@ -1,3 +1,4 @@
+import { DEVELOPER_E } from './batch-five';
 import { DEVELOPER_D } from './batch-four';
 import { DEVELOPER_C } from './batch-three';
 import { f, isOn, msg, stats, text } from '../engine';
@@ -997,4 +998,4 @@ export const DEVELOPER: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...DEVELOPER, ...DEVELOPER_B, ...DEVELOPER_C, ...DEVELOPER_D];
+export default [...DEVELOPER, ...DEVELOPER_B, ...DEVELOPER_C, ...DEVELOPER_D, ...DEVELOPER_E];
