@@ -1,3 +1,4 @@
+import { DATA_G } from './batch-eight';
 import { DATA_F } from './batch-seven';
 import { DATA_E } from './batch-six';
 import { DATA_D } from './batch-five';
@@ -615,4 +616,4 @@ export const DATA: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...DATA, ...DATA_B, ...DATA_C, ...DATA_D, ...DATA_E, ...DATA_F];
+export default [...DATA, ...DATA_B, ...DATA_C, ...DATA_D, ...DATA_E, ...DATA_F, ...DATA_G];

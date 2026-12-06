@@ -1,3 +1,4 @@
+import { FILES_F } from './batch-eight';
 import { FILES_E } from './batch-seven';
 import { FILES_D } from './batch-six';
 import { FILES_C } from './batch-five';
@@ -279,4 +280,4 @@ export const FILES: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...FILES, ...FILES_B, ...FILES_C, ...FILES_D, ...FILES_E];
+export default [...FILES, ...FILES_B, ...FILES_C, ...FILES_D, ...FILES_E, ...FILES_F];
