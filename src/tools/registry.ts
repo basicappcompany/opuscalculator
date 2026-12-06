@@ -1,11 +1,12 @@
 import { TOOL_GROUPS, type ToolGroup, type ToolSpec } from './types';
 import TEXT_TOOLS from './impl/text';
+import GENERATOR_TOOLS from './impl/generators';
 
 /**
  * The tools registry (ADR 006). A tool is a TypeScript object like a calculator; the widget loads its run() on demand from the
  * implementation file named by its group. Add a group file here when it exists.
  */
-export const ALL_TOOLS: ToolSpec[] = [...TEXT_TOOLS];
+export const ALL_TOOLS: ToolSpec[] = [...TEXT_TOOLS, ...GENERATOR_TOOLS];
 
 const read = (name: string): string | undefined => (import.meta.env?.[name] ?? process.env[name]) as string | undefined;
 
