@@ -1,3 +1,4 @@
+import { SECURITY_F } from './batch-seven';
 import { SECURITY_E } from './batch-six';
 import { SECURITY_D } from './batch-five';
 import { SECURITY_C } from './batch-four';
@@ -573,4 +574,4 @@ export const SECURITY: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...SECURITY, ...SECURITY_B, ...SECURITY_C, ...SECURITY_D, ...SECURITY_E];
+export default [...SECURITY, ...SECURITY_B, ...SECURITY_C, ...SECURITY_D, ...SECURITY_E, ...SECURITY_F];
