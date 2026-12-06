@@ -1,3 +1,4 @@
+import { DEVELOPER_C } from './batch-three';
 import { f, isOn, msg, stats, text } from '../engine';
 import type { Block } from '../types';
 import { makeTool } from './tool-helper';
@@ -995,4 +996,4 @@ export const DEVELOPER: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...DEVELOPER, ...DEVELOPER_B];
+export default [...DEVELOPER, ...DEVELOPER_B, ...DEVELOPER_C];
