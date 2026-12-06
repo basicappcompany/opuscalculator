@@ -1,3 +1,4 @@
+import { SECURITY_B } from './batch-two';
 import { f, msg, stats, text } from '../engine';
 import type { Block } from '../types';
 import { makeTool } from './tool-helper';
@@ -569,4 +570,4 @@ export const SECURITY: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default SECURITY;
+export default [...SECURITY, ...SECURITY_B];

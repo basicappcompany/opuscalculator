@@ -1,3 +1,4 @@
+import { DATA_B } from './batch-two';
 import { D } from '../../lib/decimal';
 import { f, isOn, msg, stats, text } from '../engine';
 import type { Block } from '../types';
@@ -610,4 +611,4 @@ export const DATA: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default DATA;
+export default [...DATA, ...DATA_B];

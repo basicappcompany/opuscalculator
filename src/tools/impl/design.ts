@@ -1,3 +1,4 @@
+import { DESIGN_B } from './batch-two';
 import { f, isOn, msg, stats, text } from '../engine';
 import type { Block } from '../types';
 import { makeTool } from './tool-helper';
@@ -459,4 +460,4 @@ export const DESIGN: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default DESIGN;
+export default [...DESIGN, ...DESIGN_B];
