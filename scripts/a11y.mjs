@@ -11,13 +11,18 @@
 // The tab-order tables are written to reports/a11y/tab-order.md (reports/ is git-ignored).
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { startStaticServer } from './static-server.mjs';
 
 const CALCULATORS = ['bmi-calculator', 'mortgage-calculator', 'percentage-calculator', 'age-calculator', 'compound-interest-calculator'].map(
   (s) => `/calculators/${s}/`,
 );
 const PAGES = [...CALCULATORS, '/', '/categories/finance/', '/privacy/'];
+// Tool pages are checked when the build has them (TOOLS_WAVE above 0); the default build has none.
+const TOOL_PAGES = existsSync('dist/tools')
+  ? ['/tools/', '/tools/word-counter/', '/tools/password-generator/', '/tools/json-formatter/', '/tools/contrast-checker/']
+  : [];
+PAGES.push(...TOOL_PAGES);
 
 let served;
 try {
