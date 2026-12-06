@@ -1,3 +1,4 @@
+import { TIME_I } from './batch-ten';
 import { TIME_H } from './batch-nine';
 import { TIME_G } from './batch-eight';
 import { TIME_F } from './batch-seven';
@@ -421,4 +422,4 @@ export const TIME: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...TIME, ...TIME_B, ...TIME_C, ...TIME_D, ...TIME_E, ...TIME_F, ...TIME_G, ...TIME_H];
+export default [...TIME, ...TIME_B, ...TIME_C, ...TIME_D, ...TIME_E, ...TIME_F, ...TIME_G, ...TIME_H, ...TIME_I];
