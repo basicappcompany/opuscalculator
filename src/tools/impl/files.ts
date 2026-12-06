@@ -1,3 +1,4 @@
+import { FILES_O } from './batch-eighteen';
 import { FILES_N } from './batch-seventeen';
 import { FILES_M } from './batch-sixteen';
 import { FILES_L } from './batch-fourteen';
@@ -301,4 +302,5 @@ export default [
   ...FILES_L,
   ...FILES_M,
   ...FILES_N,
+  ...FILES_O,
 ];

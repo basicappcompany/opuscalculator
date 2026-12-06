@@ -1,3 +1,4 @@
+import { SOCIAL_H } from './batch-eighteen';
 import { SOCIAL_G } from './batch-fourteen';
 import { SOCIAL_F } from './batch-eleven';
 import { SOCIAL_E } from './batch-ten';
@@ -391,4 +392,4 @@ export const SOCIAL: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...SOCIAL, ...SOCIAL_B, ...SOCIAL_C, ...SOCIAL_D, ...SOCIAL_E, ...SOCIAL_F, ...SOCIAL_G];
+export default [...SOCIAL, ...SOCIAL_B, ...SOCIAL_C, ...SOCIAL_D, ...SOCIAL_E, ...SOCIAL_F, ...SOCIAL_G, ...SOCIAL_H];
