@@ -4,6 +4,7 @@ import JsonLd from '../../components/JsonLd.astro';
 import Breadcrumbs from '../../components/calculator/Breadcrumbs.astro';
 import CalculatorWidget from '../../components/calculator/CalculatorWidget';
 import AdSlot from '../../components/calculator/AdSlot.astro';
+import RelatedTools from '../../components/calculator/RelatedTools.astro';
 import { slotIsLive } from '../../config/ads';
 import LayoutA from '../../components/calculator/layouts/LayoutA.astro';
 import LayoutB from '../../components/calculator/layouts/LayoutB.astro';
@@ -77,6 +78,7 @@ const jsonLd = calculatorJsonLd(config, path, crumbs);
           <CalculatorWidget slot="widget" client:load spec={spec} variant={WIDGET_VARIANT[layout]} />
         </LayoutC>
       )}
+      <RelatedTools />
     </div>
     <AdSlot size="side" place="right margin" />
   </div>
