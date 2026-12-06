@@ -1,3 +1,4 @@
+import { SOCIAL_C } from './batch-six';
 import { SOCIAL_B } from './batch-three';
 import { f, isOn, msg, stats, text } from '../engine';
 import type { Block } from '../types';
@@ -386,4 +387,4 @@ export const SOCIAL: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...SOCIAL, ...SOCIAL_B];
+export default [...SOCIAL, ...SOCIAL_B, ...SOCIAL_C];
