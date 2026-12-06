@@ -1,6 +1,7 @@
 import { f, isOn, msg, stats, text } from '../engine';
 import type { Block } from '../types';
 import { makeTool } from './tool-helper';
+import { DEVELOPER_B } from './developer-b';
 
 const T = makeTool('developer');
 const code = (value: string, label = 'Result', rows = 8): Block => text(value, { label, mono: true, rows });
@@ -994,4 +995,4 @@ export const DEVELOPER: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default DEVELOPER;
+export default [...DEVELOPER, ...DEVELOPER_B];
