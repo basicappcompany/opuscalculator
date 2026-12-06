@@ -1,0 +1,38 @@
+---
+// Shared hero for category hubs and the tools hub: one h1, a plain statement of what the page is, real numbers, and a filter.
+interface Props {
+  eyebrow: string;
+  h1: string;
+  lede: string;
+  stats: { label: string; value: string }[];
+  filterLabel: string;
+  placeholder: string;
+  showFilter?: boolean;
+}
+const { eyebrow, h1, lede, stats, filterLabel, placeholder, showFilter = true } = Astro.props;
+---
+
+<header class="hub-hero">
+  <div class="hub-hero__main">
+    <p class="hub-eyebrow">{eyebrow}</p>
+    <h1 class="hub-hero__title">{h1}</h1>
+    <p class="hub-hero__lede">{lede}</p>
+    {showFilter && (
+      <div class="hub-hero__filter">
+        <label for="hub-filter" class="hub-hero__label">
+          {filterLabel}
+        </label>
+        <input id="hub-filter" type="search" autocomplete="off" placeholder={placeholder} class="hub-filter" />
+        <p id="hub-filter-status" role="status" class="hub-hero__status" />
+      </div>
+    )}
+  </div>
+  <dl class="hub-stats">
+    {stats.map((s) => (
+      <div class="hub-stats__item">
+        <dt>{s.label}</dt>
+        <dd>{s.value}</dd>
+      </div>
+    ))}
+  </dl>
+</header>

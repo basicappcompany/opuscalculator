@@ -2,6 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import JsonLd from '../../components/JsonLd.astro';
 import Breadcrumbs from '../../components/calculator/Breadcrumbs.astro';
+import HubHero from '../../components/hub/HubHero.astro';
+import HubGroup from '../../components/hub/HubGroup.astro';
+import HubRail from '../../components/hub/HubRail.astro';
 import { absoluteUrl, breadcrumbList } from '../../lib/seo';
 import { getLiveTools, toolPath, TOOLS_HUB_PATH } from '../../tools/registry';
 import { TOOL_GROUPS, TOOL_GROUP_BLURBS, TOOL_GROUP_LABELS } from '../../tools/types';
@@ -13,7 +16,7 @@ export function getStaticPaths() {
 
 const live = getLiveTools();
 const groups = TOOL_GROUPS.map((g) => ({ group: g, tools: live.filter((t) => t.group === g) })).filter((g) => g.tools.length > 0);
-const PALETTE = ['bg-pop-pink', 'bg-pop-sun', 'bg-pop-mint', 'bg-pop-sky', 'bg-pop-lilac', 'bg-pop-peach'];
+const starters = live.filter((t) => t.wave === 1).slice(0, 3);
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Tools' }];
 const title = 'Free Online Tools: Text, Generators, Developer and More';
 const description = 'Free browser tools for text, passwords, QR codes, JSON, colours and more. Each runs on your device, with no sign-up and nothing uploaded.';
@@ -36,62 +39,63 @@ const jsonLd = {
   <JsonLd slot="head" data={jsonLd} />
   <Breadcrumbs items={crumbs} />
   <div class="hub-shell">
-    <aside class="hub-side" aria-label="Tool groups">
-      <nav aria-labelledby="tools-jump-heading">
-        <h2 id="tools-jump-heading" class="hub-side__title">
-          Groups
-        </h2>
-        <ul class="hub-side__list">
-          {groups.map((g) => (
-            <li>
-              <a href={`#group-${g.group}`}>{TOOL_GROUP_LABELS[g.group]}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </aside>
+    <HubRail
+      label="Tool groups"
+      links={[
+        ...(starters.length ? [{ href: '#starters-heading', label: 'Start here' }] : []),
+        ...groups.map((g) => ({ href: `#group-${g.group}`, label: TOOL_GROUP_LABELS[g.group], count: g.tools.length })),
+      ]}
+    />
     <div class="min-w-0">
-      <header class="hub-hero">
-        <p class="hub-hero__count">
-          {live.length} {live.length === 1 ? 'tool' : 'tools'}
-        </p>
-        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Free online tools</h1>
-        <p class="mt-3 max-w-3xl text-lg leading-relaxed text-muted">
-          Small tools for everyday jobs: count words, make a password, tidy JSON, pick a colour. Each one runs in your browser, so nothing you type is uploaded,
-          and none needs an account.
-        </p>
-        <div class="mt-5 max-w-md">
-          <label for="hub-filter" class="mb-1 block text-sm font-medium">
-            Filter tools
-          </label>
-          <input id="hub-filter" type="search" autocomplete="off" placeholder="Type to filter, for example json" class="hub-filter" />
-          <p id="hub-filter-status" role="status" class="mt-1 text-sm text-muted"></p>
-        </div>
-      </header>
-      <div class="hub-groups mt-10">
+      <HubHero
+        eyebrow="Tools"
+        h1="Free online tools"
+        lede="Small tools for everyday jobs: count words, make a password, tidy JSON, pick a colour. Each one runs in your browser, so nothing you type is uploaded, and none needs an account."
+        stats={[
+          { label: live.length === 1 ? 'Tool' : 'Tools', value: String(live.length) },
+          { label: groups.length === 1 ? 'Group' : 'Groups', value: String(groups.length) },
+          { label: 'Sign-ups needed', value: '0' },
+        ]}
+        filterLabel="Find a tool"
+        placeholder="Type a name, for example json"
+      />
+
+      {starters.length > 0 && (
+        <section aria-labelledby="starters-heading" class="hub-section">
+          <h2 id="starters-heading" class="hub-section__title">
+            Start here
+          </h2>
+          <ul class="hub-feature">
+            {starters.map((t) => (
+              <li>
+                <a href={toolPath(t.slug)} class="hub-feature__card">
+                  <span class="hub-feature__title">{t.name}</span>
+                  <span class="hub-feature__desc">{t.lead}</span>
+                  <svg class="hub-card__arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                    <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div class="hub-groups">
         {groups.map((g, i) => (
-          <section id={`group-${g.group}`} aria-labelledby={`heading-${g.group}`} class="hub-group" data-group data-size="many">
-            <h2 id={`heading-${g.group}`} class="hub-group__title">
-              <span aria-hidden="true" class={`hub-group__dot ${PALETTE[i % PALETTE.length]}`}></span>
-              {TOOL_GROUP_LABELS[g.group]}
-              <span class="hub-group__n">{g.tools.length}</span>
-            </h2>
-            <p class="mt-1 text-muted">{TOOL_GROUP_BLURBS[g.group]}</p>
-            <ul class="hub-grid mt-3">
-              {g.tools.map((t) => (
-                <li data-search={`${t.name} ${t.lead} ${(t.keywords ?? []).join(' ')}`.toLowerCase()}>
-                  <a href={toolPath(t.slug)} class="hub-card">
-                    <span aria-hidden="true" class={`hub-card__bar ${PALETTE[i % PALETTE.length]}`}></span>
-                    <span class="hub-card__title">{t.name}</span>
-                    <span class="hub-card__desc">{t.lead}</span>
-                    <span aria-hidden="true" class="hub-card__go">
-                      Open tool
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <HubGroup
+            id={`group-${g.group}`}
+            index={i}
+            label={TOOL_GROUP_LABELS[g.group]}
+            blurb={TOOL_GROUP_BLURBS[g.group]}
+            noun="tool"
+            items={g.tools.map((t) => ({
+              href: toolPath(t.slug),
+              title: t.name,
+              desc: t.lead,
+              search: `${t.name} ${t.lead} ${(t.keywords ?? []).join(' ')}`.toLowerCase(),
+            }))}
+          />
         ))}
       </div>
     </div>
@@ -99,22 +103,6 @@ const jsonLd = {
 </BaseLayout>
 
 <script>
-  // Progressive enhancement: filters the cards by what is typed. With no script every tool stays listed.
-  const input = document.getElementById('hub-filter') as HTMLInputElement | null;
-  if (input) {
-    const status = document.getElementById('hub-filter-status');
-    const items = [...document.querySelectorAll<HTMLElement>('li[data-search]')];
-    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
-    input.addEventListener('input', () => {
-      const q = input.value.trim().toLowerCase();
-      let shown = 0;
-      for (const li of items) {
-        const on = !q || (li.dataset.search ?? '').includes(q);
-        li.hidden = !on;
-        if (on) shown++;
-      }
-      for (const g of groups) g.hidden = !!q && !g.querySelector('li[data-search]:not([hidden])');
-      if (status) status.textContent = q ? `${shown} ${shown === 1 ? 'tool matches' : 'tools match'}` : '';
-    });
-  }
+  import { initHubFilter } from '../../components/hub/hub-filter';
+  initHubFilter('tool');
 </script>

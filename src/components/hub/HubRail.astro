@@ -1,0 +1,49 @@
+---
+// In-page navigation for a hub: the sections of THIS page only (no site links repeated here). The section in view is marked.
+interface Props {
+  label: string;
+  links: { href: string; label: string; count?: number }[];
+}
+const { label, links } = Astro.props;
+---
+
+<aside class="hub-side" aria-label={label}>
+  <nav aria-labelledby="hub-jump-heading">
+    <h2 id="hub-jump-heading" class="hub-side__title">
+      On this page
+    </h2>
+    <ul class="hub-side__list">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} data-rail>
+            <span>{l.label}</span>
+            {l.count !== undefined && <span class="hub-side__n">{l.count}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</aside>
+
+<script>
+  // Progressive enhancement: mark the section in view. Without script the links still work.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-rail]')];
+  const map = new Map<Element, HTMLAnchorElement>();
+  for (const a of links) {
+    const el = document.getElementById(a.getAttribute('href')?.slice(1) ?? '');
+    if (el) map.set(el, a);
+  }
+  if (map.size && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((l) => l.removeAttribute('aria-current'));
+          map.get(e.target)?.setAttribute('aria-current', 'true');
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    map.forEach((_a, el) => io.observe(el));
+  }
+</script>
