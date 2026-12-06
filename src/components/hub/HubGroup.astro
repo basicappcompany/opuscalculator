@@ -1,0 +1,63 @@
+---
+// One group of links on a hub. A group of up to 12 is cards, the first one larger so the eye has a place to start;
+// a longer group is a compact two-line list. Every item is a real, published page (the caller passes only those).
+export interface HubItem {
+  href: string;
+  title: string;
+  desc: string;
+  search: string;
+}
+interface Props {
+  id: string;
+  index: number;
+  label: string;
+  blurb?: string;
+  items: HubItem[];
+  noun: string;
+}
+const { id, index, label, blurb, items, noun } = Astro.props;
+const compact = items.length > 12;
+---
+
+<section id={id} aria-labelledby={`${id}-h`} class="hub-group" data-group>
+  <div class="hub-group__head">
+    <span aria-hidden="true" class="hub-group__index">
+      {String(index + 1).padStart(2, '0')}
+    </span>
+    <div>
+      <h2 id={`${id}-h`} class="hub-group__title">
+        {label}
+        <span class="hub-group__n">
+          {items.length} {items.length === 1 ? noun : `${noun}s`}
+        </span>
+      </h2>
+      {blurb && <p class="hub-group__blurb">{blurb}</p>}
+    </div>
+  </div>
+  {compact ? (
+    <ul class="hub-rows">
+      {items.map((c) => (
+        <li data-search={c.search}>
+          <a href={c.href} class="hub-row">
+            <span class="hub-row__title">{c.title}</span>
+            <span class="hub-row__desc">{c.desc}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class="hub-grid">
+      {items.map((c, i) => (
+        <li data-search={c.search} class={i === 0 && items.length >= 3 ? 'hub-grid__lead' : undefined}>
+          <a href={c.href} class="hub-card">
+            <span class="hub-card__title">{c.title}</span>
+            <span class="hub-card__desc">{c.desc}</span>
+            <svg class="hub-card__arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

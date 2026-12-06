@@ -8,6 +8,9 @@ import type { HubContent } from '../../content/categories/types';
 import { CATEGORY_LABELS } from '../../lib/categories';
 import { getRenderableHubs, hubPathFor } from '../../lib/hubs';
 import AdSlot from '../../components/calculator/AdSlot.astro';
+import HubHero from '../../components/hub/HubHero.astro';
+import HubGroup from '../../components/hub/HubGroup.astro';
+import HubRail from '../../components/hub/HubRail.astro';
 import { hubAdCount } from '../../config/ads';
 import { getCalculatorsByCategory } from '../../lib/registry';
 import { hubJsonLd } from '../../lib/seo';
@@ -58,8 +61,15 @@ const adCount = hubAdCount(published.length);
 const featured = hub.featured.filter((f) => bySlug.has(f.slug));
 const guide = hub.guide.filter((g) => bySlug.has(g.slug));
 
-const otherHubs = getRenderableHubs().filter((h) => h.category !== hub.category);
-const PALETTE = ['bg-pop-pink', 'bg-pop-sun', 'bg-pop-mint', 'bg-pop-sky', 'bg-pop-lilac', 'bg-pop-peach'];
+const otherHubs = getRenderableHubs()
+  .filter((h) => h.category !== hub.category)
+  .map((h) => ({ category: h.category, count: getCalculatorsByCategory(h.category).length }));
+const itemOf = (c: CalculatorConfig) => ({
+  href: `/calculators/${c.slug}/`,
+  title: c.h1,
+  desc: c.metaDescription,
+  search: `${c.h1} ${c.metaDescription}`.toLowerCase(),
+});
 
 const crumbs = [{ label: 'Home', href: '/' }, { label }];
 const jsonLd = hubJsonLd(
@@ -68,130 +78,48 @@ const jsonLd = hubJsonLd(
   groups.flatMap((g) => g.items),
   crumbs,
 );
+const rail = [
+  ...(featured.length ? [{ href: '#popular-heading', label: 'Start here' }] : []),
+  ...groups.map((g, i) => ({ href: `#group-${i}`, label: g.label, count: g.items.length })),
+  ...(guide.length ? [{ href: '#choose-heading', label: 'How to choose' }] : []),
+  ...(hub.sections.length ? [{ href: '#about-heading', label: 'About these calculators' }] : []),
+];
 ---
 
 <BaseLayout title={hub.title} description={hub.metaDescription} path={path}>
   <JsonLd slot="head" data={jsonLd} />
   <Breadcrumbs items={crumbs} />
   <div class="hub-shell">
-    <aside class="hub-side" aria-label={`${label} navigation`}>
-      <nav aria-labelledby="hub-jump-heading">
-        <h2 id="hub-jump-heading" class="hub-side__title">
-          On this page
-        </h2>
-        <ul class="hub-side__list">
-          {groups.map((g, i) => (
-            <li>
-              <a href={`#group-${i}`}>{g.label}</a>
-            </li>
-          ))}
-          {featured.length > 0 && (
-            <li>
-              <a href="#popular-heading">Most used</a>
-            </li>
-          )}
-          {guide.length > 0 && (
-            <li>
-              <a href="#choose-heading">How to choose</a>
-            </li>
-          )}
-          {hub.sections.length > 0 && (
-            <li>
-              <a href="#about-heading">About these calculators</a>
-            </li>
-          )}
-        </ul>
-      </nav>
-      {otherHubs.length > 0 && (
-        <nav aria-labelledby="hub-more-heading" class="mt-6">
-          <h2 id="hub-more-heading" class="hub-side__title">
-            More categories
-          </h2>
-          <ul class="hub-side__list">
-            {otherHubs.map((h) => (
-              <li>
-                <a href={hubPathFor(h.category)}>{CATEGORY_LABELS[h.category]}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </aside>
+    <HubRail label={`${label} sections`} links={rail} />
 
     <article class="min-w-0">
-      <header class="hub-hero">
-        <p class="hub-hero__count">
-          {published.length} {published.length === 1 ? 'calculator' : 'calculators'}
-        </p>
-        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{hub.h1}</h1>
-        <p class="mt-3 max-w-3xl text-lg leading-relaxed text-muted">{hub.lede}</p>
-        {published.length > 6 && (
-          <div class="mt-5 max-w-md">
-            <label for="hub-filter" class="mb-1 block text-sm font-medium">
-              Filter {label.toLowerCase()} calculators
-            </label>
-            <input id="hub-filter" type="search" autocomplete="off" placeholder="Type to filter, for example mortgage" class="hub-filter" />
-            <p id="hub-filter-status" role="status" class="mt-1 text-sm text-muted"></p>
-          </div>
-        )}
-      </header>
-
-      <section aria-labelledby="all-heading">
-        <h2 id="all-heading" class="mb-4 mt-10 text-xl font-bold">
-          {label} calculators
-        </h2>
-        <div class="hub-groups">
-          {groups.map((g, i) => (
-            <section aria-labelledby={`group-${i}`} class="hub-group" data-group data-size={g.items.length > 12 ? 'many' : String(Math.min(g.items.length, 3))}>
-              <h3 id={`group-${i}`} class="hub-group__title">
-                <span aria-hidden="true" class={`hub-group__dot ${PALETTE[i % PALETTE.length]}`}></span>
-                {g.label}
-                <span class="hub-group__n">{g.items.length}</span>
-              </h3>
-              {g.blurb && <p class="mt-1 text-muted">{g.blurb}</p>}
-              {g.items.length > 12 ? (
-                <ul class="hub-links mt-3">
-                  {g.items.map((c) => (
-                    <li data-search={`${c.h1} ${c.metaDescription}`.toLowerCase()}>
-                      <a href={`/calculators/${c.slug}/`}>{c.h1}</a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <ul class="hub-grid mt-3">
-                  {g.items.map((c) => (
-                    <li data-search={`${c.h1} ${c.metaDescription}`.toLowerCase()}>
-                      <a href={`/calculators/${c.slug}/`} class="hub-card">
-                        <span aria-hidden="true" class={`hub-card__bar ${PALETTE[i % PALETTE.length]}`}></span>
-                        <span class="hub-card__title">{c.h1}</span>
-                        <span class="hub-card__desc">{c.metaDescription}</span>
-                        <span aria-hidden="true" class="hub-card__go">
-                          Open calculator
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
-        </div>
-      </section>
-
-      {adCount > 0 && <AdSlot kind="hub" place="below the calculator list" />}
+      <HubHero
+        eyebrow={label}
+        h1={hub.h1}
+        lede={hub.lede}
+        stats={[
+          { label: published.length === 1 ? 'Calculator' : 'Calculators', value: String(published.length) },
+          { label: groups.length === 1 ? 'Group' : 'Groups', value: String(groups.length) },
+        ]}
+        filterLabel={`Find a ${label.toLowerCase()} calculator`}
+        placeholder="Type a name, for example mortgage"
+        showFilter={published.length > 6}
+      />
 
       {featured.length > 0 && (
-        <section aria-labelledby="popular-heading" class="mt-10">
-          <h2 id="popular-heading" class="mb-3 text-xl font-bold">
-            Most used {label.toLowerCase()} calculators
+        <section aria-labelledby="popular-heading" class="hub-section">
+          <h2 id="popular-heading" class="hub-section__title">
+            Start here
           </h2>
-          <ul class="hub-grid">
+          <ul class="hub-feature">
             {featured.map((f) => (
               <li>
-                <a href={`/calculators/${f.slug}/`} class="hub-card">
-                  <span aria-hidden="true" class="hub-card__bar bg-pop-sun"></span>
-                  <h3 class="hub-card__title">{bySlug.get(f.slug)?.h1}</h3>
-                  <span class="hub-card__desc hub-card__desc--full">{f.blurb}</span>
+                <a href={`/calculators/${f.slug}/`} class="hub-feature__card">
+                  <span class="hub-feature__title">{bySlug.get(f.slug)?.h1}</span>
+                  <span class="hub-feature__desc">{f.blurb}</span>
+                  <svg class="hub-card__arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                    <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
                 </a>
               </li>
             ))}
@@ -199,19 +127,30 @@ const jsonLd = hubJsonLd(
         </section>
       )}
 
+      <div class="hub-groups">
+        {groups.map((g, i) => (
+          <HubGroup id={`group-${i}`} index={i} label={g.label} blurb={g.blurb} items={g.items.map(itemOf)} noun="calculator" />
+        ))}
+      </div>
+
+      {adCount > 0 && <AdSlot kind="hub" place="below the calculator list" />}
+
       {guide.length > 0 && (
-        <section aria-labelledby="choose-heading" class="mt-10">
-          <h2 id="choose-heading" class="mb-3 text-xl font-bold">
+        <section aria-labelledby="choose-heading" class="hub-section">
+          <h2 id="choose-heading" class="hub-section__title">
             How to choose the right {label.toLowerCase()} calculator
           </h2>
           <ul class="hub-guide">
             {guide.map((g) => (
-              <li class="leading-relaxed">
-                <strong>{g.situation}:</strong> start with the{' '}
-                <a href={`/calculators/${g.slug}/`} class="text-accent-strong underline">
-                  {bySlug.get(g.slug)?.h1.toLowerCase()}
-                </a>
-                . {g.advice}
+              <li>
+                <p class="hub-guide__situation">{g.situation}</p>
+                <p>
+                  Start with the{' '}
+                  <a href={`/calculators/${g.slug}/`} class="hub-guide__link">
+                    {bySlug.get(g.slug)?.h1.toLowerCase()}
+                  </a>
+                  . {g.advice}
+                </p>
               </li>
             ))}
           </ul>
@@ -220,7 +159,7 @@ const jsonLd = hubJsonLd(
 
       {adCount > 1 && <AdSlot kind="hub" place="before the guide text" />}
 
-      <div class="prose-calc mt-12 max-w-3xl border-t-2 border-border pt-8">
+      <div class="prose-calc hub-about">
         <h2 id="about-heading" class="sr-only">
           About these calculators
         </h2>
@@ -233,27 +172,29 @@ const jsonLd = hubJsonLd(
           </section>
         ))}
       </div>
+
+      {otherHubs.length > 0 && (
+        <nav aria-labelledby="more-heading" class="hub-section">
+          <h2 id="more-heading" class="hub-section__title">
+            Other categories
+          </h2>
+          <ul class="hub-more">
+            {otherHubs.map((h) => (
+              <li>
+                <a href={hubPathFor(h.category)} class="hub-more__link">
+                  <span>{CATEGORY_LABELS[h.category]}</span>
+                  <span class="hub-more__n">{h.count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </article>
   </div>
 </BaseLayout>
 
 <script>
-  // Progressive enhancement: filters the cards and links by what is typed. With no script every calculator stays listed.
-  const input = document.getElementById('hub-filter') as HTMLInputElement | null;
-  if (input) {
-    const status = document.getElementById('hub-filter-status');
-    const items = [...document.querySelectorAll<HTMLElement>('li[data-search]')];
-    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
-    input.addEventListener('input', () => {
-      const q = input.value.trim().toLowerCase();
-      let shown = 0;
-      for (const li of items) {
-        const on = !q || (li.dataset.search ?? '').includes(q);
-        li.hidden = !on;
-        if (on) shown++;
-      }
-      for (const g of groups) g.hidden = !!q && !g.querySelector('li[data-search]:not([hidden])');
-      if (status) status.textContent = q ? `${shown} ${shown === 1 ? 'calculator matches' : 'calculators match'}` : '';
-    });
-  }
+  import { initHubFilter } from '../../components/hub/hub-filter';
+  initHubFilter('calculator');
 </script>
