@@ -1,3 +1,4 @@
+import { DEVELOPER_Q } from './batch-seventeen';
 import { DEVELOPER_P } from './batch-sixteen';
 import { DEVELOPER_O } from './batch-fifteen';
 import { DEVELOPER_N } from './batch-fourteen';
@@ -1026,4 +1027,5 @@ export default [
   ...DEVELOPER_N,
   ...DEVELOPER_O,
   ...DEVELOPER_P,
+  ...DEVELOPER_Q,
 ];

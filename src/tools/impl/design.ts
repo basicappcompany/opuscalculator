@@ -1,3 +1,4 @@
+import { DESIGN_P } from './batch-seventeen';
 import { DESIGN_O } from './batch-sixteen';
 import { DESIGN_N } from './batch-fifteen';
 import { DESIGN_M } from './batch-fourteen';
@@ -489,4 +490,5 @@ export default [
   ...DESIGN_M,
   ...DESIGN_N,
   ...DESIGN_O,
+  ...DESIGN_P,
 ];
