@@ -8,6 +8,7 @@ import DESIGN_TOOLS from './impl/design';
 import TIME_TOOLS from './impl/time';
 import BUSINESS_TOOLS from './impl/business';
 import SOCIAL_TOOLS from './impl/social';
+import FILES_TOOLS from './impl/files';
 
 /**
  * The tools registry (ADR 006). A tool is a TypeScript object like a calculator; the widget loads its run() on demand from the
