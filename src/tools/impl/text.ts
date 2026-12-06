@@ -1,3 +1,4 @@
+import { TEXT_R } from './batch-sixteen';
 import { TEXT_Q } from './batch-fifteen';
 import { TEXT_P } from './batch-fourteen';
 import { TEXT_O } from './batch-thirteen';
@@ -36,5 +37,6 @@ const TOOLS: ToolSpec[] = [
   ...TEXT_O,
   ...TEXT_P,
   ...TEXT_Q,
+  ...TEXT_R,
 ];
 export default TOOLS;
