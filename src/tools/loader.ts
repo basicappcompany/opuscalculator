@@ -5,6 +5,7 @@ type Loader = () => Promise<{ default: ToolSpec[] }>;
 /** One dynamic import per group, so a visitor downloads the code of the tools in that group only. */
 const LOADERS: Partial<Record<ToolGroup, Loader>> = {
   text: () => import('./impl/text'),
+  generators: () => import('./impl/generators'),
 };
 
 export async function loadTool(slug: string, group: ToolGroup): Promise<ToolSpec> {
