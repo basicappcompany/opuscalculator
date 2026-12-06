@@ -1,3 +1,4 @@
+import { GENERATORS_B } from './batch-four';
 import { f, isOn, msg, stats, text } from '../engine';
 import type { Block, RunContext } from '../types';
 import { makeTool } from './tool-helper';
@@ -811,4 +812,4 @@ export const GENERATORS: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default GENERATORS;
+export default [...GENERATORS, ...GENERATORS_B];

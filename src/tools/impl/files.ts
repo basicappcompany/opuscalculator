@@ -1,3 +1,4 @@
+import { FILES_B } from './batch-four';
 import { D } from '../../lib/decimal';
 import { f, msg, stats } from '../engine';
 import { makeTool } from './tool-helper';
@@ -275,4 +276,4 @@ export const FILES: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default FILES;
+export default [...FILES, ...FILES_B];
