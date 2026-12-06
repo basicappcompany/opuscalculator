@@ -1,3 +1,4 @@
+import { TIME_O } from './batch-sixteen';
 import { TIME_N } from './batch-fifteen';
 import { TIME_M } from './batch-fourteen';
 import { TIME_L } from './batch-thirteen';
@@ -442,4 +443,5 @@ export default [
   ...TIME_L,
   ...TIME_M,
   ...TIME_N,
+  ...TIME_O,
 ];
