@@ -1,3 +1,4 @@
+import { SOCIAL_B } from './batch-three';
 import { f, isOn, msg, stats, text } from '../engine';
 import type { Block } from '../types';
 import { makeTool } from './tool-helper';
@@ -385,4 +386,4 @@ export const SOCIAL: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default SOCIAL;
+export default [...SOCIAL, ...SOCIAL_B];
