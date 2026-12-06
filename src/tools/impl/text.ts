@@ -1,3 +1,4 @@
+import { TEXT_M } from './batch-eleven';
 import { TEXT_L } from './batch-ten';
 import { TEXT_K } from './batch-nine';
 import { TEXT_J } from './batch-eight';
@@ -13,5 +14,19 @@ import { TEXT_B } from './text-b';
 import { TEXT_C } from './text-c';
 
 /** Every tool in the text group. The widget loads this file on demand, so only these tools reach a text page. */
-const TOOLS: ToolSpec[] = [...TEXT_A, ...TEXT_B, ...TEXT_C, ...TEXT_D, ...TEXT_E, ...TEXT_F, ...TEXT_G, ...TEXT_H, ...TEXT_I, ...TEXT_J, ...TEXT_K, ...TEXT_L];
+const TOOLS: ToolSpec[] = [
+  ...TEXT_A,
+  ...TEXT_B,
+  ...TEXT_C,
+  ...TEXT_D,
+  ...TEXT_E,
+  ...TEXT_F,
+  ...TEXT_G,
+  ...TEXT_H,
+  ...TEXT_I,
+  ...TEXT_J,
+  ...TEXT_K,
+  ...TEXT_L,
+  ...TEXT_M,
+];
 export default TOOLS;

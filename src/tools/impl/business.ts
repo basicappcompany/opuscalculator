@@ -1,3 +1,4 @@
+import { BUSINESS_I } from './batch-eleven';
 import { BUSINESS_H } from './batch-ten';
 import { BUSINESS_G } from './batch-nine';
 import { BUSINESS_F } from './batch-eight';
@@ -381,4 +382,4 @@ export const BUSINESS: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...BUSINESS, ...BUSINESS_B, ...BUSINESS_C, ...BUSINESS_D, ...BUSINESS_E, ...BUSINESS_F, ...BUSINESS_G, ...BUSINESS_H];
+export default [...BUSINESS, ...BUSINESS_B, ...BUSINESS_C, ...BUSINESS_D, ...BUSINESS_E, ...BUSINESS_F, ...BUSINESS_G, ...BUSINESS_H, ...BUSINESS_I];
