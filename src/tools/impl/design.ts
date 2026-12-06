@@ -1,3 +1,4 @@
+import { DESIGN_I } from './batch-ten';
 import { DESIGN_H } from './batch-nine';
 import { DESIGN_G } from './batch-eight';
 import { DESIGN_F } from './batch-seven';
@@ -466,4 +467,4 @@ export const DESIGN: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...DESIGN, ...DESIGN_B, ...DESIGN_C, ...DESIGN_D, ...DESIGN_E, ...DESIGN_F, ...DESIGN_G, ...DESIGN_H];
+export default [...DESIGN, ...DESIGN_B, ...DESIGN_C, ...DESIGN_D, ...DESIGN_E, ...DESIGN_F, ...DESIGN_G, ...DESIGN_H, ...DESIGN_I];
