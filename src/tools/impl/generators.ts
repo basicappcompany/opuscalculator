@@ -1,3 +1,4 @@
+import { GENERATORS_I } from './batch-fifteen';
 import { GENERATORS_G } from './batch-nine';
 import { GENERATORS_F } from './batch-eight';
 import { GENERATORS_E } from './batch-seven';
@@ -817,4 +818,4 @@ export const GENERATORS: ReturnType<typeof T>[] = [
   }),
 ];
 
-export default [...GENERATORS, ...GENERATORS_B, ...GENERATORS_C, ...GENERATORS_D, ...GENERATORS_E, ...GENERATORS_F, ...GENERATORS_G];
+export default [...GENERATORS, ...GENERATORS_B, ...GENERATORS_C, ...GENERATORS_D, ...GENERATORS_E, ...GENERATORS_F, ...GENERATORS_G, ...GENERATORS_I];
