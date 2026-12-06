@@ -1,3 +1,4 @@
+import { DATA_R } from './batch-nineteen';
 import { DATA_Q } from './batch-eighteen';
 import { DATA_P } from './batch-seventeen';
 import { DATA_O } from './batch-sixteen';
@@ -644,4 +645,5 @@ export default [
   ...DATA_O,
   ...DATA_P,
   ...DATA_Q,
+  ...DATA_R,
 ];
