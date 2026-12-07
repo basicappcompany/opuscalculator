@@ -1,3 +1,4 @@
+import { TIME_S } from './batch-twenty';
 import { TIME_R } from './batch-nineteen';
 import { TIME_Q } from './batch-eighteen';
 import { TIME_P } from './batch-seventeen';
@@ -450,4 +451,5 @@ export default [
   ...TIME_P,
   ...TIME_Q,
   ...TIME_R,
+  ...TIME_S,
 ];
