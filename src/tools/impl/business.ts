@@ -1,3 +1,4 @@
+import { BUSINESS_V } from './batch-twentyfour';
 import { BUSINESS_U } from './batch-twentythree';
 import { BUSINESS_T } from './batch-twentytwo';
 import { BUSINESS_S } from './batch-twentyone';
@@ -416,4 +417,5 @@ export default [
   ...BUSINESS_S,
   ...BUSINESS_T,
   ...BUSINESS_U,
+  ...BUSINESS_V,
 ];

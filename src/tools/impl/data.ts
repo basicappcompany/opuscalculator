@@ -1,3 +1,4 @@
+import { DATA_W } from './batch-twentyfour';
 import { DATA_V } from './batch-twentythree';
 import { DATA_U } from './batch-twentytwo';
 import { DATA_T } from './batch-twentyone';
@@ -654,4 +655,5 @@ export default [
   ...DATA_T,
   ...DATA_U,
   ...DATA_V,
+  ...DATA_W,
 ];
