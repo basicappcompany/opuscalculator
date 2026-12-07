@@ -1,3 +1,4 @@
+import { TEXT_AB } from './batch-twentysix';
 import { TEXT_AA } from './batch-twentyfive';
 import { TEXT_Z } from './batch-twentyfour';
 import { TEXT_Y } from './batch-twentythree';
@@ -56,5 +57,6 @@ const TOOLS: ToolSpec[] = [
   ...TEXT_Y,
   ...TEXT_Z,
   ...TEXT_AA,
+  ...TEXT_AB,
 ];
 export default TOOLS;
