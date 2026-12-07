@@ -1,3 +1,4 @@
+import { TIME_V } from './batch-twentythree';
 import { TIME_U } from './batch-twentytwo';
 import { TIME_T } from './batch-twentyone';
 import { TIME_S } from './batch-twenty';
@@ -456,4 +457,5 @@ export default [
   ...TIME_S,
   ...TIME_T,
   ...TIME_U,
+  ...TIME_V,
 ];
