@@ -455,15 +455,25 @@ const icon = {
     }, 2000);
   }
 
-  function open(name: string) {
+  // Safari does not focus a button when it is clicked, so the dialog's own "give focus back" has nothing to return to.
+  // Remember the control that opened the dialog and focus it again on close.
+  const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
+
+  function open(name: string, opener?: HTMLElement | null) {
     const dialog = dialogs.get(name);
     if (!dialog || dialog.open) return;
+    const from = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    if (from && from !== document.body) openers.set(dialog, from);
     dialog.showModal();
     document.documentElement.classList.add('overflow-hidden');
   }
 
   dialogs.forEach((dialog) => {
-    dialog.addEventListener('close', () => document.documentElement.classList.remove('overflow-hidden'));
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('overflow-hidden');
+      const from = openers.get(dialog);
+      if (from?.isConnected) from.focus();
+    });
     // The wrapper has the padding, so a click that lands on the dialog itself is a click on the dimmed area.
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
@@ -479,7 +489,7 @@ const icon = {
     });
   });
 
-  root?.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open ?? '')));
+  root?.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open ?? '', b)));
 
   // ---- Share: the page, or (from the widget) the visitor's own result ----
   const share = dialogs.get('share');
