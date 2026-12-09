@@ -10,6 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { CSV_COLUMNS, cohortOfSitemap, mergeRows, parseCsv, pickStale, toCsv, type IndexRow, type UrlToCheck } from '../src/lib/indexation';
 import { SearchConsole, parseCredentials } from '../src/lib/search-console';
 import { readSitemaps } from './dist-reader';
+import { toolPath, toolRegistry, waveOf } from '../src/tools/registry';
 
 const HOST = 'https://opuscalculator.com';
 const arg = (args: string[], name: string): string | undefined => {
@@ -25,7 +26,9 @@ export default async function main(args: string[]): Promise<number> {
   const today = arg(args, '--today') ?? isoDay(Date.now());
 
   const { files } = readSitemaps();
-  const urls: UrlToCheck[] = files.flatMap((f) => f.paths.map((p) => ({ url: `${HOST}${p}`, cohort: cohortOfSitemap(f.name) })));
+  // A tool page's "cohort" is its wave, so the tool waves can be gated on their own evidence (toolWaveGate). The tools hub stays 1.
+  const toolWave = new Map(toolRegistry.valid.map((t) => [toolPath(t.slug), waveOf(t) as 1 | 2 | 3]));
+  const urls: UrlToCheck[] = files.flatMap((f) => f.paths.map((p) => ({ url: `${HOST}${p}`, cohort: toolWave.get(p) ?? cohortOfSitemap(f.name) })));
   if (!urls.length) {
     console.error('No URLs in the sitemaps under dist/. Run `npm run build` first.');
     return 1;

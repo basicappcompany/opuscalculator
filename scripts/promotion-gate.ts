@@ -7,7 +7,7 @@
 // intend to promote; the evidence is in the diff.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { demotionCandidates, parseCsv, promotionGate, summarize, type GateFile } from '../src/lib/indexation';
+import { demotionCandidates, parseCsv, promotionGate, summarize, toolWaveGate, type GateFile } from '../src/lib/indexation';
 
 const arg = (args: string[], name: string): string | undefined => {
   const i = args.indexOf(name);
@@ -24,7 +24,16 @@ export default function main(args: string[]): number {
   const d2 = promotionGate(summary, 2);
   const d3 = promotionGate(summary, 3);
 
-  const gate: GateFile = { generatedAt: when, allowed: { 2: d2.allowed, 3: d3.allowed }, reasons: { 2: d2.reasons, 3: d3.reasons }, rows: rows.length };
+  const t2 = toolWaveGate(summary, 2);
+  const t3 = toolWaveGate(summary, 3);
+
+  const gate: GateFile = {
+    generatedAt: when,
+    allowed: { 2: d2.allowed, 3: d3.allowed },
+    reasons: { 2: d2.reasons, 3: d3.reasons },
+    rows: rows.length,
+    toolWaves: { allowed: { 2: t2.allowed, 3: t3.allowed }, reasons: { 2: t2.reasons, 3: t3.reasons } },
+  };
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(gate, null, 2) + '\n');
 
@@ -35,6 +44,12 @@ export default function main(args: string[]): number {
   }
   for (const d of [d2, d3])
     console.log(`Promote cohort ${d.cohort}: ${d.allowed ? 'ALLOWED' : 'NOT allowed'}${d.reasons.length ? `\n    - ${d.reasons.join('\n    - ')}` : ''}`);
+  for (const w of [1, 2, 3] as const) {
+    const s = summary.byToolWave[w];
+    console.log(`  tool wave ${w}: ${s.total} pages, ${s.indexed} indexed (${pct(s.rate)}), ${s.withClicks} with clicks (${pct(s.clickShare)})`);
+  }
+  for (const d of [t2, t3])
+    console.log(`Open tool wave ${d.cohort}: ${d.allowed ? 'ALLOWED' : 'NOT allowed'}${d.reasons.length ? `\n    - ${d.reasons.join('\n    - ')}` : ''}`);
   const demote = demotionCandidates(summary);
   if (demote.length)
     console.log(`Below 30% indexation (demotion rule, Appendix B): cohort ${demote.join(', ')}. Switch the worst clusters off and set them to noindex.`);

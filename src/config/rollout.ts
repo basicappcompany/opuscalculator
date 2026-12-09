@@ -7,10 +7,13 @@
  * unless `src/config/promotion-gate.json` (written by `npm run gate` from a real indexation.csv, at most 14 days old)
  * says the promotion is allowed. Nobody has to remember the rule: the build refuses.
  *
+ * Tool waves follow the same rule (ADR 006): TOOLS_WAVE of 2 or 3 makes this module throw unless the gate file says the
+ * earlier tool wave's pages are indexed above 40% and at least 20% have clicks. TOOLS_WAVE 0 and 1 need no evidence.
+ *
  * Local escape hatch for test builds only: PROMOTION_GATE_SKIP=local-only. It is ignored when CI or CF_PAGES is set,
  * so it cannot ship a promotion from CI or from Cloudflare Pages. Vitest skips the check because tests are not builds.
  */
-import { EMPTY_GATE, checkPromotion, type GateFile } from '../lib/indexation';
+import { EMPTY_GATE, checkPromotion, checkToolWave, type GateFile } from '../lib/indexation';
 import gateFile from './promotion-gate.json';
 
 const read = (name: string): string | undefined => (import.meta.env?.[name] ?? process.env[name]) as string | undefined;
@@ -33,7 +36,9 @@ export const isCohortPublished = (cohort: Cohort): boolean => rollout[cohort];
 
 const skipGate = Boolean(process.env.VITEST) || (read('PROMOTION_GATE_SKIP') === 'local-only' && !read('CF_PAGES') && !read('CI'));
 if (!skipGate) {
-  const problems = checkPromotion(rollout, (gateFile as unknown as GateFile) ?? EMPTY_GATE, Date.now());
+  const gate = (gateFile as unknown as GateFile) ?? EMPTY_GATE;
+  const rawWave = Number(read('TOOLS_WAVE') || 0);
+  const problems = [...checkPromotion(rollout, gate, Date.now()), ...checkToolWave(Number.isFinite(rawWave) ? rawWave : 0, gate, Date.now())];
   if (problems.length) {
     throw new Error(`Promotion gate: ${problems.join(' | ')}\nSee CLAUDE.md rule 5 and Appendix B. Do not promote on a hunch.`);
   }
