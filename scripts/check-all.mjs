@@ -13,7 +13,8 @@ const args = new Set(process.argv.slice(2));
 const every = args.has('--every');
 const quick = args.has('--quick');
 
-const env = { ...process.env, TOOLS_WAVE: '3' };
+// TOOLS_WAVE=3 is refused by the tool-wave gate unless the evidence exists, so this local check skips it (ignored on CI and Cloudflare Pages).
+const env = { ...process.env, TOOLS_WAVE: '3', PROMOTION_GATE_SKIP: 'local-only' };
 if (every) Object.assign(env, { COHORT_2_PUBLISHED: 'true', COHORT_3_PUBLISHED: 'true', PROMOTION_GATE_SKIP: 'local-only' });
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';

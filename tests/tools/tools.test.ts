@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { blocksText, fixedContext, runTool, defaultValues, initialBlocks } from '../../src/tools/engine';
 import { ALL_TOOLS, buildToolRegistry, getLiveTools, isToolLive, toolRegistry, toolProblems, relatedTools } from '../../src/tools/registry';
+import { WAVE_2_SLUGS } from '../../src/tools/waves';
+import { waveOf } from '../../src/tools/registry';
 import { LOADED_GROUPS, loadTool } from '../../src/tools/loader';
 import { TOOL_GROUPS } from '../../src/tools/types';
 
@@ -79,5 +81,21 @@ describe('tools rollout (rule 5 and 6)', () => {
   });
   it('related tools are live ones only', () => {
     for (const t of ALL_TOOLS) for (const r of relatedTools(t, 20, 1)) expect(r.wave).toBe(1);
+  });
+});
+
+describe('tool waves', () => {
+  it('every wave 2 slug is a real tool, listed once, and not already wave 1', () => {
+    const slugs = new Set(ALL_TOOLS.map((t) => t.slug));
+    expect(new Set(WAVE_2_SLUGS).size).toBe(WAVE_2_SLUGS.length);
+    for (const s of WAVE_2_SLUGS) {
+      expect(slugs.has(s), `${s} is not a tool`).toBe(true);
+      expect(ALL_TOOLS.find((t) => t.slug === s)?.wave, `${s} is wave 1 and also listed for wave 2`).toBeUndefined();
+    }
+  });
+
+  it('waves 1, 2 and 3 all have tools, so raising TOOLS_WAVE by one always changes something', () => {
+    for (const w of [1, 2, 3]) expect(ALL_TOOLS.filter((t) => waveOf(t) === w).length, `wave ${w}`).toBeGreaterThan(0);
+    expect(ALL_TOOLS.filter((t) => waveOf(t) === 2).length).toBe(WAVE_2_SLUGS.length);
   });
 });

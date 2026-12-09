@@ -9,6 +9,7 @@ import TIME_TOOLS from './impl/time';
 import BUSINESS_TOOLS from './impl/business';
 import SOCIAL_TOOLS from './impl/social';
 import FILES_TOOLS from './impl/files';
+import { waveForSlug } from './waves';
 
 /**
  * The tools registry (ADR 006). A tool is a TypeScript object like a calculator; the widget loads its run() on demand from the
@@ -31,14 +32,14 @@ const read = (name: string): string | undefined => (import.meta.env?.[name] ?? p
 
 /**
  * Rollout (CLAUDE.md rule 5 applied to tools): a tool is live only when TOOLS_WAVE is at least its wave. The default is 0, so
- * no tool page exists, is linked or is in a sitemap until the owner raises it. A tool with no wave is wave 3.
+ * no tool page exists, is linked or is in a sitemap until the owner raises it. A tool with no wave is wave 2 if src/tools/waves.ts lists it, else wave 3.
  */
 export const toolsWave = (): number => {
   const raw = read('TOOLS_WAVE');
   const n = raw === undefined || raw === '' ? 0 : Number(raw);
   return Number.isFinite(n) ? n : 0;
 };
-export const waveOf = (t: ToolSpec): number => t.wave ?? 3;
+export const waveOf = (t: ToolSpec): number => waveForSlug(t.slug, t.wave);
 export const isToolLive = (t: ToolSpec, wave = toolsWave()): boolean => waveOf(t) <= wave;
 
 const words = (s: string): string[] => s.toLowerCase().match(/[a-z0-9']+/g) ?? [];

@@ -17,6 +17,9 @@ import {
   pruneCandidates,
   slugOfUrl,
   summarize,
+  toolWaveGate,
+  checkToolWave,
+  isToolPage,
   toCsv,
   type GateFile,
   type IndexRow,
@@ -407,5 +410,63 @@ describe('410 Gone (Cloudflare Pages Function)', () => {
 
   it('nothing is gone yet, and no gone path is also a published page', () => {
     expect(JSON.parse(readFileSync('src/config/gone.json', 'utf8')).paths).toEqual([]);
+  });
+});
+
+describe('tool waves (ADR 006)', () => {
+  const row = (url: string, cohort: 1 | 2 | 3, state: string, clicks: number) => ({
+    url,
+    cohort,
+    coverage_state: state,
+    last_crawl_date: '',
+    impressions_90d: clicks,
+    clicks_90d: clicks,
+    first_seen: '',
+    checked_on: '',
+  });
+  const ok = 'Submitted and indexed';
+  const no = 'Crawled - currently not indexed';
+  /** `n` wave-1 tool pages, `indexed` of them indexed, `clicked` with clicks. */
+  const wave1 = (n: number, indexed: number, clicked: number) =>
+    Array.from({ length: n }, (_, i) => row(`https://opuscalculator.com/tools/t${i}/`, 1, i < indexed ? ok : no, i < clicked ? 3 : 0));
+
+  it('counts tool pages in their wave and never in a calculator cohort', () => {
+    const rows = [row('https://opuscalculator.com/calculators/a/', 1, ok, 1), ...wave1(10, 10, 10), row('https://opuscalculator.com/tools/', 1, ok, 0)];
+    const s = summarize(rows);
+    expect(s.byCohort[1].total).toBe(1);
+    expect(s.byToolWave[1].total).toBe(10);
+    expect(isToolPage('https://opuscalculator.com/tools/')).toBe(false);
+    expect(isToolPage('https://opuscalculator.com/tools/word-counter/')).toBe(true);
+  });
+
+  it('opens wave 2 only above 40 percent indexed and with at least 20 percent clicks', () => {
+    expect(toolWaveGate(summarize(wave1(10, 5, 2)), 2).allowed).toBe(true);
+    expect(toolWaveGate(summarize(wave1(10, 4, 2)), 2).allowed).toBe(false); // 40 percent is not above 40
+    expect(toolWaveGate(summarize(wave1(10, 9, 1)), 2).allowed).toBe(false); // 10 percent with clicks
+    expect(toolWaveGate(summarize([]), 2).allowed).toBe(false); // no data is not a pass
+    expect(toolWaveGate(summarize(wave1(10, 10, 10)), 3).allowed).toBe(false); // wave 3 looks at wave 2, which has no pages
+  });
+
+  const now = Date.parse('2026-12-10T00:00:00Z');
+  const gate = (w2: boolean, w3: boolean, at: string | null = '2026-12-09T00:00:00Z'): GateFile => ({
+    generatedAt: at,
+    allowed: { 2: false, 3: false },
+    toolWaves: { allowed: { 2: w2, 3: w3 } },
+  });
+
+  it('TOOLS_WAVE 0 and 1 need no evidence; 2 and 3 need a fresh gate that says yes', () => {
+    expect(checkToolWave(0, gate(false, false, null), now)).toEqual([]);
+    expect(checkToolWave(1, gate(false, false, null), now)).toEqual([]);
+    expect(checkToolWave(2, gate(false, false, null), now)[0]).toMatch(/never been evaluated/);
+    expect(checkToolWave(2, gate(false, false), now)[0]).toMatch(/gate says no to tool wave 2/);
+    expect(checkToolWave(2, gate(true, false), now)).toEqual([]);
+    expect(checkToolWave(3, gate(true, false), now)[0]).toMatch(/tool wave 3/);
+    expect(checkToolWave(3, gate(true, true), now)).toEqual([]);
+    expect(checkToolWave(2, gate(true, true, '2026-11-01T00:00:00Z'), now)[0]).toMatch(/days ago/);
+    expect(checkToolWave(4, gate(true, true), now)[0]).toMatch(/highest wave is 3/);
+  });
+
+  it('a gate file with no toolWaves section never allows wave 2', () => {
+    expect(checkToolWave(2, { generatedAt: '2026-12-09T00:00:00Z', allowed: { 2: true, 3: true } }, now)[0]).toMatch(/gate says no/);
   });
 });
