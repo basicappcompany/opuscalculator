@@ -33,14 +33,19 @@ test('the agents page explains the MCP set-up and is linked from the footer', as
   await expectNoAxeViolations(page);
 });
 
-test('the MCP address can be copied from the home page and from /agents', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('the MCP address can be copied from the home page and from /agents', async ({ page, context, browserName }) => {
+  // Only Chromium accepts the clipboard permissions; Firefox and WebKit throw "Unknown permission",
+  // so there the test checks the button's own "copied" state and skips reading the clipboard back.
+  const canReadClipboard = browserName === 'chromium';
+  if (canReadClipboard) await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   for (const path of ['/', '/agents/']) {
     await page.goto(path);
     const button = page.locator('[data-copy-for$="-mcp"]');
     await button.click();
     await expect(button).toHaveAttribute('data-copied', 'true');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://opuscalculator.com/mcp');
+    if (canReadClipboard) {
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://opuscalculator.com/mcp');
+    }
   }
 });
 
