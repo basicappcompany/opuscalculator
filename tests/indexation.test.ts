@@ -245,6 +245,8 @@ describe('rollout.ts really refuses (the build fails)', () => {
   it('throws when COHORT_2_PUBLISHED is true and the committed gate file has not allowed it', async () => {
     vi.stubEnv('VITEST', '');
     vi.stubEnv('COHORT_2_PUBLISHED', 'true');
+    // npm run check:all sets this in the shell; the test must see the build as the host runs it, without the override.
+    vi.stubEnv('PROMOTION_GATE_SKIP', '');
     vi.resetModules();
     await expect(import('../src/config/rollout')).rejects.toThrow(/Promotion gate: .*never been evaluated/);
   });
