@@ -36,7 +36,7 @@ const hex = (bytes: number[]): string => bytes.map((b) => b.toString(16).padStar
 const rotl = (x: number, n: number): number => (x << n) | (x >>> (32 - n));
 const rotr = (x: number, n: number): number => (x >>> n) | (x << (32 - n));
 
-function md5(bytes: number[]): string {
+export function md5(bytes: number[]): string {
   const K = Array.from({ length: 64 }, (_x, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0);
   const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
   const msg = [...bytes, 0x80];
@@ -83,7 +83,7 @@ const words32 = (m: number[], off: number): number[] =>
   Array.from({ length: 16 }, (_x, i) => (m[off + 4 * i] << 24) | (m[off + 4 * i + 1] << 16) | (m[off + 4 * i + 2] << 8) | m[off + 4 * i + 3]);
 const hex32 = (ws: number[]): string => ws.map((w) => (w >>> 0).toString(16).padStart(8, '0')).join('');
 
-function sha1(bytes: number[]): string {
+export function sha1(bytes: number[]): string {
   const m = pad64(bytes);
   let [h0, h1, h2, h3, h4] = [0x67452301, 0xefcdab89 | 0, 0x98badcfe | 0, 0x10325476, 0xc3d2e1f0 | 0];
   for (let off = 0; off < m.length; off += 64) {
@@ -118,7 +118,7 @@ const H256 = (() => {
   return primes.map((p) => Math.floor((Math.sqrt(p) % 1) * 2 ** 32) >>> 0);
 })();
 
-function sha256(bytes: number[]): string {
+export function sha256(bytes: number[]): string {
   const m = pad64(bytes);
   const h = [...H256];
   for (let off = 0; off < m.length; off += 64) {

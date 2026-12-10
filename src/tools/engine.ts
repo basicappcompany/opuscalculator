@@ -103,6 +103,8 @@ export const f = {
     options,
     ...extra,
   }),
+  /** A file chosen on the visitor's device and read there, never uploaded. Its value is encoded by file-value.ts; empty means none. */
+  file: (name: string, label: string, extra: Partial<ToolField> = {}): ToolField => ({ name, label, type: 'file', default: '', ...extra }),
   check: (name: string, label: string, def = false, extra: Partial<ToolField> = {}): ToolField => ({
     name,
     label,

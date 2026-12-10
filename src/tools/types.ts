@@ -30,7 +30,7 @@ export const TOOL_GROUP_BLURBS: Record<ToolGroup, string> = {
   files: 'Inspect and compare files on your device. Nothing is uploaded.',
 };
 
-export type FieldType = 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'color' | 'range' | 'date' | 'datetime-local' | 'time';
+export type FieldType = 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'color' | 'range' | 'date' | 'datetime-local' | 'time' | 'file';
 
 export interface ToolField {
   name: string;
@@ -47,6 +47,8 @@ export interface ToolField {
   step?: number;
   /** Monospace text, for code and data. */
   mono?: boolean;
+  /** For a file field: the kinds of file the picker offers, as in the HTML accept attribute. */
+  accept?: string;
 }
 
 /** What a tool shows. Every block is plain data: the widget renders it, never raw HTML from a tool. */
