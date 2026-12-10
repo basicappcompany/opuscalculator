@@ -4,7 +4,7 @@ import { Label } from '../ui/label';
 import { Select } from '../ui/select';
 import { cn } from '../../lib/utils';
 import { defaultValues, liveContext, runTool } from '../../tools/engine';
-import { MAX_FILE_BYTES, encodeFile } from '../../tools/file-value';
+import { MAX_FILE_BYTES, MAX_PIXEL_SIDE, encodeFile, encodePixels } from '../../tools/file-value';
 import { loadTool } from '../../tools/loader';
 import type { Block, ToolField, ToolGroup, ToolSpec, Values } from '../../tools/types';
 
@@ -242,7 +242,29 @@ function FileField({ id, field, value, onChange }: { id: string; field: ToolFiel
           setError('');
           setName(file.name);
           file.arrayBuffer().then(
-            (buf) => onChange(encodeFile(file.name, file.type, new Uint8Array(buf))),
+            async (buf) => {
+              const base = encodeFile(file.name, file.type, new Uint8Array(buf));
+              if (!field.pixels) return onChange(base);
+              try {
+                // The browser decodes the picture; it is drawn at reduced size on a canvas that never reaches the page.
+                const bmp = await createImageBitmap(file);
+                const scale = Math.min(1, MAX_PIXEL_SIDE / Math.max(bmp.width, bmp.height));
+                const w = Math.max(1, Math.round(bmp.width * scale));
+                const h = Math.max(1, Math.round(bmp.height * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                if (!ctx) throw new Error('no canvas');
+                ctx.drawImage(bmp, 0, 0, w, h);
+                bmp.close();
+                onChange(encodePixels(base, w, h, ctx.getImageData(0, 0, w, h).data));
+              } catch {
+                setError('That file is not a picture this browser can read. Try a PNG, JPEG, WebP or GIF.');
+                setName('');
+                onChange('');
+              }
+            },
             () => setError('That file could not be read.'),
           );
         }}

@@ -3,7 +3,7 @@
  * position) and a PNG that carries text chunks. Nothing here is a real person's photo. The EXIF block is written by hand to the
  * TIFF layout the specification describes, in either byte order, so the viewer's reading can be checked against known values.
  */
-import { encodeFile } from './file-value';
+import { encodeFile, encodePixels } from './file-value';
 
 type Ent = { tag: number; type: number; count: number; data: number[] };
 
@@ -126,3 +126,14 @@ export function samplePng(): SamplePng {
 
 /** The values the checks pass to a file field. */
 export const asFileValue = (name: string, type: string, bytes: Uint8Array | number[]): string => encodeFile(name, type, Uint8Array.from(bytes));
+
+/** A picture made of known pixels, as a tool's file value with its pixel part, for known-answer checks of picture tools. */
+export function pixelValue(width: number, height: number, at: (x: number, y: number) => [number, number, number, number?]): string {
+  const rgba = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const [r, g, b, a = 255] = at(x, y);
+      rgba.set([r, g, b, a], (y * width + x) * 4);
+    }
+  return encodePixels(encodeFile('sample.png', 'image/png', Uint8Array.from([0x89, 0x50, 0x4e, 0x47])), width, height, rgba);
+}

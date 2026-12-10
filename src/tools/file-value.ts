@@ -5,6 +5,16 @@
  */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
+/** A picture read for its pixels is shrunk so its longest side is at most this many pixels (256 by 256 is 256 KB of colour). */
+export const MAX_PIXEL_SIDE = 256;
+
+export interface Pixels {
+  width: number;
+  height: number;
+  /** Red, green, blue and alpha of each pixel, row by row. */
+  data: Uint8ClampedArray;
+}
+
 export interface ChosenFile {
   name: string;
   type: string;
@@ -15,6 +25,27 @@ export function encodeFile(name: string, type: string, bytes: Uint8Array): strin
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return `${encodeURIComponent(name)}|${encodeURIComponent(type)}|${btoa(bin)}`;
+}
+
+/** The pixels travel as a fourth part of the file value, "width:height:base64". A tool that asks for them (field.pixels) gets them. */
+export function encodePixels(value: string, width: number, height: number, rgba: Uint8ClampedArray): string {
+  let bin = '';
+  for (let i = 0; i < rgba.length; i += 0x8000) bin += String.fromCharCode(...rgba.subarray(i, i + 0x8000));
+  return `${value}|${width}:${height}:${btoa(bin)}`;
+}
+
+export function decodePixels(value: string | undefined): Pixels | null {
+  const part = value?.split('|')[3];
+  if (!part) return null;
+  const [w, h, b64] = part.split(':');
+  const width = Number(w);
+  const height = Number(h);
+  if (!(width >= 1 && height >= 1) || b64 === undefined) return null;
+  const bin = atob(b64);
+  if (bin.length !== width * height * 4) return null;
+  const data = new Uint8ClampedArray(bin.length);
+  for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+  return { width, height, data };
 }
 
 export function decodeFile(value: string | undefined): ChosenFile | null {

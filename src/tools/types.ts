@@ -49,6 +49,8 @@ export interface ToolField {
   mono?: boolean;
   /** For a file field: the kinds of file the picker offers, as in the HTML accept attribute. */
   accept?: string;
+  /** For a file field that takes a picture: also give run() the picture's pixels (see decodePixels in file-value.ts). */
+  pixels?: boolean;
 }
 
 /** What a tool shows. Every block is plain data: the widget renders it, never raw HTML from a tool. */
