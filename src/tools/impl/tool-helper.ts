@@ -1,4 +1,4 @@
-import type { ToolField, ToolGroup, ToolSpec, Values, Block, RunContext } from '../types';
+import type { ToolClock, ToolField, ToolGroup, ToolSpec, Values, Block, RunContext } from '../types';
 
 /** Compact way to write a tool: the FAQ is a list of [question, answer] pairs and the h1 defaults to the name. */
 export interface ToolInput {
@@ -19,6 +19,8 @@ export interface ToolInput {
   relatedCalculators?: string[];
   keywords?: string[];
   regenerate?: boolean;
+  /** For a tool that ticks (timer, stopwatch, world clock). See ToolClock. */
+  clock?: ToolClock;
 }
 
 export const makeTool =
@@ -42,4 +44,5 @@ export const makeTool =
     ...(o.relatedCalculators ? { relatedCalculators: o.relatedCalculators } : {}),
     ...(o.keywords ? { keywords: o.keywords } : {}),
     ...(o.regenerate ? { regenerate: true } : {}),
+    ...(o.clock ? { clock: o.clock } : {}),
   });

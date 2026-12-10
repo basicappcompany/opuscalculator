@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocksText, fixedContext, runTool, defaultValues, initialBlocks } from '../../src/tools/engine';
+import { blocksText, contextAt, fixedContext, runTool, defaultValues, initialBlocks } from '../../src/tools/engine';
 import { ALL_TOOLS, buildToolRegistry, getLiveTools, isToolLive, toolRegistry, toolProblems, relatedTools } from '../../src/tools/registry';
 import { WAVE_2_SLUGS } from '../../src/tools/waves';
 import { waveOf } from '../../src/tools/registry';
@@ -29,7 +29,7 @@ describe('tools registry', () => {
     for (const t of ALL_TOOLS) {
       expect(t.checks.length, t.slug).toBeGreaterThan(0);
       for (const c of t.checks) {
-        const text = blocksText(runTool(t, c.values ?? {}, fixedContext(t.slug)));
+        const text = blocksText(runTool(t, c.values ?? {}, contextAt(t.slug, c.now)));
         for (const want of c.includes) expect(text, `${t.slug} ${JSON.stringify(c.values ?? {})}`).toContain(want);
       }
     }

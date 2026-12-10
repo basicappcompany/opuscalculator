@@ -14,6 +14,8 @@ export interface ToolWidgetSpec {
   group: ToolGroup;
   fields: ToolField[];
   regenerate: boolean;
+  /** For a tool that ticks: how often it updates and its buttons (labels only; the code loads with the tool). */
+  clock?: { every: number; actions: { id: string; label: string }[] };
   /** The result rendered at build time (also what the server HTML shows). */
   initial: Block[];
 }
@@ -82,6 +84,14 @@ function BlockView({ block, copy }: { block: Block; copy: (v: string, l?: string
             </div>
           ))}
         </dl>
+      );
+    case 'display':
+      return (
+        <div className="result-card text-center">
+          <p className="result-muted text-sm font-medium">{block.label}</p>
+          <p className="result-value text-4xl tabular-nums">{block.value}</p>
+          {block.note && <p className="result-muted mt-1 text-sm">{block.note}</p>}
+        </div>
       );
     case 'text':
       return (
@@ -252,6 +262,8 @@ function FileField({ id, field, value, onChange }: { id: string; field: ToolFiel
 
 function FieldView({ field, value, onChange }: { field: ToolField; value: string; onChange: (v: string) => void }) {
   const id = useId();
+  // State a clock tool keeps between ticks: not a control, so nothing is drawn.
+  if (field.type === 'hidden') return null;
   const common = { id, name: field.name };
   if (field.type === 'checkbox') {
     return (
@@ -345,6 +357,8 @@ export default function ToolWidget({ spec }: { spec: ToolWidgetSpec }) {
   const [tool, setTool] = useState<ToolSpec | null>(null);
   const [blocks, setBlocks] = useState<Block[]>(spec.initial);
   const [loadError, setLoadError] = useState('');
+  // The moment the display is for. It moves only on a clock tool, and only while that tool says it is active.
+  const [now, setNow] = useState(() => Date.now());
   const { done, copy } = useCopy();
 
   useEffect(() => {
@@ -360,10 +374,45 @@ export default function ToolWidget({ spec }: { spec: ToolWidgetSpec }) {
 
   // Recompute with live randomness and time once the tool code has loaded, and on every change.
   useEffect(() => {
-    if (tool) setBlocks(runTool(tool, values, liveContext(round)));
-  }, [tool, values, round]);
+    if (!tool) return;
+    const ctx = liveContext(round);
+    setBlocks(runTool(tool, values, tool.clock ? { ...ctx, now: new Date(now) } : ctx));
+  }, [tool, values, round, now]);
 
-  const set = useCallback((name: string, v: string) => setValues((cur) => ({ ...cur, [name]: v })), []);
+  // Tick while the tool says its display is moving. The time shown comes from the clock, not from counting ticks, so a throttled
+  // background tab is still right the moment it wakes. One last update runs when the tool turns inactive (a timer reaching zero).
+  const clock = tool?.clock;
+  useEffect(() => {
+    if (!clock || !clock.active(values, new Date())) return;
+    const id = setInterval(() => {
+      const n = new Date();
+      const running = clock.active(values, n);
+      if (!running || !document.hidden) setNow(n.getTime());
+      if (!running) clearInterval(id);
+    }, clock.every);
+    const wake = () => setNow(Date.now());
+    document.addEventListener('visibilitychange', wake);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', wake);
+    };
+  }, [clock, values]);
+
+  const set = useCallback((name: string, v: string) => {
+    setNow(Date.now());
+    setValues((cur) => ({ ...cur, [name]: v }));
+  }, []);
+  const act = useCallback(
+    (id: string) => {
+      const action = clock?.actions.find((a) => a.id === id);
+      const n = new Date();
+      if (!action || action.disabled?.(values, n)) return;
+      setNow(n.getTime());
+      setValues(action.apply(values, n));
+    },
+    [clock, values],
+  );
+  const said = clock?.announce ? clock.announce(values, new Date(now)) : '';
   const reset = useCallback(() => {
     setValues(defaultValues(spec.fields));
     setRound(0);
@@ -382,6 +431,15 @@ export default function ToolWidget({ spec }: { spec: ToolWidgetSpec }) {
               Generate again
             </button>
           )}
+          {spec.clock?.actions.map((a) => {
+            // aria-disabled, not disabled: the button the visitor just pressed keeps keyboard focus when it stops applying.
+            const off = !clock || Boolean(clock.actions.find((x) => x.id === a.id)?.disabled?.(values, new Date(now)));
+            return (
+              <button key={a.id} type="button" className={cn('pop-btn', off && 'opacity-50')} aria-disabled={off} onClick={() => act(a.id)}>
+                {a.label}
+              </button>
+            );
+          })}
           <button type="button" className="pop-btn pop-btn--plain" onClick={reset} disabled={!changed && round === 0}>
             Clear changes
           </button>
@@ -392,7 +450,8 @@ export default function ToolWidget({ spec }: { spec: ToolWidgetSpec }) {
           </p>
         )}
       </form>
-      <div className="space-y-4" aria-live="polite">
+      {/* A ticking result must not be read out every tick, so a clock tool's result area is silent and `said` below announces events. */}
+      <div className="space-y-4" aria-live={spec.clock ? 'off' : 'polite'}>
         {blocks.map((b, i) => (
           <BlockView key={`${b.kind}-${i}`} block={b} copy={copy} />
         ))}
@@ -400,6 +459,11 @@ export default function ToolWidget({ spec }: { spec: ToolWidgetSpec }) {
       <p role="status" className="sr-only">
         {done}
       </p>
+      {spec.clock && (
+        <p role="status" className="sr-only">
+          {said}
+        </p>
+      )}
       {done && (
         <p
           aria-hidden="true"
