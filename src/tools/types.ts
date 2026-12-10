@@ -51,6 +51,8 @@ export interface ToolField {
   accept?: string;
   /** For a file field that takes a picture: also give run() the picture's pixels (see decodePixels in file-value.ts). */
   pixels?: boolean;
+  /** For a file field: the visitor may choose several files (up to 30, 10 MB together). Read them with decodeFiles in file-value.ts. */
+  multiple?: boolean;
 }
 
 /** What a tool shows. Every block is plain data: the widget renders it, never raw HTML from a tool. */

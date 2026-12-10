@@ -4,7 +4,7 @@ import { Label } from '../ui/label';
 import { Select } from '../ui/select';
 import { cn } from '../../lib/utils';
 import { defaultValues, liveContext, runTool } from '../../tools/engine';
-import { MAX_FILE_BYTES, MAX_PIXEL_SIDE, encodeFile, encodePixels } from '../../tools/file-value';
+import { MAX_FILE_BYTES, MAX_FILES, MAX_PIXEL_SIDE, MAX_TOTAL_BYTES, encodeFile, encodePixels } from '../../tools/file-value';
 import { loadTool } from '../../tools/loader';
 import type { Block, ToolField, ToolGroup, ToolSpec, Values } from '../../tools/types';
 
@@ -228,8 +228,33 @@ function FileField({ id, field, value, onChange }: { id: string; field: ToolFiel
         name={field.name}
         type="file"
         accept={field.accept}
+        multiple={field.multiple}
         aria-describedby={noteId}
         onChange={(e) => {
+          if (field.multiple) {
+            const picked = Array.from(e.target.files ?? []);
+            if (!picked.length) return;
+            const total = picked.reduce((s, x) => s + x.size, 0);
+            const tooBig = picked.find((x) => x.size > MAX_FILE_BYTES);
+            const fail = (why: string) => {
+              setError(why);
+              setName('');
+              onChange('');
+              e.target.value = '';
+            };
+            if (picked.length > MAX_FILES) return fail(`You chose ${picked.length} files. This tool reads up to ${MAX_FILES} at a time.`);
+            if (tooBig)
+              return fail(`${tooBig.name} is ${(tooBig.size / 1048576).toFixed(1)} MB. This tool reads files up to ${MAX_FILE_BYTES / 1048576} MB each.`);
+            if (total > MAX_TOTAL_BYTES)
+              return fail(`Those files add up to ${(total / 1048576).toFixed(1)} MB. This tool reads up to ${MAX_TOTAL_BYTES / 1048576} MB together.`);
+            setError('');
+            setName(picked.length === 1 ? picked[0].name : `${picked.length} files`);
+            Promise.all(picked.map((x) => x.arrayBuffer().then((buf) => encodeFile(x.name, x.type, new Uint8Array(buf))))).then(
+              (all) => onChange(all.join('\n')),
+              () => setError('Those files could not be read.'),
+            );
+            return;
+          }
           const file = e.target.files?.[0];
           if (!file) return;
           if (file.size > MAX_FILE_BYTES) {
@@ -275,7 +300,7 @@ function FileField({ id, field, value, onChange }: { id: string; field: ToolFiel
       </p>
       {value !== '' && (
         <button type="button" className="pop-btn pop-btn--plain mt-2" onClick={() => onChange('')}>
-          Remove file
+          {field.multiple ? 'Remove files' : 'Remove file'}
         </button>
       )}
     </div>

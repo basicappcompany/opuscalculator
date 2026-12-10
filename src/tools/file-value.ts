@@ -4,6 +4,9 @@
  * no file has been chosen.
  */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+/** A field that takes several files (field.multiple) holds one file value per line, within these limits. */
+export const MAX_FILES = 30;
+export const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
 
 /** A picture read for its pixels is shrunk so its longest side is at most this many pixels (256 by 256 is 256 KB of colour). */
 export const MAX_PIXEL_SIDE = 256;
@@ -46,6 +49,15 @@ export function decodePixels(value: string | undefined): Pixels | null {
   const data = new Uint8ClampedArray(bin.length);
   for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
   return { width, height, data };
+}
+
+/** The files of a field that takes several, in the order they were chosen. An empty value is no files. */
+export function decodeFiles(value: string | undefined): ChosenFile[] {
+  if (!value) return [];
+  return value
+    .split('\n')
+    .map((one) => decodeFile(one))
+    .filter((x): x is ChosenFile => x !== null);
 }
 
 export function decodeFile(value: string | undefined): ChosenFile | null {

@@ -17,13 +17,13 @@ const ext = (name: string): string => (name.includes('.') ? (name.split('.').pop
 const startsWith = (b: Uint8Array, sig: (number | null)[], at = 0): boolean => sig.every((x, i) => x === null || b[at + i] === x);
 const ascii = (s: string): number[] => [...s].map((c) => c.charCodeAt(0));
 
-interface Kind {
+export interface Kind {
   name: string;
   mime: string;
   exts: string[];
   test: (b: Uint8Array) => boolean;
 }
-const KINDS: Kind[] = [
+export const KINDS: Kind[] = [
   { name: 'PNG image', mime: 'image/png', exts: ['png'], test: (b) => startsWith(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) },
   { name: 'JPEG image', mime: 'image/jpeg', exts: ['jpg', 'jpeg', 'jpe', 'jfif'], test: (b) => startsWith(b, [0xff, 0xd8, 0xff]) },
   { name: 'GIF image', mime: 'image/gif', exts: ['gif'], test: (b) => startsWith(b, ascii('GIF8')) && (b[4] === 0x37 || b[4] === 0x39) && b[5] === 0x61 },

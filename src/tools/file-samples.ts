@@ -137,3 +137,7 @@ export function pixelValue(width: number, height: number, at: (x: number, y: num
     }
   return encodePixels(encodeFile('sample.png', 'image/png', Uint8Array.from([0x89, 0x50, 0x4e, 0x47])), width, height, rgba);
 }
+
+/** Several files as one value of a field that takes many (one file value per line), for the known-answer checks of such tools. */
+export const asFilesValue = (files: [name: string, type: string, bytes: Uint8Array | number[]][]): string =>
+  files.map(([name, type, bytes]) => asFileValue(name, type, bytes)).join('\n');
