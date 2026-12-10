@@ -5,3 +5,5 @@ Test pictures for the file tools. They are a made-up 64 by 48 colour gradient, w
 - `text.png`: the same pixels with two text chunks (Author, Comment).
 
 `blocks.png` (100 by 50, left half rgb(230, 40, 40), right half rgb(40, 80, 220)) and `clear-square.png` (60 by 60, transparent except a rgb(0, 200, 80) square in the top-left 30 by 30) are made-up pictures with exactly known pixels, written by Pillow, for the picture tools in `tests/e2e/tools-pixels.spec.ts`.
+
+`wide-gradient.png` (1600 by 400, red rising and blue falling left to right, green 120) is a made-up picture for checking that the picture tools reduce large pictures to 800 pixels along the long side (`tests/e2e/tools-image-filters.spec.ts`).

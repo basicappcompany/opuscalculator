@@ -72,6 +72,40 @@ function CssPreview({ css, text }: { css: string; text?: string }) {
   );
 }
 
+/** A picture a tool made from pixels: drawn on a canvas that stays on this page, and saved as a PNG on request. Nothing is uploaded. */
+function PixelsBlock({ block }: { block: Extract<Block, { kind: 'pixels' }> }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = canvas.current;
+    const ctx = c?.getContext('2d');
+    if (!c || !ctx) return;
+    c.width = block.width;
+    c.height = block.height;
+    // A copy, so the canvas never holds the tool's own array.
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(block.data), block.width, block.height), 0, 0);
+  }, [block]);
+  const save = () =>
+    canvas.current?.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = block.download?.name ?? 'picture.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  return (
+    <div className="sticker p-4">
+      <canvas ref={canvas} role="img" aria-label={block.alt} className="mx-auto h-auto max-h-96 max-w-full" />
+      {block.download && (
+        <button type="button" className="pop-btn pop-btn--plain mt-3" onClick={save}>
+          Download PNG
+        </button>
+      )}
+    </div>
+  );
+}
+
 function BlockView({ block, copy }: { block: Block; copy: (v: string, l?: string) => void }) {
   switch (block.kind) {
     case 'stats':
@@ -195,6 +229,8 @@ function BlockView({ block, copy }: { block: Block; copy: (v: string, l?: string
           )}
         </div>
       );
+    case 'pixels':
+      return <PixelsBlock block={block} />;
     case 'message':
       return (
         <p
@@ -273,7 +309,8 @@ function FileField({ id, field, value, onChange }: { id: string; field: ToolFiel
               try {
                 // The browser decodes the picture; it is drawn at reduced size on a canvas that never reaches the page.
                 const bmp = await createImageBitmap(file);
-                const scale = Math.min(1, MAX_PIXEL_SIDE / Math.max(bmp.width, bmp.height));
+                const side = Math.min(1024, field.pixelSide ?? MAX_PIXEL_SIDE);
+                const scale = Math.min(1, side / Math.max(bmp.width, bmp.height));
                 const w = Math.max(1, Math.round(bmp.width * scale));
                 const h = Math.max(1, Math.round(bmp.height * scale));
                 const canvas = document.createElement('canvas');

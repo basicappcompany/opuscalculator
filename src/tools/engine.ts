@@ -73,6 +73,8 @@ export function blocksText(blocks: readonly Block[]): string {
           return b.css;
         case 'image':
           return b.alt;
+        case 'pixels':
+          return b.alt;
         case 'display':
           return `${b.label}: ${b.value}${
             b.note
