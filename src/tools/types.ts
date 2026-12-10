@@ -51,6 +51,8 @@ export interface ToolField {
   accept?: string;
   /** For a file field that takes a picture: also give run() the picture's pixels (see decodePixels in file-value.ts). */
   pixels?: boolean;
+  /** With `pixels`: the longest side, in pixels, of the copy the tool gets (default 256, at most 1024). Tools that give a picture back use more. */
+  pixelSide?: number;
   /** For a file field: the visitor may choose several files (up to 30, 10 MB together). Read them with decodeFiles in file-value.ts. */
   multiple?: boolean;
 }
@@ -64,6 +66,8 @@ export type Block =
   | { kind: 'swatch'; color: string; label?: string }
   | { kind: 'preview'; css: string; label?: string; text?: string }
   | { kind: 'image'; src: string; alt: string; download?: { name: string } }
+  /** A picture made by a tool from pixels (red, green, blue, alpha, row by row). The widget draws it on a canvas and offers a PNG download. */
+  | { kind: 'pixels'; width: number; height: number; data: Uint8ClampedArray; alt: string; download?: { name: string } }
   /** One large figure, such as the time left on a timer. */
   | { kind: 'display'; label: string; value: string; note?: string }
   | { kind: 'message'; tone: 'ok' | 'error' | 'info'; text: string };
