@@ -4,6 +4,7 @@ import { Label } from '../ui/label';
 import { Select } from '../ui/select';
 import { cn } from '../../lib/utils';
 import { defaultValues, liveContext, runTool } from '../../tools/engine';
+import { MAX_FILE_BYTES, encodeFile } from '../../tools/file-value';
 import { loadTool } from '../../tools/loader';
 import type { Block, ToolField, ToolGroup, ToolSpec, Values } from '../../tools/types';
 
@@ -203,6 +204,52 @@ function BlockView({ block, copy }: { block: Block; copy: (v: string, l?: string
   }
 }
 
+/** A file picker. The file is read on this device into a string (see file-value.ts) and never uploaded. */
+function FileField({ id, field, value, onChange }: { id: string; field: ToolField; value: string; onChange: (v: string) => void }) {
+  const [error, setError] = useState('');
+  const [name, setName] = useState('');
+  const noteId = `${id}-note`;
+  return (
+    <div className="mt-1">
+      <input
+        // A new key when the value is cleared (Reset, Remove) makes the browser forget the file it was showing.
+        key={value === '' ? 'none' : 'chosen'}
+        id={id}
+        name={field.name}
+        type="file"
+        accept={field.accept}
+        aria-describedby={noteId}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          if (file.size > MAX_FILE_BYTES) {
+            setError(`That file is ${(file.size / 1048576).toFixed(1)} MB. This tool reads files up to ${MAX_FILE_BYTES / 1048576} MB.`);
+            setName('');
+            onChange('');
+            e.target.value = '';
+            return;
+          }
+          setError('');
+          setName(file.name);
+          file.arrayBuffer().then(
+            (buf) => onChange(encodeFile(file.name, file.type, new Uint8Array(buf))),
+            () => setError('That file could not be read.'),
+          );
+        }}
+        className="block w-full text-sm text-fg file:mr-3 file:rounded-sm file:border file:border-border-strong file:bg-card file:px-3 file:py-2 file:text-fg"
+      />
+      <p id={noteId} role={error ? 'alert' : undefined} className={cn('mt-1 text-sm', error ? 'text-danger' : 'text-muted')}>
+        {error || (value ? `Reading ${name || 'the file'} on your device. Nothing is uploaded.` : 'The file is read on your device. Nothing is uploaded.')}
+      </p>
+      {value !== '' && (
+        <button type="button" className="pop-btn pop-btn--plain mt-2" onClick={() => onChange('')}>
+          Remove file
+        </button>
+      )}
+    </div>
+  );
+}
+
 function FieldView({ field, value, onChange }: { field: ToolField; value: string; onChange: (v: string) => void }) {
   const id = useId();
   const common = { id, name: field.name };
@@ -260,6 +307,8 @@ function FieldView({ field, value, onChange }: { field: ToolField; value: string
             {value}
           </output>
         </div>
+      ) : field.type === 'file' ? (
+        <FileField id={id} field={field} value={value} onChange={onChange} />
       ) : field.type === 'color' ? (
         <div className="mt-1 flex items-center gap-2">
           <input
