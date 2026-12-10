@@ -26,6 +26,8 @@ const widget = {
   group: tool.group,
   fields: tool.fields,
   regenerate: Boolean(tool.regenerate),
+  // Only plain data crosses to the browser; the actions' code is loaded with the tool.
+  clock: tool.clock ? { every: tool.clock.every, actions: tool.clock.actions.map((a) => ({ id: a.id, label: a.label })) } : undefined,
   initial: initialBlocks(tool),
 };
 const related = relatedTools(tool);

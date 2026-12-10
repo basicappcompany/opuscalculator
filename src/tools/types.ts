@@ -30,7 +30,7 @@ export const TOOL_GROUP_BLURBS: Record<ToolGroup, string> = {
   files: 'Inspect and compare files on your device. Nothing is uploaded.',
 };
 
-export type FieldType = 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'color' | 'range' | 'date' | 'datetime-local' | 'time' | 'file';
+export type FieldType = 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'color' | 'range' | 'date' | 'datetime-local' | 'time' | 'file' | 'hidden';
 
 export interface ToolField {
   name: string;
@@ -60,6 +60,8 @@ export type Block =
   | { kind: 'swatch'; color: string; label?: string }
   | { kind: 'preview'; css: string; label?: string; text?: string }
   | { kind: 'image'; src: string; alt: string; download?: { name: string } }
+  /** One large figure, such as the time left on a timer. */
+  | { kind: 'display'; label: string; value: string; note?: string }
   | { kind: 'message'; tone: 'ok' | 'error' | 'info'; text: string };
 
 /** What a tool's run() may use. On the server and in tests `secure` is false and rand() is seeded, so output is the same every time. */
@@ -76,6 +78,34 @@ export interface RunContext {
 }
 
 export type Values = Record<string, string>;
+
+/** A button on a clock tool. It returns the new values, so it stays a pure function of the values and the time. */
+export interface ClockAction {
+  id: string;
+  /** The button text, for example "Start". Kept short and the same in every state, so the button the visitor pressed stays where it is. */
+  label: string;
+  apply(values: Values, now: Date): Values;
+  /** True when pressing it would do nothing. The button is marked aria-disabled but stays focusable. */
+  disabled?(values: Values, now: Date): boolean;
+}
+
+/**
+ * A tool that changes with time (timer, stopwatch, world clock). run() is still pure: it is called again every `every`
+ * milliseconds with the real time while `active()` is true. Anything that must outlive a tick (when the timer started, the laps)
+ * lives in hidden fields, and the actions change those. Nothing is stored: closing the page forgets it.
+ */
+export interface ToolClock {
+  /** Milliseconds between updates while active, from 50 to 60,000. */
+  every: number;
+  /** True while the display is moving. When it turns false the widget stops ticking after one last update. */
+  active(values: Values, now: Date): boolean;
+  /**
+   * What a screen reader hears. The result area is silent on a clock tool, so this is the only announcement. It must stay the
+   * same from one tick to the next and change only for a real event (started, paused, time is up, lap recorded).
+   */
+  announce?(values: Values, now: Date): string;
+  actions: ClockAction[];
+}
 
 export interface ToolSpec {
   slug: string;
@@ -95,6 +125,8 @@ export interface ToolSpec {
   faq: FaqEntry[];
   fields: ToolField[];
   run(values: Values, ctx: RunContext): Block[];
+  /** Present on tools that tick. See ToolClock. */
+  clock?: ToolClock;
   /** Shows a "Generate again" button (generators). */
   regenerate?: boolean;
   /** Related tool slugs, used before the automatic ones. Unpublished ones are skipped. */
@@ -104,7 +136,7 @@ export interface ToolSpec {
   /** Rollout wave: published when TOOLS_WAVE is at least this. Wave 1 is the first small batch. */
   wave?: 1 | 2 | 3;
   /** Known answers: input overrides and the text that must appear in the result. Run by the tests. */
-  checks: { values?: Values; includes: string[] }[];
+  checks: { values?: Values; includes: string[]; /** The clock for this check, as an ISO date and time. Defaults to the fixed build time. */ now?: string }[];
   /** Search words the card and the palette also match. */
   keywords?: string[];
 }

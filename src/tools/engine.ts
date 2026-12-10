@@ -27,6 +27,9 @@ export function fixedContext(slug: string, round = 0): RunContext {
   return { secure: false, rand, int: (n) => Math.floor(rand() * n), now: FIXED_NOW, round };
 }
 
+/** The build context with the clock set to a given moment, for the known-answer checks of clock tools. */
+export const contextAt = (slug: string, now?: string): RunContext => ({ ...fixedContext(slug), ...(now ? { now: new Date(now) } : {}) });
+
 /** The context used in the browser: crypto-strength numbers and the real time. */
 export function liveContext(round: number): RunContext {
   const buf = new Uint32Array(1);
@@ -70,6 +73,13 @@ export function blocksText(blocks: readonly Block[]): string {
           return b.css;
         case 'image':
           return b.alt;
+        case 'display':
+          return `${b.label}: ${b.value}${
+            b.note
+              ? `
+${b.note}`
+              : ''
+          }`;
         case 'message':
           return b.text;
       }
@@ -103,6 +113,8 @@ export const f = {
     options,
     ...extra,
   }),
+  /** State a clock tool keeps between ticks (when it started, the laps). Not shown; Clear changes resets it. */
+  hidden: (name: string, def = ''): ToolField => ({ name, label: name, type: 'hidden', default: def }),
   /** A file chosen on the visitor's device and read there, never uploaded. Its value is encoded by file-value.ts; empty means none. */
   file: (name: string, label: string, extra: Partial<ToolField> = {}): ToolField => ({ name, label, type: 'file', default: '', ...extra }),
   check: (name: string, label: string, def = false, extra: Partial<ToolField> = {}): ToolField => ({

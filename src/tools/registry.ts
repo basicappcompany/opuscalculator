@@ -83,6 +83,17 @@ export function toolProblems(t: ToolSpec): string[] {
   need(t.fields.length > 0, 'no fields');
   need(new Set(t.fields.map((x) => x.name)).size === t.fields.length, 'duplicate field names');
   need(t.checks.length >= 1, 'no known-answer checks');
+  need(t.fields.every((x) => x.type !== 'hidden') || Boolean(t.clock), 'hidden fields are for tools that tick');
+  if (t.clock) {
+    need(t.clock.every >= 50 && t.clock.every <= 60000, 'clock.every must be from 50 to 60,000 milliseconds');
+    const ids = t.clock.actions.map((a) => a.id);
+    need(new Set(ids).size === ids.length, 'clock action ids must be unique');
+    need(
+      t.clock.actions.every((a) => a.label.length >= 2 && a.label.length <= 20),
+      'clock action labels are 2 to 20 characters',
+    );
+    need(t.clock.actions.length <= 5, 'at most five clock actions');
+  }
   need(!/\bfree\b.*\bfree\b.*\bfree\b/i.test(t.metaDescription), 'meta description repeats "free"');
   return p;
 }
