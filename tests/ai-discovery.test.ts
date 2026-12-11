@@ -61,6 +61,21 @@ describe('/llms.txt (item 20.6)', () => {
     expect(out).toContain('(https://opuscalculator.com/about/)');
   });
 
+  it('lists the live tools it is given in a Tools section, and writes none when there are none', () => {
+    const tools = [
+      { slug: 'word-counter', name: 'Word Counter', lead: 'Count   words and\ncharacters.' },
+      { slug: 'base64', name: 'Base64', lead: 'Encode and decode text.' },
+    ];
+    const out = llmsTxt([bmi], { tools });
+    expect(out).toContain('## Tools');
+    expect(out).toContain('https://opuscalculator.com/tools/');
+    expect(out).toContain('- [Word Counter](https://opuscalculator.com/tools/word-counter/): Count words and characters.');
+    expect(out.indexOf('tools/base64/')).toBeLessThan(out.indexOf('tools/word-counter/'));
+    expect(out.indexOf('## Tools')).toBeLessThan(out.indexOf('## About this site'));
+    expect(llmsTxt([bmi])).not.toContain('## Tools');
+    expect(llmsTxt([bmi], { tools: [] })).not.toContain('## Tools');
+  });
+
   it('names the MCP server only when there is one', () => {
     expect(llmsTxt([bmi])).not.toContain('MCP');
     expect(llmsTxt([bmi], { mcpUrl: 'https://opuscalculator.com/mcp' })).toContain('https://opuscalculator.com/mcp');
@@ -94,6 +109,24 @@ describe('the build fails when the AI-readable layer is wrong', () => {
     const problems = aiDiscoveryProblems(pages, { llms: llms('a', 'b', 'secret'), markdownSlugs: new Set(['a', 'b', 'secret']) }).join('\n');
     expect(problems).toMatch(/llms\.txt lists secret, which is not a published calculator/);
     expect(problems).toMatch(/secret\.md exists but secret is not a published calculator/);
+  });
+
+  describe('tools in llms.txt (rule 6)', () => {
+    const toolPages = new Map([...pages, ['/tools/', '<html></html>'], ['/tools/base64/', '<html></html>']]);
+    const withTools = (...slugs: string[]) =>
+      [llms('a', 'b'), '- [Hub](https://opuscalculator.com/tools/): all', ...slugs.map((s) => `- [t](https://opuscalculator.com/tools/${s}/): y`)].join('\n');
+    const markdownSlugs = new Set(['a', 'b']);
+
+    it('passes when llms.txt lists exactly the built tool pages (the hub link is not a tool)', () => {
+      expect(aiDiscoveryProblems(toolPages, { llms: withTools('base64'), markdownSlugs })).toEqual([]);
+    });
+
+    it('refuses a tool with no built page, and a built tool that is not listed', () => {
+      expect(aiDiscoveryProblems(toolPages, { llms: withTools('base64', 'secret'), markdownSlugs }).join('\n')).toMatch(
+        /llms\.txt lists the tool secret, which is not a published tool page/,
+      );
+      expect(aiDiscoveryProblems(toolPages, { llms: withTools(), markdownSlugs }).join('\n')).toMatch(/llms\.txt does not list the published tool base64/);
+    });
   });
 });
 
