@@ -90,6 +90,8 @@ export function calculatorMarkdown(config: CalculatorConfig): string {
 export interface LlmsOptions {
   /** URL of the MCP endpoint, once the server exists. */
   mcpUrl?: string;
+  /** The live browser tools (CLAUDE.md rule 6 applied to tools: live ones only). Omitted or empty, the section is not written. */
+  tools?: readonly { slug: string; name: string; lead: string }[];
 }
 
 /** /llms.txt: what the site is and every published calculator's markdown copy, grouped by category (llmstxt.org format). */
@@ -118,6 +120,17 @@ export function llmsTxt(configs: readonly CalculatorConfig[], options: LlmsOptio
     lines.push(`## ${CATEGORY_LABELS[category as keyof typeof CATEGORY_LABELS]}`, '');
     for (const c of [...list].sort((a, b) => a.slug.localeCompare(b.slug)))
       lines.push(`- [${oneLine(c.h1)}](${absoluteUrl(markdownPath(c.slug))}): ${oneLine(c.metaDescription)}`);
+    lines.push('');
+  }
+  if (options.tools?.length) {
+    lines.push(
+      '## Tools',
+      '',
+      `Small browser tools (text, developer, design, time and more). They run on the visitor's device and nothing is uploaded. All tools: ${absoluteUrl('/tools/')}`,
+      '',
+    );
+    for (const t of [...options.tools].sort((a, b) => a.slug.localeCompare(b.slug)))
+      lines.push(`- [${oneLine(t.name)}](${absoluteUrl(`/tools/${t.slug}/`)}): ${oneLine(t.lead)}`);
     lines.push('');
   }
   lines.push('## About this site', '');

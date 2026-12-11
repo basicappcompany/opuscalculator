@@ -104,6 +104,22 @@ export function aiDiscoveryProblems(pages: ReadonlyMap<string, string>, files: A
       problems.push(`/calculators/${slug}/ does not link its markdown copy`);
   }
   for (const slug of files.markdownSlugs) if (!published.has(slug)) problems.push(`${markdownPath(slug)} exists but ${slug} is not a published calculator`);
+
+  // Tools (rule 6): llms.txt lists exactly the built tool pages, and never a tool that has no page.
+  const builtTools = new Set<string>();
+  for (const path of pages.keys()) {
+    const m = /^\/tools\/([^/]+)\/$/.exec(path);
+    if (m) builtTools.add(m[1]);
+  }
+  const listedTools = new Set<string>();
+  for (const m of files.llms.matchAll(/\]\(([^)]+)\)/g)) {
+    const url = m[1];
+    if (!url.startsWith(`${host}/tools/`)) continue;
+    const slug = url.slice(`${host}/tools/`.length).replace(/\/$/, '');
+    if (slug) listedTools.add(slug);
+  }
+  for (const slug of listedTools) if (!builtTools.has(slug)) problems.push(`llms.txt lists the tool ${slug}, which is not a published tool page`);
+  for (const slug of builtTools) if (!listedTools.has(slug)) problems.push(`llms.txt does not list the published tool ${slug}`);
   return problems;
 }
 
