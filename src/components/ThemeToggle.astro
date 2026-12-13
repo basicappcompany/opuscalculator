@@ -1,7 +1,7 @@
 ---
 // Light/dark switch. A real <button> with aria-pressed (true while dark), reachable by keyboard, with a visible focus ring.
 // The saved choice lives in localStorage as opus-theme and is applied by the inline script in <head>, before first paint.
-// With no saved choice the site follows the system setting, and keeps following it if it changes.
+// With no saved choice the site is light, whatever the system setting (owner decision, 13 Dec 2026).
 ---
 
 <button
@@ -22,8 +22,7 @@
   if (button) {
     const root = document.documentElement;
     const icon = button.querySelector('[data-theme-icon]');
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-    const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches);
+    const isDark = () => root.dataset.theme === 'dark';
     const paint = () => {
       button.setAttribute('aria-pressed', String(isDark()));
       if (icon) icon.textContent = isDark() ? '☀️' : '🌙';
@@ -38,7 +37,6 @@
       }
       paint();
     });
-    systemDark.addEventListener('change', paint);
     paint();
   }
 </script>

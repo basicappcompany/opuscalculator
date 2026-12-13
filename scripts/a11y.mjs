@@ -51,6 +51,8 @@ try {
 
 async function open(path, { scheme = 'light', width = 1280, height = 900 } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, reducedMotion: 'reduce' });
+  // Light is the default whatever the system says, so dark is reached the way a visitor reaches it: a saved choice.
+  if (scheme === 'dark') await context.addInitScript(() => localStorage.setItem('opus-theme', 'dark'));
   const page = await context.newPage();
   await page.goto(base + path, { waitUntil: 'load' });
   if (path.startsWith('/calculators/')) await page.waitForTimeout(700); // let the island hydrate

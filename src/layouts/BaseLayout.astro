@@ -38,7 +38,7 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN as string | undefined;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Set the saved theme before the CSS paints, so a dark-mode visitor never sees a flash of light. -->
+    <!-- Set the saved theme before the CSS paints, so a visitor who chose dark never sees a flash of light. With nothing saved the page is light. -->
     <script is:inline>
       try {
         var d = document.documentElement;
