@@ -5,7 +5,7 @@ import { MCP_SETUP, MCP_URL } from '../lib/toolbar';
 import { SITE_URL } from '../lib/seo';
 ---
 
-<StaticPage path="/agents/" h1="Opus Calculator for AI agents" updated="2026-11-27">
+<StaticPage path="/agents/" h1="Opus Calculator for AI agents" updated="2026-12-13">
   <p class="mt-6">
     Opus Calculator is built to be used by people and by AI assistants. Every calculator runs on exact decimal arithmetic, and the same functions that produce
     the number on a page answer an agent's request, so an assistant never has to guess a formula or do the sum itself.
@@ -20,6 +20,19 @@ import { SITE_URL } from '../lib/seo';
   <CopyField id="agents-mcp" label="Server address" value={MCP_URL} />
   <CopyField id="agents-cmd" label="Claude Code, one command" value={MCP_SETUP.claudeCode} />
   <CopyField id="agents-json" label="Clients that read an mcpServers file (key names vary by client, the address is what matters)" value={MCP_SETUP.json} />
+
+  <h2>Where the server is listed</h2>
+  <ul>
+    <li>
+      The official MCP Registry, as <code>com.opuscalculator/calculators</code>.
+    </li>
+    <li>
+      <a href="https://glama.ai/mcp/connectors/com.opuscalculator/calculators" rel="nofollow">
+        Glama
+      </a>
+      , a directory of MCP servers, which shows whether the server is responding.
+    </li>
+  </ul>
 
   <h2>Read the site without a browser</h2>
   <ul>
