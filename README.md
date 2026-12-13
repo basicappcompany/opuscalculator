@@ -168,7 +168,7 @@ All of these need a build first and use the Google Chrome already installed (Pla
 
 Any calculator that shows money can show any of 31 currencies. USD is the default; the header selector (and the "Change" link in each widget) changes it. Only the symbol and number format change, never the typed amounts. The choice is kept in `localStorage` (`opus-currency`); with no choice the currency is detected from Cloudflare's country (`/cdn-cgi/trace`) or the browser language (never the geolocation prompt, and not on localhost). The server HTML always ships the calculator's own currency. In code: `src/lib/currency.ts`, `currency-of.ts`, `currency-store.ts` and `fmtCurrency` in `src/lib/format.ts`. Do not hardcode `$` in a new calculator.
 
-The theme follows the system and can be set with the header toggle (`opus-theme`). All colours and sizes come from `src/styles/tokens.css`; a test fails on a raw hex, px or rem value in a component. `docs/ui-demo.html` is the approved visual reference. `node scripts/make-brand-assets.mjs` regenerates the favicon and the social image.
+Light is always the default theme; dark comes only from the header toggle (`opus-theme`), never from the system setting. All colours and sizes come from `src/styles/tokens.css`; a test fails on a raw hex, px or rem value in a component. `docs/ui-demo.html` is the approved visual reference. `node scripts/make-brand-assets.mjs` regenerates the favicon and the social image.
 
 ## Monitoring (not set up yet)
 
