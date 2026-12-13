@@ -1,3 +1,4 @@
+import Decimal from 'decimal.js';
 import { describe, expect, it } from 'vitest';
 import { COHORT1_EXTRAS } from '../src/config/cohort1-extras';
 import { runWith } from '../src/lib/calc-utils';
@@ -53,5 +54,22 @@ describe('Cohort 1 extras', () => {
     expect(calc('pythagorean-theorem-calculator', { find: 'c', a: 5, b: 7 })).toMatchObject({ side: '8.6023' });
     expect(calc('gcd-lcm-calculator', {})).toMatchObject({ gcd: '6', lcm: '144', steps: '3' });
     expect(calc('gcd-lcm-calculator', { a: 84, b: 36 })).toMatchObject({ gcd: '12', lcm: '252' });
+    expect(calc('percentage-increase-calculator', { from: 20, to: 23 })).toMatchObject({ change: '15%' });
+    expect(calc('percentage-increase-calculator', { from: 11, to: 13.75 })).toMatchObject({ change: '25%' });
+    expect(calc('percentage-increase-calculator', { from: 5.3, to: 16.5 })).toMatchObject({ change: '211.3208%', diff: '11.2' });
+    expect(calc('percentage-increase-calculator', { from: 5300000, to: 16500000 })).toMatchObject({ change: '211.3208%' });
+    expect(calc('percentage-increase-calculator', { from: 40, to: 52 })).toMatchObject({ change: '30%', diff: '12' });
+    expect(calc('percentage-decrease-calculator', { o: 10, n: 4 })).toMatchObject({ pct: '60%', amount: '6' });
+    expect(calc('percentage-decrease-calculator', { o: 8, n: 2 })).toMatchObject({ pct: '75%' });
+    expect(calc('percentage-decrease-calculator', { o: 6, n: 3 })).toMatchObject({ pct: '50%' });
+    expect(calc('percentage-decrease-calculator', { o: 100, n: 33 })).toMatchObject({ pct: '67%', factor: '0.33' });
+    expect(calc('percentage-decrease-calculator', { o: 250, n: 200 })).toMatchObject({ pct: '20%', amount: '50', factor: '0.8' });
+    expect(calc('kg-to-pounds', { value: 1000 })).toMatchObject({ result: '2,204.6226' });
+    expect(calc('kg-to-pounds', { value: 76.2 })).toMatchObject({ result: '167.99224' });
+    expect(calc('kg-to-pounds', { value: 1.5 })).toMatchObject({ result: '3.3069339' });
+    // Pounds and ounces, worked by hand in the answer: the whole pounds, then the remainder times 16 (exact factor 0.45359237 kg per lb).
+    const lb = new Decimal('76.2').div('0.45359237');
+    expect(lb.floor().toString()).toBe('167');
+    expect(lb.minus(lb.floor()).times(16).toFixed(1)).toBe('15.9');
   });
 });

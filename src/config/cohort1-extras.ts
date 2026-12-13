@@ -88,6 +88,18 @@ export const COHORT1_EXTRAS: ReadonlyMap<string, Extras> = new Map<string, Extra
           'Does it matter which value goes in as the old one?',
           'Yes. The old value is the base the change is measured against, so swapping the two gives a different percentage: 50 to 100 is a 100% rise, while 100 to 50 is a 50% fall.',
         ),
+        q(
+          'How do I increase a number by a percentage?',
+          'Multiply it by 1 plus the percentage written as a decimal. A 15% increase on 20 is 20 × 1.15 = 23, and a 25% increase on 11 is 11 × 1.25 = 13.75. Entering 20 as the old value and 23 as the new one confirms a 15% change.',
+        ),
+        q(
+          'Can I enter figures in millions or thousands?',
+          'Yes, as long as both values use the same unit. A rise from 5.3 million to 16.5 million is a 211.3208% increase whether you type 5.3 and 16.5 or 5,300,000 and 16,500,000. Only the absolute change comes out in the unit you typed: 11.2, meaning 11.2 million.',
+        ),
+        q(
+          'Is a percentage gain the same as a percentage increase?',
+          'Yes. A gain on a price or an investment is a percentage increase measured from what you started with. A share bought at 40 and sold at 52 has gained 12, which is 30%.',
+        ),
       ],
     },
   ],
@@ -107,6 +119,31 @@ export const COHORT1_EXTRAS: ReadonlyMap<string, Extras> = new Map<string, Extra
           'Is a decrease always measured against the original value?',
           'Yes. A fall from 80 to 60 is 25% of 80. Getting back from 60 to 80 is a rise of 20 on a base of 60, which is 33.33%, so the two percentages differ.',
         ),
+        q(
+          'What is the percent of decrease from 10 to 4?',
+          'It is 60%: the drop is 6, and 6 ÷ 10 = 0.6. In the same way, 8 to 2 is a 75% decrease and 6 to 3 is a 50% decrease.',
+        ),
+        q(
+          'How do I write a percentage decrease as an expression?',
+          'Decreasing x by a percentage leaves x × (1 − the rate as a decimal). A 67% decrease is x − 0.67x = 0.33x. That is why going from 100 to 33 shows a 67% decrease and a new value of 0.33 times the old.',
+        ),
+        q(
+          'Is a percentage reduction the same as a percentage decrease?',
+          'Yes, the two names describe the same calculation. A price cut from 250 to 200 falls by 50, which is a 20% reduction, and the new price is 0.8 times the old one.',
+        ),
+      ],
+    },
+  ],
+  [
+    'kg-to-pounds',
+    {
+      faq: [
+        q('How many pounds is 1,000 kilograms?', '1,000 kilograms is 2,204.6226 pounds. That is one metric tonne, so a tonne is a little over 2,200 pounds.'),
+        q(
+          'How do I turn kilograms into pounds and ounces?',
+          'Convert to pounds, keep the whole pounds and multiply the decimal part by 16, because a pound has 16 ounces. 76.2 kg is 167.99224 lb, which is 167 lb and 0.99224 × 16 ≈ 15.9 oz.',
+        ),
+        q('Are kilos the same as kilograms?', 'Yes. "Kilo" is everyday shorthand for kilogram, so 1.5 kilos is 1.5 kg, which is 3.3069339 pounds.'),
       ],
     },
   ],
