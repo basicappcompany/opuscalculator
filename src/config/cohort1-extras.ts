@@ -148,6 +148,44 @@ export const COHORT1_EXTRAS: ReadonlyMap<string, Extras> = new Map<string, Extra
     },
   ],
   [
+    'age-calculator',
+    {
+      faq: [
+        q(
+          'How old am I if I was born in 1980?',
+          'It depends on whether your birthday has come yet this year. On 13 December 2026, someone born on 15 March 1980 is 46 years, 8 months and 28 days old, while someone born on 20 December 1980 is still 45 (45 years, 11 months and 23 days) and turns 46 a week later. Enter your full date of birth for your exact age.',
+        ),
+        q(
+          'How old will someone be in a future year?',
+          'Put the future date in the "Age at date" field. Someone born on 1 July 2010 will be 17 years, 5 months and 30 days old on 31 December 2027, and their next birthday after that is on 1 July 2028.',
+        ),
+        q(
+          'How do I work out the age between two years, such as 1968 and 2026?',
+          'Subtract the years, then take one away if the birthday has not yet come in the later year. For a birth on 10 August 1968, 2026 − 1968 = 58, and because 10 August has passed by 13 December 2026 the age is 58 years, 4 months and 3 days.',
+        ),
+      ],
+    },
+  ],
+  [
+    'cm-to-inches',
+    {
+      faq: [
+        q(
+          'How do I convert centimeters to feet and inches?',
+          'Convert to inches, then take out whole feet of 12 inches each. 184.5 cm is 72.64 inches, which is 6 ft 0.64 in; the calculator shows the feet-and-inches form beside the decimal.',
+        ),
+        q(
+          'How many inches is 605 centimeters?',
+          '605 cm is 238.19 inches, or 19 ft 10.19 in. To the nearest sixteenth of an inch, as on a tape measure, it is 238 3/16 in.',
+        ),
+        q(
+          'How do I convert a size such as 20 cm by 5 cm to inches?',
+          'Convert each side on its own. 20 cm is 7.87 inches (7 7/8 in to the nearest sixteenth) and 5 cm is 1.97 inches (1 15/16 in), so 20 cm × 5 cm is about 7.87 in × 1.97 in.',
+        ),
+      ],
+    },
+  ],
+  [
     'pythagorean-theorem-calculator',
     {
       faq: [

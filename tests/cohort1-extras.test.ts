@@ -67,6 +67,20 @@ describe('Cohort 1 extras', () => {
     expect(calc('kg-to-pounds', { value: 1000 })).toMatchObject({ result: '2,204.6226' });
     expect(calc('kg-to-pounds', { value: 76.2 })).toMatchObject({ result: '167.99224' });
     expect(calc('kg-to-pounds', { value: 1.5 })).toMatchObject({ result: '3.3069339' });
+    expect(calc('age-calculator', { birthDate: '1980-03-15', asOfDate: '2026-12-13' })).toMatchObject({ age: '46 years, 8 months, 28 days' });
+    expect(calc('age-calculator', { birthDate: '1980-12-20', asOfDate: '2026-12-13' })).toMatchObject({
+      age: '45 years, 11 months, 23 days',
+      nextBirthday: 'Sunday, 20 Dec 2026, in 7 days',
+    });
+    expect(calc('age-calculator', { birthDate: '2010-07-01', asOfDate: '2027-12-31' })).toMatchObject({
+      age: '17 years, 5 months, 30 days',
+      nextBirthday: 'Saturday, 1 Jul 2028, in 183 days',
+    });
+    expect(calc('age-calculator', { birthDate: '1968-08-10', asOfDate: '2026-12-13' })).toMatchObject({ age: '58 years, 4 months, 3 days' });
+    expect(calc('cm-to-inches', { centimeters: 184.5 })).toMatchObject({ inches: '72.64', feetInches: '6 ft 0.64 in' });
+    expect(calc('cm-to-inches', { centimeters: 605 })).toMatchObject({ inches: '238.19', feetInches: '19 ft 10.19 in', fraction: '238 3/16 in' });
+    expect(calc('cm-to-inches', { centimeters: 20 })).toMatchObject({ inches: '7.87', fraction: '7 7/8 in' });
+    expect(calc('cm-to-inches', { centimeters: 5 })).toMatchObject({ inches: '1.97', fraction: '1 15/16 in' });
     // Pounds and ounces, worked by hand in the answer: the whole pounds, then the remainder times 16 (exact factor 0.45359237 kg per lb).
     const lb = new Decimal('76.2').div('0.45359237');
     expect(lb.floor().toString()).toBe('167');
