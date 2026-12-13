@@ -32,7 +32,6 @@ function block(opener: string): Record<string, string> {
 
 const light = block('@theme static');
 const dark = { ...light, ...block(":root[data-theme='dark']") };
-const darkFromMedia = { ...light, ...block(":root:not([data-theme='light'])") };
 
 const lum = (hex: string): number => {
   const n = parseInt(hex.slice(1), 16);
@@ -66,8 +65,12 @@ describe('design tokens (Prompt 13)', () => {
     for (const n of [1, 2, 3, 4, 6, 8, 12, 16]) expect(css).toContain(`--space-${n}:`);
   });
 
-  it('the system-dark block and the chosen-dark block hold the same colours, so the two paths cannot drift', () => {
-    for (const k of Object.keys(light).filter((k) => k.startsWith('--color-'))) expect(darkFromMedia[k], k).toBe(dark[k]);
+  it('light is always the default: dark comes only from a chosen data-theme, never from the system setting', () => {
+    expect(css).not.toMatch(/prefers-color-scheme/);
+    const toggle = readFileSync('src/components/ThemeToggle.astro', 'utf8');
+    expect(toggle).not.toMatch(/prefers-color-scheme/);
+    for (const layout of ['src/layouts/BaseLayout.astro', 'src/layouts/EmbedLayout.astro'])
+      expect(readFileSync(layout, 'utf8'), layout).not.toMatch(/prefers-color-scheme/);
   });
 
   const textPairs: [string, string][] = [

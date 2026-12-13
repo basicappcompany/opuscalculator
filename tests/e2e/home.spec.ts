@@ -65,6 +65,21 @@ test('keyboard: Ctrl+K opens commands, ? lists shortcuts, t switches theme, h go
   await expect(page).toHaveURL(/\/$/);
 });
 
+test('the site is light by default even when the system is dark, and the toggle switches to dark', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const html = page.locator('html');
+  await expect(html).not.toHaveAttribute('data-theme', /.+/);
+  const toggle = page.locator('#theme-toggle');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const lightBg = await bg();
+  await toggle.click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  expect(await bg()).not.toBe(lightBg);
+});
+
 test('mortgage "Compare scenarios" table follows the typed numbers', async ({ page }) => {
   await page.goto('/calculators/mortgage-calculator/');
   const table = page.getByRole('region', { name: /Compare scenarios/ });

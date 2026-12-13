@@ -7,6 +7,7 @@ test.describe('Result image', () => {
   for (const scheme of ['light', 'dark'] as const) {
     test(`Share result shows the card as a canvas and Download gives a real PNG (${scheme})`, async ({ page }, testInfo) => {
       await page.emulateMedia({ colorScheme: scheme });
+      if (scheme === 'dark') await page.addInitScript(() => localStorage.setItem('opus-theme', 'dark'));
       await openCalculator(page, 'bmi-calculator');
       await page.locator('[data-toolbar="share-result"]').click();
       const dialog = page.getByRole('dialog', { name: 'Share your result' });

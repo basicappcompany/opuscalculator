@@ -29,6 +29,8 @@ for (const { layout, slug } of PAGES) {
       test(`layout ${layout} ${slug} ${scheme} ${viewport.name}`, async ({ page }) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         await page.emulateMedia({ colorScheme: scheme });
+        // Light is the default whatever the system says; dark is a saved choice, as it is for a visitor.
+        if (scheme === 'dark') await page.addInitScript(() => localStorage.setItem('opus-theme', 'dark'));
         await page.goto(`/calculators/${slug}/`);
         await page.locator('#calculator').waitFor();
         await page.waitForLoadState('networkidle');
