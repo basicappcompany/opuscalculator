@@ -18,9 +18,11 @@ import { SITE } from '../config/site';
   <h2>AI assistants and the MCP endpoint</h2>
   <p>
     AI assistants and other programs can run the calculators through an open endpoint at <code>/mcp</code>. It works like the calculators on the pages: the
-    numbers a program sends are used to work out the answer and are not stored by us, and the endpoint does not set cookies or call any other service. As with
-    any request to the site, our hosting provider may record the address, time and size of the request in its server logs (see "Hosting and server logs" below).
-    The pages <code>/llms.txt</code>, <code>/calculators.json</code> and the markdown copies of each calculator are plain files with no tracking.
+    numbers a program sends are used to work out the answer and are not stored by us, and the endpoint does not set cookies or call any other service. We keep
+    an anonymous count of how the endpoint is used (which method, which tool, which calculator, a coarse kind of caller such as "uptime check" or "script", and
+    the result code), with no address, no input values and no identifier, so we can tell real use from health checks. Our hosting provider may also record the
+    address, time and size of the request in its server logs (see "Hosting and server logs" below). The pages <code>/llms.txt</code>,{' '}
+    <code>/calculators.json</code> and the markdown copies of each calculator are plain files with no tracking.
   </p>
 
   <h2>Analytics</h2>

@@ -12,12 +12,15 @@
 // speed bump, not a guarantee: for a hard limit add a Cloudflare rate limiting rule on /mcp (README "MCP server").
 
 import { overLimit } from '../src/mcp/rate-limit';
+import { usagePoint, type UsagePoint } from '../src/mcp/usage';
 
 // @ts-ignore the bundle is generated at build time and untyped: TypeScript errors on it before the first build and not after (so not ts-expect-error)
 import * as core from '../.mcp/mcp-core.mjs';
 
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
+  /** Workers Analytics Engine dataset, bound in the Pages project (Settings, Bindings). Optional: absent means no counting. */
+  MCP_STATS?: { writeDataPoint: (point: UsagePoint) => void };
 }
 interface Context {
   request: Request;
@@ -100,5 +103,16 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
     return rpcError(503, -32000, 'The calculator index is unavailable. Try again shortly.');
   }
   const reply = await mcp.handleMcp(message, index);
-  return reply === null ? new Response(null, { status: 202, headers: CORS }) : json(reply);
+  const response = reply === null ? new Response(null, { status: 202, headers: CORS }) : json(reply);
+  recordUsage(env, usagePoint(message, response.status, request.headers.get('User-Agent'), index));
+  return response;
 };
+
+// One count per request (see src/mcp/usage.ts). Never allowed to slow down or break an answer.
+function recordUsage(env: Env, point: UsagePoint): void {
+  try {
+    env.MCP_STATS?.writeDataPoint(point);
+  } catch {
+    // counting is best effort
+  }
+}
