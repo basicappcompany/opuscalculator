@@ -1,0 +1,720 @@
+import type { Reference } from '../lib/types';
+
+/**
+ * Verified sources for the Cohort 2 (tier 2) calculators, added from 19 Dec 2026 so that cohort 2 can be published
+ * (status item 20.30; CLAUDE.md item 20.12: a published calculator shows at least one source).
+ *
+ * Each source below was opened and read on the date in ACCESSED, and `supports` states only what the page shows, in the
+ * page's own numbers (a short quote or a table row as printed). A factor the source does not print, or prints to fewer
+ * digits than the calculator uses, is said so. A claim with no source this session is NOT listed: that page gets no entry
+ * until a source is found and read. Never add a source that was not opened.
+ */
+const ACCESSED = '2026-12-19';
+
+// ---------------------------------------------------------------------------------------------------------------
+// NIST: units and constants
+// ---------------------------------------------------------------------------------------------------------------
+
+const NIST = 'National Institute of Standards and Technology (NIST)';
+
+const b8 = (supports: string): Reference => ({
+  title: 'NIST Guide to the SI, Appendix B.8: Factors for Units Listed Alphabetically',
+  publisher: NIST,
+  url: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8',
+  accessed: ACCESSED,
+  supports,
+});
+
+const nistFootnotes = (supports: string): Reference => ({
+  title: 'NIST Guide to the SI, Footnotes',
+  publisher: NIST,
+  url: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-footnotes',
+  accessed: ACCESSED,
+  supports,
+});
+
+const nistPrefixes = (supports: string): Reference => ({
+  title: 'Metric (SI) Prefixes',
+  publisher: 'NIST Office of Weights and Measures',
+  url: 'https://www.nist.gov/pml/owm/metric-si-prefixes',
+  accessed: ACCESSED,
+  supports,
+});
+
+const nistBinary = (supports: string): Reference => ({
+  title: 'Prefixes for binary multiples',
+  publisher: NIST,
+  url: 'https://physics.nist.gov/cuu/Units/binary.html',
+  accessed: ACCESSED,
+  supports,
+});
+
+const nistChapter5 = (supports: string): Reference => ({
+  title: 'NIST Guide to the SI, Chapter 5: Units Outside the SI',
+  publisher: NIST,
+  url: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si',
+  accessed: ACCESSED,
+  supports,
+});
+
+const nistChapter4 = (supports: string): Reference => ({
+  title: 'NIST Guide to the SI, Chapter 4: The Two Classes of SI Units and the SI Prefixes',
+  publisher: NIST,
+  url: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes',
+  accessed: ACCESSED,
+  supports,
+});
+
+const codata = (title: string, key: string, supports: string): Reference => ({
+  title: `CODATA Value: ${title}`,
+  publisher: `${NIST}, Fundamental Physical Constants`,
+  url: `https://physics.nist.gov/cgi-bin/cuu/Value?${key}`,
+  accessed: ACCESSED,
+  supports,
+});
+
+const GRAVITY = codata(
+  'standard acceleration of gravity',
+  'gn',
+  'The standard acceleration of gravity is 9.806 65 m s-2, with an uncertainty listed as exact: the 9.80665 m/s² the calculator uses for one g.',
+);
+const GAS_CONSTANT = codata(
+  'molar gas constant',
+  'r',
+  'The molar gas constant is 8.314 462 618... J mol-1 K-1, with an uncertainty listed as exact: the R the calculator uses.',
+);
+const NEWTON_G = codata(
+  'Newtonian constant of gravitation',
+  'bg',
+  'The Newtonian constant of gravitation is 6.674 30 x 10-11 m3 kg-1 s-2, with a standard uncertainty of 0.000 15 x 10-11 (the 2022 CODATA value), so it is known to about five digits.',
+);
+const LIGHT_SPEED = codata(
+  'speed of light in vacuum',
+  'c',
+  'The speed of light in vacuum is 299 792 458 m s-1, with an uncertainty listed as exact: the speed the calculator uses for light and radio waves in vacuum.',
+);
+
+// ---------------------------------------------------------------------------------------------------------------
+// OpenStax: physics textbooks (open licence, Rice University)
+// ---------------------------------------------------------------------------------------------------------------
+
+const openstax = (title: string, path: string, supports: string): Reference => ({
+  title,
+  publisher: 'OpenStax, Rice University',
+  url: `https://openstax.org/books/${path}`,
+  accessed: ACCESSED,
+  supports,
+});
+
+const OHMS_LAW = openstax(
+  'University Physics Volume 2, 9.4 Ohm’s Law',
+  'university-physics-volume-2/pages/9-4-ohms-law',
+  'Ohm’s law, V = IR: the voltage across an object is its resistance times the current, and the slope of the voltage-current line is the resistance ("the voltage divided by the current").',
+);
+const ELECTRIC_POWER = openstax(
+  'University Physics Volume 2, 9.5 Electrical Energy and Power',
+  'university-physics-volume-2/pages/9-5-electrical-energy-and-power',
+  'The electric power of a device is P = IV, and the power dissipated by a resistor is P = I²R = V²/R.',
+);
+const KINETIC_ENERGY = openstax(
+  'University Physics Volume 1, 7.2 Kinetic Energy',
+  'university-physics-volume-1/pages/7-2-kinetic-energy',
+  'The kinetic energy of a particle is one-half the product of its mass and the square of its speed, K = ½ m v².',
+);
+const NEWTON_SECOND = openstax(
+  'University Physics Volume 1, 5.3 Newton’s Second Law',
+  'university-physics-volume-1/pages/5-3-newtons-second-law',
+  'Newton’s second law in scalar form, F = ma: the net force on an object is its mass times its acceleration.',
+);
+const CONSTANT_ACCELERATION = openstax(
+  'University Physics Volume 1, 3.4 Motion with Constant Acceleration',
+  'university-physics-volume-1/pages/3-4-motion-with-constant-acceleration',
+  'For constant acceleration along a line: v = v0 + at, x = x0 + v0 t + ½ a t² and v² = v0² + 2a(x − x0).',
+);
+const POWER_AS_RATE = openstax(
+  'University Physics Volume 1, 7.4 Power',
+  'university-physics-volume-1/pages/7-4-power',
+  'Power is the rate of doing work: average power is the work done in an interval divided by the interval. The page gives one horsepower as 746 W, the rounded form of the 745.7 W the calculator uses.',
+);
+const CAPACITOR_ENERGY = openstax(
+  'University Physics Volume 2, 8.3 Energy Stored in a Capacitor',
+  'university-physics-volume-2/pages/8-3-energy-stored-in-a-capacitor',
+  'The energy stored in a capacitor is U = ½ C V² (equivalently ½ Q²/C or ½ QV), using C = Q/V, so the charge is Q = CV.',
+);
+const SOUND_LEVEL = openstax(
+  'University Physics Volume 1, 17.3 Sound Intensity',
+  'university-physics-volume-1/pages/17-3-sound-intensity',
+  'The decibel level of a sound intensity is β = 10 log₁₀(I/I₀), measured against a reference intensity at the threshold of hearing. This backs the 10 log₁₀ power-ratio form, not the 20 log₁₀ amplitude form.',
+);
+
+// ---------------------------------------------------------------------------------------------------------------
+// The pages
+// ---------------------------------------------------------------------------------------------------------------
+
+const DAY = nistChapter5('Table 6 gives 1 min = 60 s, 1 h = 60 min = 3600 s and 1 d = 24 h = 86 400 s for the minute, hour and day.');
+const CELSIUS = [
+  nistChapter4(
+    'Section 4.2.1.1: Celsius temperature is t = T − T0, where T0 = 273.15 K by definition, and the degree Celsius is equal in magnitude to the kelvin.',
+  ),
+  b8('The degree Celsius to kelvin entry is the relation T/K = t/°C + 273.15, not a multiplier.'),
+];
+const CAL_TH = b8('The thermochemical calorie (cal th) is 4.184 J, printed in boldface, which the page marks as exact.');
+const CAL_NOTE = nistFootnotes(
+  'Footnotes 9 and 10: the subscripts "th" and "IT" mark thermochemical and International Table calories, and cal th = 4.184 J exactly.',
+);
+
+// ---------------------------------------------------------------------------------------------------------------
+// OpenStax: mathematics and statistics (read 2026-12-20)
+// ---------------------------------------------------------------------------------------------------------------
+
+const READ_2 = '2026-12-19'; // UTC date of the reads (the reference rule checks against the UTC clock)
+const openstax2 = (title: string, path: string, supports: string): Reference => ({ ...openstax(title, path, supports), accessed: READ_2 });
+
+const PERCENT = openstax2(
+  'Prealgebra 2e, 6.1 Understand Percent',
+  'prealgebra-2e/pages/6-1-understand-percent',
+  'To convert a decimal to a percent, move the decimal point two places to the right and add the percent sign; to convert a percent to a decimal, move it two places to the left; a percent is a ratio with denominator 100.',
+);
+const DECIMALS = openstax2(
+  'Prealgebra 2e, 5.1 Decimals',
+  'prealgebra-2e/pages/5-1-decimals',
+  'Decimals are rounded by looking at the digit to the right of the place value: if it is 5 or more, add 1 to the digit in the given place, otherwise leave it. A decimal is converted to a fraction by the place value of its farthest right digit, then simplified.',
+);
+const DECIMALS_FRACTIONS = openstax2(
+  'Prealgebra 2e, 5.3 Decimals and Fractions',
+  'prealgebra-2e/pages/5-3-decimals-and-fractions',
+  'To convert a fraction to a decimal, divide the numerator by the denominator (3/4 = 0.75); a repeating decimal is one in which the last digit or group of digits repeats endlessly.',
+);
+const RATIOS = openstax2(
+  'Prealgebra 2e, 5.6 Ratios and Rate',
+  'prealgebra-2e/pages/5-6-ratios-and-rate',
+  'A ratio compares two numbers or quantities measured in the same unit, and a ratio written in fraction form should be simplified.',
+);
+const PROPORTIONS = openstax2(
+  'Prealgebra 2e, 6.5 Solve Proportions and their Applications',
+  'prealgebra-2e/pages/6-5-solve-proportions-and-their-applications',
+  'A proportion states that two ratios or rates are equal, a/b = c/d; it is solved by setting the cross products (each denominator times the opposite numerator) equal.',
+);
+const MIXED_NUMBERS = openstax2(
+  'Prealgebra 2e, 4.1 Visualize Fractions',
+  'prealgebra-2e/pages/4-1-visualize-fractions',
+  'Mixed number to improper fraction: multiply the whole number by the denominator, add the numerator, and write the sum over the original denominator. Improper fraction to mixed number: divide the denominator into the numerator.',
+);
+const SCIENTIFIC = openstax2(
+  'Prealgebra 2e, 10.5 Integer Exponents and Scientific Notation',
+  'prealgebra-2e/pages/10-5-integer-exponents-and-scientific-notation',
+  'A number is in scientific notation when it is a \u00d7 10\u207f with a at least 1 and less than 10 and n an integer.',
+);
+const DIVISION = openstax2(
+  'Prealgebra 2e, 1.5 Divide Whole Numbers',
+  'prealgebra-2e/pages/1-5-divide-whole-numbers',
+  'The number divided is the dividend and the number dividing it the divisor; what is left over is the remainder, and a division is checked by multiplying the quotient by the divisor and adding the remainder (3 \u00d7 8 + 4 = 28).',
+);
+const RECTANGLES = openstax2(
+  'Prealgebra 2e, 9.4 Use Properties of Rectangles, Triangles, and Trapezoids',
+  'prealgebra-2e/pages/9-4-use-properties-of-rectangles-triangles-and-trapezoids',
+  'The perimeter of a rectangle is twice the length plus twice the width, its area is the length times the width, and the area of a triangle is one-half the base times the height.',
+);
+const CIRCLES = openstax2(
+  'Prealgebra 2e, 9.5 Solve Geometry Applications: Circles and Irregular Figures',
+  'prealgebra-2e/pages/9-5-solve-geometry-applications-circles-and-irregular-figures',
+  'The circumference of a circle is C = 2\u03c0r and its area is A = \u03c0r\u00b2, with the diameter d = 2r.',
+);
+const SOLIDS = openstax2(
+  'Prealgebra 2e, 9.6 Solve Geometry Applications: Volume and Surface Area',
+  'prealgebra-2e/pages/9-6-solve-geometry-applications-volume-and-surface-area',
+  'Volumes: rectangular solid V = LWH, cube V = s\u00b3, cylinder V = \u03c0r\u00b2h, cone V = \u2153\u03c0r\u00b2h, sphere V = 4/3 \u03c0r\u00b3. Surface areas: cube 6s\u00b2, cylinder 2\u03c0r\u00b2 + 2\u03c0rh, sphere 4\u03c0r\u00b2. It does not give the surface area of a cone.',
+);
+const PYTHAGORAS = openstax2(
+  'Prealgebra 2e, 9.3 Use Properties of Angles, Triangles, and the Pythagorean Theorem',
+  'prealgebra-2e/pages/9-3-use-properties-of-angles-triangles-and-the-pythagorean-theorem',
+  'In any right triangle the sum of the squares of the two legs equals the square of the hypotenuse, a\u00b2 + b\u00b2 = c\u00b2.',
+);
+const SIG_FIGS = openstax2(
+  'Chemistry 2e, 1.5 Measurement Uncertainty, Accuracy, and Precision',
+  'chemistry-2e/pages/1-5-measurement-uncertainty-accuracy-and-precision',
+  'Captive zeros (between digits) are always significant, leading zeros never are, and for a number with no decimal point it is prudent to assume trailing zeros are not significant. A dropped 5 with nothing after it rounds to whichever neighbour leaves an even retained digit.',
+);
+const LAW_OF_SINES = openstax2(
+  'Precalculus 2e, 8.1 Non-right Triangles: Law of Sines',
+  'precalculus-2e/pages/8-1-non-right-triangles-law-of-sines',
+  'The law of sines is sin \u03b1 / a = sin \u03b2 / b = sin \u03b3 / c. Two sides and a non-included angle (SSA) may give one solution, two solutions or none; its examples show two triangles for one input and no triangle where sin \u03b1 comes out at 1.915.',
+);
+const HERON = openstax2(
+  'Precalculus 2e, 8.2 Non-right Triangles: Law of Cosines',
+  'precalculus-2e/pages/8-2-non-right-triangles-law-of-cosines',
+  'Heron\u2019s formula finds the area of a triangle whose three sides a, b and c are known, using s = (a + b + c)/2, one half of the perimeter; the area is the square root of s(s \u2212 a)(s \u2212 b)(s \u2212 c) (worked example: sides 10, 15, 7 give about 29.4).',
+);
+const SPREAD = openstax2(
+  'Introductory Statistics 2e, 2.7 Measures of the Spread of the Data',
+  'introductory-statistics-2e/pages/2-7-measures-of-the-spread-of-the-data',
+  'A population variance divides by N, a sample variance by n \u2212 1, and the standard deviation is the square root of the variance.',
+);
+const LOCATION = openstax2(
+  'Introductory Statistics 2e, 2.3 Measures of the Location of the Data',
+  'introductory-statistics-2e/pages/2-3-measures-of-the-location-of-the-data',
+  'Quartiles and percentiles locate data; the interquartile range is IQR = Q3 \u2212 Q1; the position of a percentile is i = k/100 (n + 1); a value is a suspected outlier if it is more than 1.5 \u00d7 IQR beyond the quartiles.',
+);
+const PROBABILITY_RULES = [
+  openstax2(
+    'Introductory Statistics 2e, 3.2 Independent and Mutually Exclusive Events',
+    'introductory-statistics-2e/pages/3-2-independent-and-mutually-exclusive-events',
+    'Events A and B are independent if P(A AND B) = P(A) P(B); mutually exclusive events cannot occur at the same time, so P(A AND B) = 0.',
+  ),
+  openstax2(
+    'Introductory Statistics 2e, 3.3 Two Basic Rules of Probability',
+    'introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability',
+    'The addition rule is P(A OR B) = P(A) + P(B) \u2212 P(A AND B), and the multiplication rule is P(A AND B) = P(B) P(A | B).',
+  ),
+];
+
+const MATH_AND_STATISTICS: [string, Reference[]][] = [
+  ['decimal-to-percent-calculator', [PERCENT, DECIMALS]],
+  ['decimal-to-fraction-calculator', [DECIMALS]],
+  ['fraction-to-decimal-calculator', [DECIMALS_FRACTIONS]],
+  ['rounding-calculator', [DECIMALS, SIG_FIGS]],
+  ['significant-figures-calculator', [SIG_FIGS]],
+  ['scientific-notation-calculator', [SCIENTIFIC]],
+  ['ratio-calculator', [RATIOS, PROPORTIONS]],
+  ['mixed-number-calculator', [MIXED_NUMBERS]],
+  ['long-division-calculator', [DIVISION]],
+  ['area-calculator', [RECTANGLES, CIRCLES]],
+  ['volume-calculator', [SOLIDS]],
+  ['square-area-perimeter-calculator', [RECTANGLES, PYTHAGORAS]],
+  ['rectangle-area-perimeter-calculator', [RECTANGLES, PYTHAGORAS]],
+  ['triangle-area-calculator', [HERON]],
+  ['circle-area-circumference-calculator', [CIRCLES]],
+  ['right-triangle-calculator', [PYTHAGORAS, RECTANGLES]],
+  ['law-of-sines-calculator', [LAW_OF_SINES]],
+  ['standard-deviation-calculator', [SPREAD]],
+  ['variance-calculator', [SPREAD]],
+  ['percentile-calculator', [LOCATION]],
+  ['quartile-calculator', [LOCATION]],
+  ['probability-calculator', PROBABILITY_RULES],
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Finance (read 2026-12-20, except the CFPB amortizing comment, read 2026-11-29)
+// ---------------------------------------------------------------------------------------------------------------
+
+const external = (title: string, publisher: string, url: string, supports: string, accessed: string = READ_2): Reference => ({
+  title,
+  publisher,
+  url,
+  accessed,
+  supports,
+});
+
+const COMPOUND_INTEREST = openstax2(
+  'Contemporary Mathematics, 6.4 Compound Interest',
+  'contemporary-mathematics/pages/6-4-compound-interest',
+  'With interest compounded n times a year for t years the amount is A = P(1 + r/n)^(nt), and the effective annual yield is Y = (1 + r/n)^n \u2212 1, the equivalent annual simple interest rate.',
+);
+const SAVINGS_ANNUITY = openstax2(
+  'Contemporary Mathematics, 6.6 Methods of Savings',
+  'contemporary-mathematics/pages/6-6-methods-of-savings',
+  'The future value of an ordinary annuity (deposits at the end of each period) is FV = pmt \u00d7 ((1 + r/n)^(nt) \u2212 1) \u00f7 (r/n), and the deposit needed to reach a goal is pmt = FV \u00d7 (r/n) \u00f7 ((1 + r/n)^(nt) \u2212 1).',
+);
+const LOAN_PAYMENT = openstax2(
+  'Contemporary Mathematics, 6.8 The Basics of Loans',
+  'contemporary-mathematics/pages/6-8-the-basics-of-loans',
+  'The payment on an amortized loan is pmt = P r (1 + r)^n \u00f7 ((1 + r)^n \u2212 1) with r the rate per period and n the number of payments; loan amortization is the process of working out how much of each payment goes to principal.',
+);
+const ANNUITIES = openstax2(
+  'Principles of Finance, 8.2 Annuities',
+  'principles-finance/pages/8-2-annuities',
+  'For an ordinary annuity the present value is PV = PYMT \u00d7 (1 \u2212 1/(1 + r)^n) \u00f7 r and the future value is FV = PYMT \u00d7 ((1 + r)^N \u2212 1) \u00f7 r; an annuity due is solved as an ordinary annuity and multiplied by (1 + i) once more.',
+);
+const STATED_EFFECTIVE = openstax2(
+  'Principles of Finance, 8.4 Stated versus Effective Rates',
+  'principles-finance/pages/8-4-stated-versus-effective-rates',
+  'Because compounding occurs more than once a year the true annual rate is higher than the stated one: its example compounds 1.5% a month to an effective 19.562% a year, not 18%.',
+);
+const BREAK_EVEN = openstax2(
+  'Principles of Accounting, Volume 2: Managerial Accounting, 3.2 Calculate a Break-Even Point in Units and Dollars',
+  'principles-managerial-accounting/pages/3-2-calculate-a-break-even-point-in-units-and-dollars',
+  'The break-even point in units is total fixed costs divided by the contribution margin per unit, where the contribution margin is the sales price less the variable cost per unit (its example: $18,000 \u00f7 $80 = 225 units).',
+);
+const APR_RULE = external(
+  '\u00a7 1026.22 Determination of annual percentage rate (Regulation Z)',
+  'Consumer Financial Protection Bureau',
+  'https://www.consumerfinance.gov/rules-policy/regulations/1026/22/',
+  'The annual percentage rate is a measure of the cost of credit, expressed as a yearly rate, determined by the actuarial method or the United States Rule method; under the actuarial method an unpaid finance charge is added to the amount financed.',
+);
+const CARD_RATE = external(
+  'What is a "daily periodic rate" on a credit card?',
+  'Consumer Financial Protection Bureau',
+  'https://www.consumerfinance.gov/ask-cfpb/what-is-a-daily-periodic-rate-on-a-credit-card-en-46/',
+  'A card\u2019s daily periodic rate can generally be found by dividing the APR by 360 or 365; interest is the rate times the amount owed at the end of each day and is added to the balance. The calculator instead applies APR \u00f7 12 once a month, so a real statement can differ a little.',
+);
+const POINTS_BREAK_EVEN = external(
+  'Data Spotlight: Trends in discount points amid rising interest rates',
+  'Consumer Financial Protection Bureau',
+  'https://www.consumerfinance.gov/data-research/research-reports/data-spotlight-trends-in-discount-points-amid-rising-interest-rates/',
+  'The break-even point of paying an up-front cost for a lower rate can be roughly estimated by dividing the cost (there, of discount points) by the borrower\u2019s monthly savings.',
+);
+const CFPB_AMORTIZING = external(
+  'Comment for 1026.43 - Minimum Standards for Transactions Secured by a Dwelling',
+  'Consumer Financial Protection Bureau',
+  'https://www.consumerfinance.gov/rules-policy/regulations/1026/Interp-43/',
+  'The substantially equal, monthly, fully amortizing payment, with the worked example in comment 43(c)(5)(i)-5.i: $200,000 over 30 years at a fixed 7 percent is a payment of $1,331.',
+  '2026-11-29',
+);
+const IRS_401K_LIMITS = external(
+  'Retirement topics - 401(k) and profit-sharing plan contribution limits',
+  'Internal Revenue Service',
+  'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits',
+  'The elective deferral limit is $24,500 in 2026, with a catch-up of $8,000 in 2026 (a higher $11,250 for ages 60 to 63); the overall annual limit counts elective deferrals together with employer matching contributions.',
+);
+const IRS_MATCH = external(
+  'Matching contributions help you save more for retirement',
+  'Internal Revenue Service',
+  'https://www.irs.gov/retirement-plans/matching-contributions-help-you-save-more-for-retirement',
+  'An employer match is a contribution made if you contribute from your salary; a formula such as 50% of your contributions up to 5% of salary pays $600 on $1,200 contributed from a $30,000 salary.',
+);
+const IRS_ROTH = external(
+  'Roth comparison chart',
+  'Internal Revenue Service',
+  'https://www.irs.gov/retirement-plans/roth-comparison-chart',
+  'Roth IRA contributions are made with after-tax dollars, and withdrawals of contributions and earnings are not taxed provided it is a qualified distribution.',
+);
+
+const FINANCE: [string, Reference[]][] = [
+  ['future-value-calculator', [COMPOUND_INTEREST, SAVINGS_ANNUITY, ANNUITIES]],
+  ['savings-goal-calculator', [COMPOUND_INTEREST, SAVINGS_ANNUITY]],
+  ['annuity-payout-calculator', [ANNUITIES, LOAN_PAYMENT]],
+  ['apr-calculator', [APR_RULE, LOAN_PAYMENT]],
+  ['effective-interest-rate-calculator', [COMPOUND_INTEREST, STATED_EFFECTIVE]],
+  ['interest-rate-calculator', [ANNUITIES, LOAN_PAYMENT]],
+  ['cd-calculator', [COMPOUND_INTEREST]],
+  ['emi-calculator', [LOAN_PAYMENT]],
+  ['credit-card-payoff-calculator', [CARD_RATE]],
+  ['401k-calculator', [IRS_401K_LIMITS, IRS_MATCH]],
+  ['roth-ira-calculator', [IRS_ROTH, ANNUITIES]],
+  ['retirement-calculator', [ANNUITIES, COMPOUND_INTEREST]],
+  ['refinance-calculator', [LOAN_PAYMENT, POINTS_BREAK_EVEN]],
+  ['break-even-point-calculator', [BREAK_EVEN]],
+  ['us-15-year-mortgage-calculator', [CFPB_AMORTIZING, LOAN_PAYMENT]],
+  ['us-30-year-mortgage-calculator', [CFPB_AMORTIZING, LOAN_PAYMENT]],
+  ['uk-25-year-mortgage-calculator', [LOAN_PAYMENT]],
+  ['au-30-year-mortgage-calculator', [LOAN_PAYMENT]],
+  ['in-20-year-mortgage-calculator', [LOAN_PAYMENT]],
+  ['ca-25-year-mortgage-calculator', [LOAN_PAYMENT, COMPOUND_INTEREST]],
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Health (read 2026-12-19 UTC, except Mifflin-St Jeor, read 2026-11-29)
+// ---------------------------------------------------------------------------------------------------------------
+
+const MIFFLIN = external(
+  'A new predictive equation for resting energy expenditure in healthy individuals',
+  'The American Journal of Clinical Nutrition (Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO; 1990, 51(2): 241-247)',
+  'https://doi.org/10.1093/ajcn/51.2.241',
+  'The Mifflin-St Jeor equation: resting energy expenditure = 10 x weight (kg) + 6.25 x height (cm) - 5 x age (years) + 5 for men and - 161 for women. The record was read through Europe PMC; the Harris-Benedict result on this page is not covered by this source.',
+  '2026-11-29',
+);
+const FAO_PAL = external(
+  'Human energy requirements, section 5: Energy requirements of adults',
+  'Food and Agriculture Organization of the United Nations',
+  'https://www.fao.org/4/y5686e/y5686e07.htm',
+  'The physical activity level is PAL = TEE/BMR (24-hour energy expenditure over basal metabolic rate), with Table 5.3 ranges of 1.40\u20131.69 for a sedentary or light lifestyle, 1.70\u20131.99 for an active or moderately active one and 2.00\u20132.40 for a vigorous one. The calculator\u2019s own multipliers (1.2 to 1.9) are a common convention and are not taken from this table.',
+);
+const CDC_PREGNANCY_WEIGHT = external(
+  'Weight Gain During Pregnancy',
+  'Centers for Disease Control and Prevention',
+  'https://www.cdc.gov/maternal-infant-health/pregnancy-weight/index.html',
+  'Recommended total weight gain for one baby by pre-pregnancy BMI: under 18.5, 28\u201340 pounds; 18.5\u201324.9, 25\u201335 pounds; 25.0\u201329.9, 15\u201325 pounds; 30.0\u201339.9, 11\u201320 pounds. The page does not give a weekly rate of gain.',
+);
+const CDC_SLEEP = external(
+  'About Sleep',
+  'Centers for Disease Control and Prevention',
+  'https://www.cdc.gov/sleep/about/index.html',
+  'Recommended sleep for adults is 7 or more hours for ages 18\u201360, 7\u20139 hours for 61\u201364 and 7\u20138 hours for 65 and older; the page says the hours needed change with age. It does not describe 90-minute sleep cycles.',
+);
+const PROTEIN_RDA = external(
+  'Optimizing Protein Intake in Adults: Interpretation and Application of the Recommended Dietary Allowance Compared with the Acceptable Macronutrient Distribution Range',
+  'Advances in Nutrition (Wolfe RR, Cifelli AM, Kostas G, Kim IY; 2017, 8(2): 266-275)',
+  'https://pmc.ncbi.nlm.nih.gov/articles/PMC5347101/',
+  'The RDA for protein for adults 18 and older is 0.8 g per kg of body weight a day and has been essentially unchanged for more than 70 years. The higher ranges the calculator offers for exercise are not taken from this page.',
+);
+const NIH_WEIGHT_PLANNER = external(
+  'NIH Body Weight Planner',
+  'National Institute of Diabetes and Digestive and Kidney Diseases (NIH), Diabetes Discoveries & Practice',
+  'https://www.niddk.nih.gov/health-information/professionals/diabetes-discoveries-practice/nih-body-weight-planner',
+  'The page describes the 3500 calorie per pound rule as used for decades and says the body offsets a calorie deficit over time, so you lose much less weight than the rule promises. The calculator\u2019s 7,700 kcal per kilogram is its metric form and is not printed on this page.',
+);
+const IBW_DEVINE = external(
+  'Ideal body weight: a commentary',
+  'Clinical Nutrition ESPEN (Chichester S, Holmes TM, Hubbard J; 2021, 46: 246-250)',
+  'https://pmc.ncbi.nlm.nih.gov/articles/PMC8646317/',
+  'Table 1 gives the Devine (1974) formula: ideal body weight for men 50 kg + 2.3 kg per inch over 5 feet, and for women 45.5 kg + 2.3 kg per inch over 5 feet.',
+);
+const BOER_LBM = external(
+  'Quantitative Body Mass Characterization Before and After Head and Neck Cancer Radiotherapy: A Challenge of Height-Weight Formulae Using Computed Tomography Measurement',
+  'Oral Oncology (Chamchod S et al.; 2016, 61: 62-69)',
+  'https://pmc.ncbi.nlm.nih.gov/articles/PMC5079277/',
+  'The Boer lean body mass formulas: men 0.407 \u00d7 weight (kg) + 0.267 \u00d7 height (cm) \u2212 19.2; women 0.252 \u00d7 weight + 0.473 \u00d7 height \u2212 48.3. In that study these formulas overestimated CT-measured lean mass (by 5.9 kg on average before therapy), so they are estimates.',
+);
+const AHA_TARGET = external(
+  'Target Heart Rates Chart',
+  'American Heart Association',
+  'https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates',
+  'Maximum heart rate is about 220 minus your age; target heart rate is about 50\u201370% of maximum for moderate activity and about 70\u201385% for vigorous activity. The Tanaka formula (208 \u2212 0.7 \u00d7 age) is not on this page.',
+);
+
+const HEALTH: [string, Reference[]][] = [
+  ['calorie-calculator', [MIFFLIN, FAO_PAL]],
+  ['tdee-calculator', [MIFFLIN, FAO_PAL]],
+  ['pregnancy-weight-gain-calculator', [CDC_PREGNANCY_WEIGHT]],
+  ['sleep-calculator', [CDC_SLEEP]],
+  ['protein-calculator', [PROTEIN_RDA]],
+  ['calorie-deficit-calculator', [NIH_WEIGHT_PLANNER]],
+  ['ideal-weight-calculator', [IBW_DEVINE]],
+  ['lean-body-mass-calculator', [BOER_LBM]],
+  ['heart-rate-zone-calculator', [AHA_TARGET]],
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Food, ecology and gardening (read 2026-12-19 UTC). The USDA FSIS pages refused the fetch tool (403), so cooking
+// temperatures and times stay unsourced until another readable source is found.
+// ---------------------------------------------------------------------------------------------------------------
+
+const KITCHEN_UNITS = b8(
+  'Millilitre values to the printed digits: teaspoon 4.928 922 E+00, tablespoon 1.478 676 E+01, U.S. fluid ounce 2.957 353 E+01, U.S. cup 2.365 882 E+02 and U.S. liquid gallon 3.785 412 E+00 L. Which cup a recipe means (metric, legal or US customary) is not decided by this page.',
+);
+const WIND_POWER = external(
+  'Small Wind Guidebook',
+  'U.S. Department of Energy, WINDExchange',
+  'https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook',
+  'Power = Cp \u00d7 \u00bd \u00d7 \u03c1 \u00d7 A \u00d7 V\u00b3, with \u03c1 the air density (kg/m\u00b3), A the rotor swept area (m\u00b2) and V the wind speed (m/s); the power coefficient Cp ranges from 0.25 to 0.45 with a theoretical maximum of 0.59. The page was read to about 40,000 characters; the 16/27 form of the Betz limit and the 1.225 kg/m\u00b3 density were not confirmed from it.',
+);
+const EPA_HOME_WATER = external(
+  'Statistics and Facts',
+  'U.S. Environmental Protection Agency, WaterSense',
+  'https://www.epa.gov/watersense/statistics-and-facts',
+  'Each American uses an average of 82 gallons of water a day at home (USGS, Estimated Use of Water in the United States in 2015), about 310 litres. This is a national average to compare a household against; the calculator\u2019s per-person input is the visitor\u2019s own.',
+);
+
+const FOOD_AND_GARDEN: [string, Reference[]][] = [
+  ['cooking-measurement-converter', [KITCHEN_UNITS]],
+  [
+    'butter-stick-calculator',
+    [
+      b8(
+        'The avoirdupois ounce is 2.834 952 E+01 g to the printed digits, the cup 2.365 882 E+02 mL and the tablespoon 1.478 676 E+01 mL (sixteen to the cup). That a US stick of butter is half a cup, 4 oz or 8 tablespoons is a retail convention not stated on this page.',
+      ),
+    ],
+  ],
+  [
+    'coffee-calculator',
+    [
+      b8(
+        'The U.S. fluid ounce is 2.957 353 E+01 mL to the printed digits (the calculator uses 29.57), which turns cups of fluid ounces into millilitres. The coffee-to-water ratios are not taken from this page.',
+      ),
+    ],
+  ],
+  [
+    'coffee-to-water-ratio-calculator',
+    [b8('The U.S. cup is 2.365 882 E+02 mL to the printed digits (the calculator uses 236.588). The brew ratios are not taken from this page.')],
+  ],
+  [
+    'turkey-size-calculator',
+    [
+      nistFootnotes(
+        'Footnote 22: the exact conversion factor for the avoirdupois pound is 4.535 923 7 E-01 (kg). The pounds per guest are not taken from this page.',
+      ),
+    ],
+  ],
+  ['water-demand-calculator', [EPA_HOME_WATER]],
+];
+
+const ENERGY_AND_FOOTPRINT: [string, Reference[]][] = [['wind-turbine-calculator', [WIND_POWER]]];
+
+export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<string, Reference[]>([
+  // --- Length -------------------------------------------------------------------------------------------------
+  ['mm-to-inches', [b8('The inch is 2.54 cm, printed in boldface, which the page marks as exact, so a millimetre is 1 ÷ 25.4 inch.')]],
+  ['meters-to-feet', [b8('The foot is 3.048 E-01 m, printed in boldface (exact), so a metre is 1 ÷ 0.3048 foot.')]],
+  ['feet-to-inches', [b8('The inch is 2.54 E-02 m and the foot 3.048 E-01 m, both printed in boldface (exact); the foot is 12 inches (0.3048 ÷ 0.0254).')]],
+  ['yards-to-meters', [b8('The yard is 9.144 E-01 m, printed in boldface, which the page marks as exact.')]],
+  [
+    'distance-converter',
+    [
+      b8('Exact (boldface) metre values: inch 2.54 E-02, foot 3.048 E-01, yard 9.144 E-01, statute mile 1.609 344 E+03 and nautical mile 1.852 E+03.'),
+      nistFootnotes(
+        'Footnote 20: 1 nautical mile = 1852 m, adopted by the First International Extraordinary Hydrographic Conference, Monaco, 1929, as the "International nautical mile".',
+      ),
+    ],
+  ],
+  [
+    'height-converter',
+    [b8('The inch is 2.54 cm (boldface, exact) and the foot 3.048 E-01 m (exact), so feet and inches convert to centimetres by 30.48 and 2.54.')],
+  ],
+  // --- Mass ---------------------------------------------------------------------------------------------------
+  ['mg-to-grams', [nistPrefixes('The prefix milli means 10⁻³ (thousandth), so a milligram is one thousandth of a gram.')]],
+  [
+    'grams-to-ounces',
+    [
+      b8('The avoirdupois ounce is 2.834 952 E+01 g to the printed digits, so a gram is about 0.035274 ounce.'),
+      nistFootnotes(
+        'Footnote 22: the exact conversion factor for the avoirdupois pound is 4.535 923 7 E-01 (kg); all pound units in Secs. B.8 and B.9 refer to the avoirdupois pound.',
+      ),
+    ],
+  ],
+  [
+    'ounces-to-grams',
+    [
+      b8('The avoirdupois ounce is 2.834 952 E+01 g to the printed digits (the calculator uses 28.349523125 g).'),
+      nistFootnotes(
+        'Footnote 22: the exact conversion factor for the avoirdupois pound is 4.535 923 7 E-01 (kg); all pound units in Secs. B.8 and B.9 refer to the avoirdupois pound.',
+      ),
+    ],
+  ],
+  ['tonnes-to-kg', [b8('The tonne (called "metric ton" in the U.S.) is 1.0 E+03 kg, printed in boldface, which the page marks as exact.')]],
+  // --- Volume (US customary) ----------------------------------------------------------------------------------
+  ['ml-to-fluid-ounces', [b8('The U.S. fluid ounce is 2.957 353 E+01 mL to the printed digits, so a millilitre is about 0.033814 fluid ounce.')]],
+  ['fluid-ounces-to-ml', [b8('The U.S. fluid ounce is 2.957 353 E+01 mL to the printed digits (the calculator uses 29.5735295625 mL).')]],
+  ['liters-to-gallons', [b8('The U.S. liquid gallon is 3.785 412 E+00 L to the printed digits, so a litre is about 0.264172 gallon.')]],
+  ['cups-to-ml', [b8('The U.S. cup is 2.365 882 E+02 mL to the printed digits (the calculator uses 236.5882365 mL).')]],
+  ['quarts-to-liters', [b8('The U.S. liquid quart is 9.463 529 E-01 L to the printed digits (the calculator uses 0.946352946 L).')]],
+  [
+    'tablespoons-to-teaspoons',
+    [
+      b8(
+        'The tablespoon is 1.478 676 E+01 mL and the teaspoon 4.928 922 E+00 mL, so a tablespoon is three teaspoons (3 × 4.928 922 = 14.786 766, to the printed digits).',
+      ),
+    ],
+  ],
+  [
+    'cups-to-tablespoons',
+    [
+      b8(
+        'The U.S. cup is 2.365 882 E+02 mL and the tablespoon 1.478 676 E+01 mL, so a cup is sixteen tablespoons (16 × 14.786 76 = 236.588 mL, to the printed digits).',
+      ),
+    ],
+  ],
+  // --- Area ---------------------------------------------------------------------------------------------------
+  ['sq-meters-to-sq-feet', [b8('The square foot is 9.290 304 E-02 m², printed in boldface, which the page marks as exact.')]],
+  ['sq-feet-to-sq-meters', [b8('The square foot is 9.290 304 E-02 m², printed in boldface, which the page marks as exact.')]],
+  [
+    'sq-feet-to-sq-yards',
+    [
+      b8(
+        'The square foot is 9.290 304 E-02 m² (exact) and the square yard 8.361 274 E-01 m², nine times as large, so a square foot is one ninth of a square yard.',
+      ),
+    ],
+  ],
+  [
+    'sq-km-to-sq-miles',
+    [
+      b8(
+        'The square mile is 2.589 988 E+00 km² to the printed digits (a separate U.S. survey-foot variant is also listed; the calculator uses the international mile).',
+      ),
+    ],
+  ],
+  // --- Speed --------------------------------------------------------------------------------------------------
+  [
+    'mps-to-kph',
+    [b8('The kilometre per hour is 2.777 778 E-01 m/s to the printed digits, which is 1 ÷ 3.6 (the calculator multiplies metres per second by 3.6).')],
+  ],
+  ['kph-to-mps', [b8('The kilometre per hour is 2.777 778 E-01 m/s to the printed digits (the calculator uses 1 ÷ 3.6).')]],
+  ['kph-to-mph', [b8('The mile per hour is 1.609 344 E+00 km/h, printed in boldface, which the page marks as exact.')]],
+  ['mph-to-kph', [b8('The mile per hour is 1.609 344 E+00 km/h, printed in boldface, which the page marks as exact.')]],
+  [
+    'mph-to-knots',
+    [
+      b8('The mile per hour is 4.4704 E-01 m/s (exact) and the knot (nautical mile per hour) is 5.144 444 E-01 m/s to the printed digits.'),
+      nistFootnotes('Footnote 20: 1 nautical mile = 1852 m, the "International nautical mile" adopted in 1929.'),
+    ],
+  ],
+  [
+    'knots-to-mph',
+    [
+      b8('The mile per hour is 4.4704 E-01 m/s (exact) and the knot (nautical mile per hour) is 5.144 444 E-01 m/s to the printed digits.'),
+      nistFootnotes('Footnote 20: 1 nautical mile = 1852 m, the "International nautical mile" adopted in 1929.'),
+    ],
+  ],
+  [
+    'speed-converter',
+    [
+      b8(
+        'Metres per second: kilometre per hour 2.777 778 E-01, mile per hour 4.4704 E-01 (exact), knot (nautical mile per hour) 5.144 444 E-01; foot 3.048 E-01 m (exact).',
+      ),
+    ],
+  ],
+  // --- Time ---------------------------------------------------------------------------------------------------
+  ['seconds-to-minutes', [DAY]],
+  ['minutes-to-seconds', [DAY]],
+  ['minutes-to-hours', [DAY]],
+  ['hours-to-minutes', [DAY]],
+  ['hours-to-days', [DAY]],
+  ['days-to-hours', [DAY]],
+  // --- Data ---------------------------------------------------------------------------------------------------
+  ['bytes-to-kilobytes', [nistPrefixes('The prefix kilo means 10³ (thousand), so a kilobyte in the SI sense is 1,000 bytes.')]],
+  ['kilobytes-to-megabytes', [nistPrefixes('The prefixes kilo and mega mean 10³ and 10⁶, so a megabyte is 1,000 kilobytes.')]],
+  ['megabytes-to-kilobytes', [nistPrefixes('The prefixes kilo and mega mean 10³ and 10⁶, so a megabyte is 1,000 kilobytes.')]],
+  ['megabytes-to-gigabytes', [nistPrefixes('The prefixes mega and giga mean 10⁶ and 10⁹, so a gigabyte is 1,000 megabytes.')]],
+  ['gigabytes-to-megabytes', [nistPrefixes('The prefixes mega and giga mean 10⁶ and 10⁹, so a gigabyte is 1,000 megabytes.')]],
+  ['gigabytes-to-terabytes', [nistPrefixes('The prefixes giga and tera mean 10⁹ and 10¹², so a terabyte is 1,000 gigabytes.')]],
+  ['terabytes-to-gigabytes', [nistPrefixes('The prefixes giga and tera mean 10⁹ and 10¹², so a terabyte is 1,000 gigabytes.')]],
+  [
+    'gibibytes-to-gigabytes',
+    [nistBinary('The page’s examples give 1 GB = 10⁹ B = 1 000 000 000 B and 1 GiB = 2³⁰ B = 1 073 741 824 B, so a gibibyte is 1.073741824 gigabytes.')],
+  ],
+  // --- Pressure -----------------------------------------------------------------------------------------------
+  ['kilopascals-to-psi', [b8('The pound-force per square inch (psi) is 6.894 757 E+00 kPa to the printed digits.')]],
+  ['psi-to-kilopascals', [b8('The pound-force per square inch (psi) is 6.894 757 E+00 kPa to the printed digits.')]],
+  ['bar-to-psi', [b8('The bar is 1.0 E+02 kPa, printed in boldface (exact), and the psi is 6.894 757 E+00 kPa to the printed digits.')]],
+  ['psi-to-bar', [b8('The bar is 1.0 E+02 kPa, printed in boldface (exact), and the psi is 6.894 757 E+00 kPa to the printed digits.')]],
+  ['atmospheres-to-pascals', [b8('The standard atmosphere is 1.013 25 E+05 Pa, printed in boldface, which the page marks as exact.')]],
+  ['atmospheres-to-psi', [b8('The standard atmosphere is 1.013 25 E+02 kPa (exact) and the psi 6.894 757 E+00 kPa to the printed digits.')]],
+  [
+    'mmhg-to-kilopascals',
+    [
+      b8('The conventional millimetre of mercury is 1.333 224 E+02 Pa to the printed digits (the calculator uses 133.322387415 Pa).'),
+      nistFootnotes('Footnote 12: the factors for conventional mercury and water manometer pressure units are based on an ISO 80000-3 reference.'),
+    ],
+  ],
+  // --- Energy -------------------------------------------------------------------------------------------------
+  ['joules-to-calories', [CAL_TH, CAL_NOTE]],
+  ['calories-to-joules', [CAL_TH, CAL_NOTE]],
+  ['kilojoules-to-kcal', [CAL_TH, CAL_NOTE]],
+  ['kcal-to-kilojoules', [CAL_TH, CAL_NOTE]],
+  ['kcal-to-calories', [nistPrefixes('The prefix kilo means 10³ (thousand), so a kilocalorie is 1,000 calories.')]],
+  ['kwh-to-joules', [b8('The kilowatt hour is 3.6 E+06 J (3.6 MJ), printed in boldface, which the page marks as exact.')]],
+  [
+    'kwh-to-btu',
+    [
+      b8('The kilowatt hour is 3.6 E+06 J (exact) and the International Table Btu is 1.055 056 E+03 J to the printed digits.'),
+      nistFootnotes('Footnote 9: the exact conversion factor for the International Table Btu is 1.055 055 852 62 kJ.'),
+    ],
+  ],
+  [
+    'btu-to-kwh',
+    [
+      b8('The kilowatt hour is 3.6 E+06 J (exact) and the International Table Btu is 1.055 056 E+03 J to the printed digits.'),
+      nistFootnotes('Footnote 9: the exact conversion factor for the International Table Btu is 1.055 055 852 62 kJ.'),
+    ],
+  ],
+  // --- Temperature --------------------------------------------------------------------------------------------
+  ['celsius-to-kelvin', CELSIUS],
+  ['kelvin-to-celsius', CELSIUS],
+
+  // --- Physics ------------------------------------------------------------------------------------------------
+  ['ohms-law-calculator', [OHMS_LAW, ELECTRIC_POWER]],
+  ['electrical-power-calculator', [ELECTRIC_POWER, OHMS_LAW]],
+  ['kinetic-energy-calculator', [KINETIC_ENERGY, CAL_TH]],
+  ['force-calculator', [NEWTON_SECOND]],
+  ['final-velocity-calculator', [CONSTANT_ACCELERATION]],
+  ['acceleration-calculator', [CONSTANT_ACCELERATION, GRAVITY]],
+  ['power-calculator', [POWER_AS_RATE]],
+  ['capacitor-energy-calculator', [CAPACITOR_ENERGY]],
+  ['decibel-calculator', [SOUND_LEVEL]],
+  ...MATH_AND_STATISTICS,
+  ...FINANCE,
+  ...HEALTH,
+  ...FOOD_AND_GARDEN,
+  ...ENERGY_AND_FOOTPRINT,
+]);
+
+// Referenced by later entries in this file; kept together so each source is declared once.
+export const SHARED = { GRAVITY, GAS_CONSTANT, NEWTON_G, LIGHT_SPEED };
