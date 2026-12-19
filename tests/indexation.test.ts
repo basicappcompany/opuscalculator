@@ -83,7 +83,8 @@ describe('summary of the mock data (40 URLs)', () => {
   it('totals and the rate by cohort', () => {
     expect(s.total).toBe(40);
     expect(s.indexed).toBe(13);
-    expect(s.byCohort[1]).toMatchObject({ total: 10, indexed: 7, rate: 0.7, withClicks: 4, clickShare: 0.4 });
+    // Cohort 1 has 10 rows in the file, but only its 5 /calculators/<slug>/ pages count: the home page and hubs do not.
+    expect(s.byCohort[1]).toMatchObject({ total: 5, indexed: 4, rate: 0.8, withClicks: 1, clickShare: 0.2 });
     expect(s.byCohort[2]).toMatchObject({ total: 20, indexed: 6, rate: 0.3, withClicks: 2, clickShare: 0.1 });
     expect(s.byCohort[3]).toMatchObject({ total: 10, indexed: 0, rate: 0 });
   });
@@ -99,6 +100,19 @@ describe('promotion gate (Appendix B)', () => {
 
   it('cohort 2 may publish when cohort 1 is above 40% indexed and at least 20% have clicks', () => {
     expect(promotionGate(s, 2)).toEqual({ cohort: 2, allowed: true, reasons: [] });
+  });
+
+  it('counts calculator pages only: site pages with clicks do not lift cohort 1 over the line', () => {
+    const calc = (i: number, clicks: number) => row({ url: `https://opuscalculator.com/calculators/c${i}/`, clicks_90d: clicks });
+    const site = (path: string) => row({ url: `https://opuscalculator.com${path}`, clicks_90d: 5 });
+    // 1 of 6 calculators has clicks (16.7%); the home page and two site pages all have clicks, so counting them would give 4 of 9.
+    const rows = [calc(1, 1), calc(2, 0), calc(3, 0), calc(4, 0), calc(5, 0), calc(6, 0), site('/'), site('/about/'), site('/categories/math/')];
+    const d = promotionGate(summarize(rows), 2);
+    expect(summarize(rows).byCohort[1]).toMatchObject({ total: 6, withClicks: 1 });
+    expect(d.allowed).toBe(false);
+    // 2 of 9 calculators is 22.2%.
+    const more = [calc(1, 1), calc(2, 1), ...Array.from({ length: 7 }, (_, i) => calc(i + 3, 0)), site('/')];
+    expect(promotionGate(summarize(more), 2).allowed).toBe(true);
   });
 
   it('cohort 3 may not publish: cohort 2 is at 30% and 10%', () => {
@@ -344,7 +358,7 @@ describe('dashboard', () => {
 
   it('shows totals, the rate by cohort, the gate, the crawled-not-indexed list and the pruning candidates', () => {
     expect(html).toContain('40 published, 13 indexed (32.5%)');
-    expect(html).toContain('<th scope="row">Cohort 1</th><td>10</td><td>7</td><td>70.0%</td><td>4</td><td>40.0%</td>');
+    expect(html).toContain('<th scope="row">Cohort 1</th><td>5</td><td>4</td><td>80.0%</td><td>1</td><td>20.0%</td>');
     expect(html).toContain('Promote cohort 2: allowed.');
     expect(html).toContain('Promote cohort 3: not allowed.');
     expect(html).toContain('Crawled, currently not indexed (');

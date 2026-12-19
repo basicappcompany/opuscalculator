@@ -113,6 +113,12 @@ export interface CohortSummary {
 export const isToolUrl = (url: string): boolean => /\/tools(\/|$)/.test(url);
 /** A single tool page, /tools/<slug>/ (the hub is not one). */
 export const isToolPage = (url: string): boolean => /\/tools\/[^/?#]+\/?$/.test(url);
+/**
+ * A single calculator page, /calculators/<slug>/. The calculator cohorts are counted on these only (owner decision,
+ * 19 Dec 2026): the home page, hubs and site pages sit in the cohort 1 sitemap but are not calculators, and the
+ * promotion gate asks what share of the calculators earn clicks.
+ */
+export const isCalculatorPage = (url: string): boolean => /\/calculators\/[^/?#]+\/?$/.test(url);
 
 export interface IndexationSummary {
   total: number;
@@ -141,7 +147,7 @@ export function summarize(rows: readonly IndexRow[]): IndexationSummary {
   const byToolWave = {} as Record<1 | 2 | 3, CohortSummary>;
   for (const cohort of [1, 2, 3] as const) {
     byCohort[cohort] = groupSummary(
-      rows.filter((r) => r.cohort === cohort && !isToolUrl(r.url)),
+      rows.filter((r) => r.cohort === cohort && isCalculatorPage(r.url)),
       cohort,
     );
     byToolWave[cohort] = groupSummary(
