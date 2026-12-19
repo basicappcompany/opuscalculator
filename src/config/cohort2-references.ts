@@ -530,6 +530,191 @@ const FOOD_AND_GARDEN: [string, Reference[]][] = [
 
 const ENERGY_AND_FOOTPRINT: [string, Reference[]][] = [['wind-turbine-calculator', [WIND_POWER]]];
 
+// ---------------------------------------------------------------------------------------------------------------
+// Chemistry and biology (OpenStax Chemistry 2e and Biology 2e, read 2026-12-19 UTC)
+// ---------------------------------------------------------------------------------------------------------------
+
+const MOLARITY = openstax2(
+  'Chemistry 2e, 3.3 Molarity',
+  'chemistry-2e/pages/3-3-molarity',
+  'Molarity is the number of moles of solute in exactly 1 litre of solution, and the dilution equation is C1V1 = C2V2 (M1L1 = M2L2 for molarities).',
+);
+const MOLE = openstax2(
+  'Chemistry 2e, 3.1 Formula Mass and the Mole Concept',
+  'chemistry-2e/pages/3-1-formula-mass-and-the-mole-concept',
+  'The molar mass is the mass in grams of 1 mole of a substance, the mole is 6.02214076 \u00d7 10\u00b2\u00b3 entities, and moles come from dividing mass by molar mass. The page was read to about 40,000 of 57,800 characters.',
+);
+const PH_POH = openstax2(
+  'Chemistry 2e, 14.2 pH and pOH',
+  'chemistry-2e/pages/14-2-ph-and-poh',
+  'pH = \u2212log[H3O+] and pOH = \u2212log[OH\u2212]; at 25 \u00b0C Kw is 1.0 \u00d7 10\u207b\u00b9\u2074, so pH + pOH = 14.00.',
+);
+const BUFFERS = openstax2(
+  'Chemistry 2e, 14.6 Buffers',
+  'chemistry-2e/pages/14-6-buffers',
+  'The Henderson-Hasselbalch equation is pH = pKa + log([A\u2212]/[HA]), used to calculate the pH of buffer solutions.',
+);
+const FREE_ENERGY = openstax2(
+  'Chemistry 2e, 16.4 Free Energy',
+  'chemistry-2e/pages/16-4-free-energy',
+  'At constant temperature and pressure \u0394G = \u0394H \u2212 T\u0394S; a negative \u0394G is spontaneous, a positive one nonspontaneous and zero is equilibrium, and at equilibrium T = \u0394H/\u0394S. The page was read to about 40,000 of 48,600 characters.',
+);
+const FIRST_ORDER = openstax2(
+  'Chemistry 2e, 12.4 Integrated Rate Laws',
+  'chemistry-2e/pages/12-4-integrated-rate-laws',
+  'For a first-order reaction the half-life is t1/2 = 0.693/k, independent of concentration.',
+);
+const DECAY = openstax2(
+  'Chemistry 2e, 21.3 Radioactive Decay',
+  'chemistry-2e/pages/21-3-radioactive-decay',
+  'The decay constant is \u03bb = ln 2 / t1/2 = 0.693/t1/2 and the amount left is Nt = N0 e^(\u2212\u03bbt), with N0 the initial number of nuclei or moles. The page was read to about 40,000 of 54,700 characters.',
+);
+const YIELDS = openstax2(
+  'Chemistry 2e, 4.4 Reaction Yields',
+  'chemistry-2e/pages/4-4-reaction-yields',
+  'Percent yield = actual yield / theoretical yield \u00d7 100%.',
+);
+const TITRATION = openstax2(
+  'Chemistry 2e, 4.5 Quantitative Chemical Analysis',
+  'chemistry-2e/pages/4-5-quantitative-chemical-analysis',
+  'A titration measures the titrant volume needed to react completely with the analyte, and the analyte amount follows from the mole ratio in the balanced equation (worked example: 35.23 mL of 0.250 M NaOH against 50.00 mL of HCl gives 0.176 M).',
+);
+const BALANCING = openstax2(
+  'Chemistry 2e, 4.1 Writing and Balancing Chemical Equations',
+  'chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations',
+  'A balanced equation has equal numbers of atoms of each element on the reactant and product sides. Solving for the coefficients as a linear system, as the calculator does, is not described on this page.',
+);
+const IDEAL_GAS = openstax2(
+  'Chemistry 2e, 9.2 Relating Pressure, Volume, Amount, and Temperature: The Ideal Gas Law',
+  'chemistry-2e/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law',
+  'The ideal gas law is PV = nRT, with R given as 0.08206 L atm mol\u207b\u00b9 K\u207b\u00b9 or 8.314 kPa L mol\u207b\u00b9 K\u207b\u00b9. The page was read to about 40,000 of 54,900 characters.',
+);
+const HARDY_WEINBERG = openstax2(
+  'Biology 2e, 19.1 Population Evolution',
+  'biology-2e/pages/19-1-population-evolution',
+  'With two alleles, p + q = 1 and the genotype frequencies sum to one: p\u00b2 + 2pq + q\u00b2 = 1; the principle assumes an infinitely large population with no mutation, migration, emigration or selection.',
+);
+const LOGISTIC = [
+  openstax2(
+    'Biology 2e, 45.3 Environmental Limits to Population Growth',
+    'biology-2e/pages/45-3-environmental-limits-to-population-growth',
+    'The logistic equation is dN/dT = r_max N (K \u2212 N)/K, where K is the carrying capacity, the maximum population size an environment can support.',
+  ),
+  openstax2(
+    'Calculus Volume 2, 4.4 The Logistic Equation',
+    'calculus-volume-2/pages/4-4-the-logistic-equation',
+    'The logistic differential equation is dP/dt = rP(1 \u2212 P/K) with solution P(t) = P0 K e^(rt) / ((K \u2212 P0) + P0 e^(rt)); dividing through by e^(rt) gives the calculator\u2019s form K / (1 + ((K \u2212 P0)/P0) e^(\u2212rt)). The page was read to about 40,000 of 53,000 characters.',
+  ),
+];
+
+const CHEMISTRY_AND_BIOLOGY: [string, Reference[]][] = [
+  ['molarity-calculator', [MOLARITY, MOLE]],
+  ['dilution-calculator', [MOLARITY]],
+  ['molar-mass-calculator', [MOLE]],
+  ['grams-to-moles-calculator', [MOLE]],
+  ['ph-calculator', [PH_POH]],
+  ['henderson-hasselbalch-calculator', [BUFFERS]],
+  ['gibbs-free-energy-calculator', [FREE_ENERGY]],
+  ['half-life-calculator', [DECAY, FIRST_ORDER]],
+  ['percent-yield-calculator', [YIELDS]],
+  ['titration-calculator', [TITRATION]],
+  ['chemical-equation-balancer', [BALANCING]],
+  ['ideal-gas-law-calculator', [IDEAL_GAS, GAS_CONSTANT]],
+  ['hardy-weinberg-equilibrium-calculator', [HARDY_WEINBERG]],
+  ['logistic-growth-calculator', LOGISTIC],
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Everyday maths, dates, school and the rest of statistics (read 2026-12-19 UTC)
+// ---------------------------------------------------------------------------------------------------------------
+
+const UMD_GPA = external(
+  'GPA Calculation',
+  'University of Maryland, Office of the University Registrar',
+  'https://registrar.umd.edu/grades-records/grades/gpa-calculation',
+  'Quality points are the attempted credits times the quality points for the grade earned, and GPA is total quality points divided by total attempted credits (worked example: 29.3 over 13 credits is 2.253). Point values for each grade differ between schools; this page is one school\u2019s scale.',
+);
+const USNO_LEAP = external(
+  'Introduction to Calendars',
+  'U.S. Naval Observatory, Astronomical Applications Department',
+  'https://aa.usno.navy.mil/faq/calendars',
+  'In the Gregorian calendar every year exactly divisible by four is a leap year, except years exactly divisible by 100, and those centurial years are leap years if exactly divisible by 400.',
+);
+const MICHELIN_TIRE = external(
+  'How to Read Tire Markings and Sidewall Codes',
+  'Michelin USA',
+  'https://www.michelinman.com/auto/auto-tips-and-advice/tires-101/tire-markings-explained',
+  'In a size such as 205/55 the first number is the nominal section width in millimetres, the aspect ratio is the sidewall height as a percentage of the width, and the rim diameter is in inches. The overall-diameter formula itself is not printed on this page.',
+);
+const INCH_EXACT = b8('The inch is 2.54 E-02 m, printed in boldface, which the page marks as exact, so a rim diameter in inches converts at 25.4 mm per inch.');
+const W3C_ASPECT = external(
+  'Media Queries Level 3',
+  'W3C (CSS Working Group)',
+  'https://www.w3.org/TR/mediaqueries-3/',
+  'The aspect ratio is defined as the ratio of the width to the height, and a screen of 1280 \u00d7 720 pixels is commonly referred to as 16:9. Reducing a pixel size by the greatest common divisor is not described on this page.',
+);
+const SLOPE = openstax2(
+  'Elementary Algebra 2e, 4.4 Understand Slope of a Line',
+  'elementary-algebra-2e/pages/4-4-understand-slope-of-a-line',
+  'The slope of a line is the ratio of the rise to the run, and the slope formula between two points is m = (y2 \u2212 y1)/(x2 \u2212 x1). The page was read to about 40,000 of 75,000 characters.',
+);
+const DISTANCE = openstax2(
+  'Algebra and Trigonometry, 2.1 The Rectangular Coordinate Systems and Graphs',
+  'algebra-and-trigonometry/pages/2-1-the-rectangular-coordinate-systems-and-graphs',
+  'The distance between two points is d = \u221a((x2 \u2212 x1)\u00b2 + (y2 \u2212 y1)\u00b2), derived from the Pythagorean theorem. The page was read to about 40,000 of 55,000 characters.',
+);
+const PERCENT_ERROR = [
+  openstax2(
+    'Contemporary Mathematics, 6.1 Understanding Percent',
+    'contemporary-mathematics/pages/6-1-understanding-percent',
+    'Percent error is the percent by which the value obtained in an experiment differs from the expected value, printed as %E = |O \u2212 E| / E (given in the preamble to an exercise, not in the body text).',
+  ),
+  openstax2(
+    'Calculus Volume 1, 4.2 Linear Approximations and Differentials',
+    'calculus-volume-1/pages/4-2-linear-approximations-and-differentials',
+    'The relative error is \u0394q/q, where q is the actual value, and the percentage error is the relative error expressed as a percentage.',
+  ),
+];
+const MODULO = openstax2(
+  'Contemporary Mathematics, 3.7 Clock Arithmetic',
+  'contemporary-mathematics/pages/3-7-clock-arithmetic',
+  'n modulo 12, written (n mod 12), is the remainder when n is divided by 12; for example 34 modulo 12 is 10. The page covers clock arithmetic only, so the sign of a negative dividend is not addressed.',
+);
+const ODDS = openstax2(
+  'Contemporary Mathematics, 7.7 What Are the Odds?',
+  'contemporary-mathematics/pages/7-7-what-are-the-odds',
+  'The odds for an event E are P(E) : (1 \u2212 P(E)) and the odds against are (1 \u2212 P(E)) : P(E); if the odds in favor are A:B then P(E) = A/(A+B).',
+);
+const CONFIDENCE = openstax2(
+  'Introductory Statistics 2e, 8.1 A Single Population Mean using the Normal Distribution',
+  'introductory-statistics-2e/pages/8-1-a-single-population-mean-using-the-normal-distribution',
+  'With a known population standard deviation the error bound is EBM = z(\u03b1/2) \u00d7 \u03c3/\u221an and the interval is the sample mean \u00b1 that error bound. Intervals that use the t distribution are not on this page.',
+);
+const P_VALUE = openstax2(
+  'Introductory Statistics 2e, 9.4 Rare Events, the Sample, Decision and Conclusion',
+  'introductory-statistics-2e/pages/9-4-rare-events-the-sample-decision-and-conclusion',
+  'The p-value is the probability that, if the null hypothesis is true, another random sample is as extreme or more extreme than the observed one; reject H0 if \u03b1 > p-value and do not reject if \u03b1 \u2264 p-value.',
+);
+
+const EVERYDAY: [string, Reference[]][] = [
+  ['gpa-calculator', [UMD_GPA]],
+  ['date-difference-calculator', [USNO_LEAP]],
+  ['add-days-to-date-calculator', [USNO_LEAP]],
+  ['tire-size-calculator', [MICHELIN_TIRE, INCH_EXACT]],
+  ['aspect-ratio-calculator', [W3C_ASPECT]],
+  ['slope-calculator', [SLOPE]],
+  ['distance-between-two-points-calculator', [DISTANCE]],
+  ['percent-error-calculator', PERCENT_ERROR],
+  ['modulo-calculator', [MODULO]],
+  ['odds-calculator', [ODDS]],
+  ['confidence-interval-calculator', [CONFIDENCE]],
+  ['p-value-calculator', [P_VALUE]],
+  ['time-calculator', [DAY]],
+  ['time-to-decimal-calculator', [DAY]],
+  ['hours-calculator', [DAY]],
+  ['time-duration-calculator', [DAY]],
+];
+
 export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<string, Reference[]>([
   // --- Length -------------------------------------------------------------------------------------------------
   ['mm-to-inches', [b8('The inch is 2.54 cm, printed in boldface, which the page marks as exact, so a millimetre is 1 ÷ 25.4 inch.')]],
@@ -714,6 +899,8 @@ export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<stri
   ...HEALTH,
   ...FOOD_AND_GARDEN,
   ...ENERGY_AND_FOOTPRINT,
+  ...CHEMISTRY_AND_BIOLOGY,
+  ...EVERYDAY,
 ]);
 
 // Referenced by later entries in this file; kept together so each source is declared once.
