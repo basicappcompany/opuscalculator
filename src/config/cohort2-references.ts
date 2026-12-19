@@ -1012,6 +1012,57 @@ const HEAT_BASES_AND_SPACING: [string, Reference[]][] = [
   ['sod-calculator', [MSU_SOD]],
 ];
 
+// ---------------------------------------------------------------------------------------------------------------
+// Baking, fertiliser, engines and trees (read 2026-12-19 UTC)
+// ---------------------------------------------------------------------------------------------------------------
+
+const KAF_YEAST = external(
+  'Yeast',
+  'King Arthur Baking Company',
+  'https://www.kingarthurbaking.com/pro/reference/yeast',
+  'To convert from fresh yeast, multiply the fresh quantity by 0.4 for active dry yeast or by 0.33 for instant dry yeast (so fresh is 2.5 times active dry, as the calculator uses). The 0.75 instant-to-active-dry factor is not on this page, and its factors imply about 0.83.',
+);
+const KAF_BAKERS = external(
+  'Baker\u2019s Percentage',
+  'King Arthur Baking Company',
+  'https://www.kingarthurbaking.com/pro/reference/bakers-percentage',
+  'Each ingredient is expressed as a percentage of the flour weight, flour is always 100%, and the percentage is the ingredient weight divided by the flour weight times 100 (33 \u00f7 50 \u00d7 100 = 66%).',
+);
+const KAF_WEIGHTS = external(
+  'Ingredient Weight Chart',
+  'King Arthur Baking Company',
+  'https://www.kingarthurbaking.com/learn/ingredient-weight-chart',
+  'One cup of all-purpose flour is 120 g, packed brown sugar 213 g, and a half cup (8 tablespoons) of butter 113 g. The other ingredients in the calculator\u2019s table (granulated and powdered sugar, honey, water, milk, oil) were beyond the part of the page that was read.',
+);
+const ILLINOIS_FERTILIZER = external(
+  'Fertilizing Your Lawn',
+  'Illinois Extension, University of Illinois',
+  'https://extension.illinois.edu/lawns/fertilizing-your-lawn',
+  'Divide the nitrogen rate wanted by the percent nitrogen in the bag (as a decimal), multiply by the lawn area in square feet and divide by 1,000 (1 lb \u00f7 0.15 = 6.7 lb per 1,000 sq ft; 47 lb for 7,000 sq ft).',
+);
+const ROTATIONAL_POWER = openstax2(
+  'University Physics Volume 1, 10.8 Work and Power for Rotational Motion',
+  'university-physics-volume-1/pages/10-8-work-and-power-for-rotational-motion',
+  'The instantaneous power is the rate of doing work, P = \u03c4\u03c9 (equation 10.31), with \u03c4 the torque and \u03c9 the angular velocity.',
+);
+const PURDUE_TREE = external(
+  'How Old Is My Tree?',
+  'Purdue Landscape Report, Purdue University (Purcell L)',
+  'https://purduelandscapereport.org/article/how-old-is-my-tree/',
+  'Estimate age by multiplying the diameter at breast height by a growth factor set by species (a 22 in white oak with factor 5.0 is about 110 years). The factor chart on the page is an image and could not be read, so the calculator\u2019s species factors are not confirmed by this source.',
+);
+
+const BAKING_AND_ENGINES: [string, Reference[]][] = [
+  ['yeast-converter-calculator', [KAF_YEAST]],
+  ['bakers-percentage-calculator', [KAF_BAKERS]],
+  ['pizza-dough-calculator', [KAF_BAKERS]],
+  ['sourdough-calculator', [KAF_BAKERS]],
+  ['grams-to-cups-calculator', [KAF_WEIGHTS]],
+  ['fertilizer-calculator', [ILLINOIS_FERTILIZER]],
+  ['engine-power-calculator', [ROTATIONAL_POWER, POWER_AS_RATE]],
+  ['tree-age-calculator', [PURDUE_TREE]],
+];
+
 export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<string, Reference[]>([
   // --- Length -------------------------------------------------------------------------------------------------
   ['mm-to-inches', [b8('The inch is 2.54 cm, printed in boldface, which the page marks as exact, so a millimetre is 1 ÷ 25.4 inch.')]],
@@ -1202,6 +1253,7 @@ export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<stri
   ...LAND_AND_PETS,
   ...GARDEN_LAB_KITCHEN,
   ...HEAT_BASES_AND_SPACING,
+  ...BAKING_AND_ENGINES,
 ]);
 
 // Referenced by later entries in this file; kept together so each source is declared once.
