@@ -444,7 +444,7 @@ export const SECURITY_J = [
         for (let c = 0; c < k; c++) for (let i = c; i < s.length; i += k) o.push(s[i]);
         return [out(o.join(''), 'Ciphertext', 3)];
       }
-      const res: string[] = new Array(s.length);
+      const res: string[] = Array.from({ length: s.length }, () => '');
       let p = 0;
       for (let c = 0; c < k; c++) for (let i = c; i < s.length; i += k) res[i] = s[p++];
       return [out(res.join(''), 'Plaintext', 3)];

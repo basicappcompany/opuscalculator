@@ -45,10 +45,6 @@ const sel = (name: string, label: string, def: string, options: [string, string]
 });
 const date = (name: string, label: string, def: string) => ({ name, label, type: 'date' as const, default: def, validator: dateField() });
 const out = (name: string, label: string, highlight = false) => ({ name, label, format: 'text' as const, ...(highlight ? { highlight: true } : {}) });
-const amt = (x: Dec, dp: number, one: string, many: string): string => {
-  const t = fmtNumber(x, dp);
-  return `${t} ${t === '1' ? one : many}`;
-};
 const CLOCK = /^\s*(\d{1,2}):(\d{2})\s*(am|pm)?\s*$/i;
 const clockOk = (v: string): boolean => {
   const m = CLOCK.exec(v);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocksText, contextAt, fixedContext, runTool, defaultValues, initialBlocks } from '../../src/tools/engine';
+import { blocksText, contextAt, runTool, defaultValues, initialBlocks } from '../../src/tools/engine';
 import { ALL_TOOLS, buildToolRegistry, getLiveTools, isToolLive, toolRegistry, toolProblems, relatedTools } from '../../src/tools/registry';
 import { WAVE_2_SLUGS } from '../../src/tools/waves';
 import { waveOf } from '../../src/tools/registry';

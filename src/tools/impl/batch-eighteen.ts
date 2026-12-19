@@ -25,11 +25,6 @@ const nums = (s: string): number[] | string => {
   const bad = n.findIndex((x) => !Number.isFinite(x));
   return bad >= 0 ? `"${toks[bad]}" is not a number.` : n;
 };
-const words = (s: string): string[] =>
-  s
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
 const dateField = (name: string, label: string, def: string): ToolField => ({ name, label, type: 'date', default: def }) as ToolField;
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const parseDate = (s: string): Date | null => {

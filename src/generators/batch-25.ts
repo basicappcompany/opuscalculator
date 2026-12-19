@@ -63,11 +63,6 @@ const dur = (seconds: Dec): string => {
   return h > 0n ? `${h} h ${m} min` : `${m} min ${total % 60n} s`;
 };
 const mean = (xs: Dec[]): Dec => xs.reduce((a, b) => a.plus(b), ZERO).div(xs.length);
-const fact = (k: number): Dec => {
-  let f = D(1);
-  for (let j = 2; j <= k; j++) f = f.mul(j);
-  return f;
-};
 /** Average ranks (1 is the smallest), ties share the mean of their positions. */
 const ranks = (v: Dec[]): Dec[] => {
   const idx = v.map((_, i) => i).sort((a, b) => v[a].cmp(v[b]));

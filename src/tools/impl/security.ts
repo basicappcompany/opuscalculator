@@ -146,7 +146,7 @@ export const SECURITY: ReturnType<typeof T>[] = [
       if (/[^A-Za-z0-9]/.test(p)) pool += 33;
       const bits = Math.round([...p].length * Math.log2(pool));
       const common = COMMON.has(p.toLowerCase());
-      const repeated = new Set([...p]).size === 1;
+      const repeated = new Set(p).size === 1;
       const verdict = common || repeated ? 'Very weak' : bits >= 100 ? 'Very strong' : bits >= 70 ? 'Strong' : bits >= 50 ? 'Fair' : 'Weak';
       const advice: string[] = [];
       if (common) advice.push('This is one of the most common passwords. Attackers try it first.');

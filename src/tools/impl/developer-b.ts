@@ -1,4 +1,4 @@
-import { f, isOn, msg, stats, text } from '../engine';
+import { f, isOn, msg, text } from '../engine';
 import type { Block } from '../types';
 import { makeTool } from './tool-helper';
 
@@ -54,8 +54,6 @@ function inline(s: string): string {
 
 const pascal = (s: string): string =>
   s.replace(/[^A-Za-z0-9]+(.)?/g, (_m, c: string | undefined) => (c ?? '').toUpperCase()).replace(/^./, (c) => c.toUpperCase()) || 'Item';
-
-type Ty = { kind: 'prim'; name: string } | { kind: 'arr'; of: Ty[] } | { kind: 'obj'; samples: Record<string, unknown>[] };
 
 export const DEVELOPER_B: ReturnType<typeof T>[] = [
   T({
