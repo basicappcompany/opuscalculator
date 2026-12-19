@@ -1063,6 +1063,199 @@ const BAKING_AND_ENGINES: [string, Reference[]][] = [
   ['tree-age-calculator', [PURDUE_TREE]],
 ];
 
+// ---------------------------------------------------------------------------------------------------------------
+// Batch 6: planets, lab, kitchen, battery, solar, gears, flights (read 2026-12-19 UTC)
+// ---------------------------------------------------------------------------------------------------------------
+
+const JPL_GRAVITY = external(
+  'Planetary Physical Parameters',
+  'NASA Jet Propulsion Laboratory, Solar System Dynamics',
+  'https://ssd.jpl.nasa.gov/planets/phys_par.html',
+  'Equatorial surface gravity (m/s\u00b2) is 3.71 for Mars and 24.79 for Jupiter, the figures the calculator uses. The page does not say Jupiter\u2019s value is taken at the 1-bar level, and NASA\u2019s Goddard Jupiter fact sheet lists other values at 1 bar (25.92 mean, 23.12 equatorial), so the \u201c1-bar level\u201d wording on the calculator is not confirmed. The page does not state W = mg.',
+);
+const MOON_FACT = external(
+  'Moon Fact Sheet',
+  'NASA Goddard Space Flight Center, NSSDCA',
+  'https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html',
+  'The Moon\u2019s surface gravity is 1.62 m/s\u00b2 (0.165 of Earth\u2019s), last updated 11 January 2024.',
+);
+const OPENSTAX_BOILING = openstax2(
+  'Chemistry: Atoms First 2e, 10.3 Phase Transitions',
+  'chemistry-atoms-first-2e/pages/10-3-phase-transitions',
+  'A liquid reaches its boiling point when its vapor pressure equals the external pressure, so the vapor-pressure curve shows how the boiling point depends on surrounding pressure; at Leadville, Colorado (10,200 ft, about 68 kPa) water boils at about 90 \u00b0C. The pressure-altitude formula and the Antoine constants the calculator uses are not on this page.',
+);
+const PROMEGA_DNA = external(
+  'How do I determine the concentration, yield and purity of a DNA sample?',
+  'Promega Corporation',
+  'https://www.promega.com/resources/pubhub/enotes/how-do-i-determine-the-concentration-yield-and-purity-of-a-dna-sample/',
+  'An A260 of 1.0 corresponds to 50 \u00b5g/mL of pure double-stranded DNA (the same as 50 ng/\u00b5L), total yield is the concentration times the final sample volume, and good-quality DNA has an A260/A280 ratio of 1.7\u20132.0. The single-stranded DNA factor of 33 is not on this page.',
+);
+const THERMO_RNA = external(
+  'Quantitating RNA',
+  'Thermo Fisher Scientific',
+  'https://www.thermofisher.com/us/en/home/references/ambion-tech-support/rna-isolation/tech-notes/quantitating-rna.html',
+  'An A260 reading of 1.0 is equivalent to about 40 \u00b5g/mL of single-stranded RNA, and an A260/A280 ratio of 1.8\u20132.1 indicates highly purified RNA. The factors of 50 for double-stranded DNA and 33 for single-stranded DNA are not on this page.',
+);
+const WEEK = external(
+  'Days of the Week',
+  'Time and Date AS',
+  'https://www.timeanddate.com/calendar/days/',
+  'The page describes the 7-day week and lists its seven days, Monday to Sunday. The decimal factor 0.142857 is one seventh, which is arithmetic and is not printed on the page.',
+);
+const CENSUS_BURDEN = external(
+  'Nearly Half of Renter Households Are Cost-Burdened, Proportions Differ by Race',
+  'U.S. Census Bureau',
+  'https://www.census.gov/newsroom/press-releases/2024/renter-households-cost-burdened-race.html',
+  'Households are considered cost-burdened when they spend more than 30% of their income on housing (the page was released on 12 September 2024), which is the 30% share the calculator starts from. The \u201c40 times monthly rent\u201d rule is not on this page.',
+);
+const PURDUE_RICE = external(
+  'All About Cooking Rice',
+  'Purdue Extension',
+  'https://extension.purdue.edu/news/county/putnam/2023/09/all-about-cooking-rice.html',
+  'Liquid per cup of uncooked rice is 1\u00be to 2 cups for long grain, 1\u00bd cups for medium and short grain, and 2 to 2\u00bd cups for brown, and 1 cup of uncooked rice gives about 3 cups cooked. Jasmine, basmati and sushi rice are not listed separately.',
+);
+const OSU_BROWN_RICE = external(
+  'Stovetop Brown Rice',
+  'Oregon State University Extension Service',
+  'https://extension.oregonstate.edu/imported-publication/stovetop-brown-rice',
+  'The recipe uses 2\u00bc cups of water for 1 cup of brown rice and makes 3 cups (February 2022), the 2.25 ratio the calculator uses for brown rice.',
+);
+const OSU_EGGS = external(
+  'Perfect Hard-Cooked Eggs',
+  'Oregon State University Extension Service',
+  'https://extension.oregonstate.edu/imported-publication/perfect-hard-cooked-eggs',
+  'Time depends on egg size: 9 minutes for medium, 12 for large and 15 for extra large, so bigger eggs need longer (June 2020). This is the cover-and-stand method for hard-cooked eggs; the calculator\u2019s boil times for soft, jammy and medium eggs, and its room-temperature adjustment, are not on this page.',
+);
+const SDSU_DONENESS = external(
+  'Is it Done Yet? How to Determine Meat is Cooked Properly',
+  'South Dakota State University Extension',
+  'https://extension.sdstate.edu/it-done-yet-how-determine-meat-cooked-properly',
+  'Doneness is judged by internal temperature: medium rare 145\u00b0F, medium 160\u00b0F, medium well 175\u00b0F, well done 180\u00b0F (updated 31 October 2023). The calculator\u2019s minutes per inch of thickness are not on this page, so check the steak with a thermometer.',
+);
+const UMAINE_AIR_FRYER = external(
+  'Air Fryer 101',
+  'University of Maine Cooperative Extension',
+  'https://extension.umaine.edu/food-health/2026/05/07/air-fryer-101/',
+  'To convert an oven recipe, decrease the temperature by 25\u201350\u00b0F and cut the cooking time by about 20\u201350%. The calculator uses the mildest end of both ranges (25\u00b0F and 20%).',
+);
+const NCSU_AIR_FRYER = external(
+  'Do You Need an Air Fryer?',
+  'North Carolina Cooperative Extension, Brunswick County Center',
+  'https://brunswick.ces.ncsu.edu/2025/03/do-you-need-an-air-fryer/',
+  'In general, decrease the cooking temperature by 25 to 50 degrees F and decrease the cook times by 20\u201350% (26 March 2025).',
+);
+const OPEN_UNI_BATTERY = external(
+  'IT: Information, 4.4.2 Battery parameters',
+  'The Open University (OpenLearn)',
+  'https://www.open.edu/openlearn/science-maths-technology/it-information/content-section-4.4.2',
+  'Capacity in amp-hours is amps multiplied by hours, and to find how long a battery supplies a given current you divide the capacity by the current (0.3 A from a 4 Ah battery lasts 13 hours 20 minutes). Usable fraction and nominal voltage are not on this page.',
+);
+const BATTERY_UNIVERSITY = external(
+  'BU-402: What Is C-rate?',
+  'Battery University (Cadex)',
+  'https://www.batteryuniversity.com/article/bu-402-what-is-c-rate/',
+  'A higher discharge rate gives a lower capacity reading, because internal losses turn some energy into heat (about 95 percent or less at 2C; last updated 25 October 2021). Temperature effects are not covered by this page.',
+);
+const PSU_SOLAR = external(
+  'Grid-connected system sizing, AE 868: Commercial Solar Electric Systems',
+  'Penn State, College of Earth and Mineral Sciences',
+  'https://courses.ems.psu.edu/ae868/node/923',
+  'Array size follows from yearly energy use and peak sun hours per day, with system losses of up to 25% added, and the number of modules is the array watts divided by the watts of each module (5,200 W of 200 W modules is 26 modules). Peak sun hours shown are for State College, Pennsylvania only.',
+);
+const OSU_SOLAR = external(
+  'Estimating the Size of Your Solar Electric System',
+  'Ohio State University Extension (Farm Energy Fact Sheet CDFS-4102)',
+  'https://ohioline.osu.edu/factsheet/CDFS-4102',
+  'The sizing steps multiply by 1.2 to cover system inefficiencies and divide by the size of each panel (26,880 W of 250 W panels is 107 panels). It uses a yearly rule of 1,100 kWh per kW rather than peak sun hours, and is dated 17 December 2014.',
+);
+const WPI_GEARS = external(
+  'Power Transmission, RBE 1001 E-Book',
+  'Worcester Polytechnic Institute',
+  'https://users.wpi.edu/~rbe1001book/Transmissions.html',
+  'Any increase in speed results in a decrease in torque and vice versa, and an odd number of gears makes the final driven gear turn opposite to the motor. The gear-ratio formula itself is an image on the page and could not be read, and efficiency is not covered.',
+);
+const OWID_FLIGHTS = external(
+  'Which form of transport has the smallest carbon footprint?',
+  'Our World in Data (Ritchie H)',
+  'https://ourworldindata.org/travel-carbon-footprint',
+  'Footprints are given in grams of CO2 equivalent per passenger-kilometre from UK government emission factors, and for flights they include non-CO2 effects with a multiplier of 1.9 (text figures: 246 g for a domestic flight, 154 g for a short-haul flight). The long-haul factor is in a chart image that could not be read.',
+);
+
+const BATCH_6: [string, Reference[]][] = [
+  ['weight-calculator', [GRAVITY, JPL_GRAVITY, MOON_FACT]],
+  ['boiling-point-at-altitude-calculator', [OPENSTAX_BOILING]],
+  ['dna-concentration-calculator', [PROMEGA_DNA, THERMO_RNA]],
+  ['days-to-weeks', [WEEK]],
+  ['weeks-to-days', [WEEK]],
+  ['rent-affordability-calculator', [CENSUS_BURDEN]],
+  ['rice-to-water-ratio-calculator', [PURDUE_RICE, OSU_BROWN_RICE]],
+  ['egg-boiling-calculator', [OSU_EGGS]],
+  ['steak-cook-time-calculator', [SDSU_DONENESS]],
+  ['air-fryer-conversion-calculator', [UMAINE_AIR_FRYER, NCSU_AIR_FRYER]],
+  ['battery-life-calculator', [OPEN_UNI_BATTERY, BATTERY_UNIVERSITY]],
+  ['solar-panel-calculator', [PSU_SOLAR, OSU_SOLAR]],
+  ['gear-ratio-calculator', [WPI_GEARS]],
+  ['flight-carbon-footprint-calculator', [OWID_FLIGHTS]],
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Batch 7: stone, soil weights, pizza, bottled water, business days, plug-in hybrids, pasta (read 2026-12-19 UTC)
+// ---------------------------------------------------------------------------------------------------------------
+
+const NIST_HB44_C = external(
+  'Handbook 44 (2023), Appendix C: General Tables of Units of Measurement',
+  'National Institute of Standards and Technology',
+  'https://www.nist.gov/system/files/documents/2023/01/30/appc-23-HB44.pdf',
+  'The British avoirdupois table reads 14 pounds = 1 stone, and 1 avoirdupois pound is 0.453 592 37 kg exactly. The product 14 \u00d7 0.45359237 = 6.35029318 kg is the calculator\u2019s arithmetic, not a figure printed on the page.',
+);
+const LA_COUNTY_WEIGHTS = external(
+  'Converting from Volume to Weight',
+  'Los Angeles County Public Works, Environmental Programs',
+  'https://dpw.lacounty.gov/epd/CD/cd_attachments/Volume_to_Weight.pdf',
+  'Approximate weights per cubic yard are 2,025 lb for dry soil, 2,106 lb for wet soil and 2,632.5 lb for stone or gravel, and the page states 1 ton = 2,000 lb (factors from the California Integrated Waste Management Board). They are about 1.0, 1.05 and 1.3 tons, a little below the calculator\u2019s typical densities for soil and gravel; sand, crushed stone and mulch are not listed, so check a supplier\u2019s figure for the product you buy.',
+);
+const USDA_PIZZA = external(
+  'Pizza Consumption in the U.S., Dietary Data Brief No. 62 (What We Eat in America, NHANES 2017\u2013March 2020)',
+  'USDA Agricultural Research Service, Food Surveys Research Group',
+  'https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/DBrief/62_Pizza_Consumption_of_US_population_1720.pdf',
+  'At an eating occasion, males had four slices of pizza and females three on average (November 2024), where one slice is about one sixth of a 14-inch restaurant cheese pizza. Slices per pizza as sold, and slices per guest at a party, are the calculator\u2019s inputs and are not set by this page.',
+);
+const EPA_BOTTLED = external(
+  'Water Health Series: Bottled Water Basics',
+  'U.S. Environmental Protection Agency, Office of Water',
+  'https://www.epa.gov/sites/default/files/2015-11/documents/2005_09_14_faq_fs_healthseries_bottledwater.pdf',
+  'Bottled water is much more expensive, per gallon, than tap water. The page gives no prices, so the calculator\u2019s tap and bottled prices, bottle size and bottle weight are inputs rather than figures from this source.',
+);
+const REG_CC_BUSINESS_DAY = external(
+  '12 CFR 229.2 Definitions (Regulation CC), \u201cBusiness day\u201d',
+  'U.S. Federal Reserve Board, through the Electronic Code of Federal Regulations',
+  'https://www.ecfr.gov/current/title-12/section-229.2',
+  'A business day is a calendar day other than a Saturday or a Sunday and the listed federal holidays. The calculator counts Monday to Friday only and does not remove holidays (its own note says so), and its half-open date range is a convention this page does not set.',
+);
+const AFDC_PHEV = external(
+  'Alternative Fuels Data Center: Plug-In Hybrid Electric Vehicles',
+  'U.S. Department of Energy, Alternative Fuels Data Center',
+  'https://afdc.energy.gov/vehicles/electric-basics-phev',
+  'Plug-in hybrids run on electricity from the grid for about 15 to 60-plus miles in current models, and the engine takes over when the battery is mostly depleted, so fuel use depends on the distance driven between charges. The page gives no electric share, prices or miles per kWh, which are the calculator\u2019s inputs.',
+);
+const ISU_PASTA = external(
+  'Celebrating Spaghetti',
+  'Iowa State University Extension and Outreach, AnswerLine',
+  'https://blogs.extension.iastate.edu/answerline/2021/12/29/celebrating-spaghetti/',
+  'The USDA portion is 2 ounces (56 g) of dry pasta per person, which yields about 1 cup of cooked pasta, and a pound of pasta serves about 8 people at that portion (29 December 2021). The 2.25 cooked-weight multiplier, 140 g per cooked cup and 1 litre of water per 100 g are not on this page.',
+);
+
+const BATCH_7: [string, Reference[]][] = [
+  ['stone-to-kg', [NIST_HB44_C]],
+  ['stone-to-pounds', [NIST_HB44_C]],
+  ['cubic-yards-to-tons-calculator', [LA_COUNTY_WEIGHTS]],
+  ['pizza-party-calculator', [USDA_PIZZA]],
+  ['tap-water-vs-bottled-calculator', [EPA_BOTTLED]],
+  ['business-days-calculator', [REG_CC_BUSINESS_DAY]],
+  ['plug-in-hybrid-economy-calculator', [AFDC_PHEV]],
+  ['dry-to-cooked-pasta-calculator', [ISU_PASTA]],
+];
+
 export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<string, Reference[]>([
   // --- Length -------------------------------------------------------------------------------------------------
   ['mm-to-inches', [b8('The inch is 2.54 cm, printed in boldface, which the page marks as exact, so a millimetre is 1 ÷ 25.4 inch.')]],
@@ -1254,6 +1447,8 @@ export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<stri
   ...GARDEN_LAB_KITCHEN,
   ...HEAT_BASES_AND_SPACING,
   ...BAKING_AND_ENGINES,
+  ...BATCH_6,
+  ...BATCH_7,
 ]);
 
 // Referenced by later entries in this file; kept together so each source is declared once.
