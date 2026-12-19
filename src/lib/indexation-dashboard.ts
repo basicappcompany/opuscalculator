@@ -47,7 +47,7 @@ li span{color:var(--muted);font-size:.85em}a{color:inherit}.big{font-size:1.6rem
 <h1>Indexation dashboard</h1>
 <p>Generated for ${esc(today)} from ${rows.length} URLs. Local file: do not deploy.</p>
 <p class="big">${s.total} published, ${s.indexed} indexed (${pct(s.total ? s.indexed / s.total : 0)})</p>
-<h2>By cohort</h2>
+<h2>By cohort (calculator pages only)</h2>
 <table><thead><tr><th>Cohort</th><th>Published</th><th>Indexed</th><th>Indexation rate</th><th>With clicks</th><th>Click share</th></tr></thead><tbody>${cohortRows}</tbody></table>
 <h2>Promotion gate</h2>
 <ul>${gateRows}</ul>
