@@ -715,6 +715,141 @@ const EVERYDAY: [string, Reference[]][] = [
   ['time-duration-calculator', [DAY]],
 ];
 
+// ---------------------------------------------------------------------------------------------------------------
+// Business arithmetic and basic physics (OpenStax, read 2026-12-19 UTC)
+// ---------------------------------------------------------------------------------------------------------------
+
+const DISCOUNT_MARKUP = openstax2(
+  'Contemporary Mathematics, 6.2 Discounts, Markups, and Sales Tax',
+  'contemporary-mathematics/pages/6-2-discounts-markups-and-sales-tax',
+  'Discount = percent discount \u00d7 original price, so sale price = original price \u00d7 (1 \u2212 percent discount); retail price = cost + percent markup \u00d7 cost = cost \u00d7 (1 + percent markup), with percents as decimals. Stacking a second discount is not described on this page. The page was read to about 40,000 of 56,900 characters.',
+);
+const ROI = openstax2(
+  'Contemporary Mathematics, 6.7 Investments',
+  'contemporary-mathematics/pages/6-7-investments',
+  'Return on investment is ROI = (FV \u2212 P)/P, with P the initial value and FV the value at the end, and it does not take into account how long the investment took. The annualised form the calculator also shows is not on this page. The page was read to about 40,000 of 66,600 characters.',
+);
+const PROFIT_MARGIN = [
+  openstax2(
+    'Principles of Finance, 6.6 Profitability Ratios and the DuPont Method',
+    'principles-finance/pages/6-6-profitability-ratios-and-the-dupont-method',
+    'Profit margin = net income / net sales (example: $35,000 / $120,000 = 0.29, or 29%), the profit returned for every dollar of sales.',
+  ),
+  openstax2(
+    'Introduction to Business, 14.7 Analyzing Financial Statements',
+    'introduction-business/pages/14-7-analyzing-financial-statements',
+    'The ratio of net profit to net sales is the net profit margin, also called return on sales (example: $32,175 / $270,500 = 11.9%). A gross profit margin is not on this page.',
+  ),
+];
+const UNIT_PRICE = openstax2(
+  'Prealgebra 2e, 5.6 Ratios and Rate',
+  'prealgebra-2e/pages/5-6-ratios-and-rate',
+  'To find the unit price, divide the total price by the number of items; the better buy is the item with the lower unit price.',
+);
+const PERSONAL_BUDGET = openstax2(
+  'Contemporary Mathematics, 6.5 Making a Personal Budget',
+  'contemporary-mathematics/pages/6-5-making-a-personal-budget',
+  'A worked example takes $18 an hour for 40 hours a week and 52 weeks a year toward an annual income, and a note warns that monthly take-home pay is not just the hourly rate times 174 hours. The page gives no general conversion formula and its figures are after tax.',
+);
+const ESCAPE_VELOCITY = openstax2(
+  'University Physics Volume 1, 13.3 Gravitational Potential Energy and Total Energy',
+  'university-physics-volume-1/pages/13-3-gravitational-potential-energy-and-total-energy',
+  'Setting the total energy to zero gives the escape velocity v_esc = \u221a(2GM/R) (Equation 13.6), the same for any mass. The circular orbital speed \u221a(GM/r) is not read from this page.',
+);
+const DENSITY_PRESSURE = openstax2(
+  'University Physics Volume 1, 14.1 Fluids, Density, and Pressure',
+  'university-physics-volume-1/pages/14-1-fluids-density-and-pressure',
+  'Density is \u03c1 = m/V (mass over volume) and pressure is p = F/A, the normal force per unit area. The page was read to about 40,000 of 49,800 characters.',
+);
+const FRICTION = openstax2(
+  'University Physics Volume 1, 6.2 Friction',
+  'university-physics-volume-1/pages/6-2-friction',
+  'Kinetic friction is f_k = \u03bc_k N, with \u03bc_k the coefficient of kinetic friction. The braking-distance form v\u00b2/(2\u03bcg) is worked from this with the kinetic energy, not printed on this page.',
+);
+const AVERAGE_SPEED = openstax2(
+  'University Physics Volume 1, 3.2 Instantaneous Velocity and Speed',
+  'university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed',
+  'Average speed is the total distance traveled divided by the elapsed time (Equation 3.5).',
+);
+const WAVE_SPEED = openstax2(
+  'University Physics Volume 1, 16.1 Traveling Waves',
+  'university-physics-volume-1/pages/16-1-traveling-waves',
+  'The wave speed is v = \u03bb/T = \u03bbf, a relationship that holds for all types of waves, so \u03bb = v/f.',
+);
+const MILE = b8('The statute mile is 1.609 344 E+03 m, printed in boldface, which the page marks as exact, so one mile is exactly 1.609344 km.');
+
+const BUSINESS_AND_MOTION: [string, Reference[]][] = [
+  ['discount-calculator', [DISCOUNT_MARKUP]],
+  ['markup-calculator', [DISCOUNT_MARKUP]],
+  ['roi-calculator', [ROI]],
+  ['profit-margin-calculator', PROFIT_MARGIN],
+  ['unit-price-calculator', [UNIT_PRICE]],
+  ['salary-calculator', [PERSONAL_BUDGET]],
+  ['hourly-to-salary-calculator', [PERSONAL_BUDGET]],
+  ['escape-velocity-calculator', [ESCAPE_VELOCITY, NEWTON_G]],
+  ['density-calculator', [DENSITY_PRESSURE]],
+  ['pressure-calculator', [DENSITY_PRESSURE]],
+  ['stopping-distance-calculator', [FRICTION, KINETIC_ENERGY, GRAVITY]],
+  ['average-speed-calculator', [AVERAGE_SPEED, MILE]],
+  ['speed-distance-time-calculator', [AVERAGE_SPEED, MILE]],
+  ['wavelength-calculator', [WAVE_SPEED, LIGHT_SPEED]],
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Land, lawn, pets, food footprint and electricity (read 2026-12-19 UTC)
+// ---------------------------------------------------------------------------------------------------------------
+
+const NIST_ACRE = external(
+  'U.S. Survey Foot: Revised Unit Conversion Factors',
+  NIST,
+  'https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors',
+  'The acre is 43,560 ft\u00b2 = 10 ch\u00b2 = 160 rd\u00b2, which is exactly 4046.856 422 4 m\u00b2 with the international foot; the U.S. survey-foot acre is 4046.872 609 874 m\u00b2 (approximate). The calculator uses the international acre. The hectare and the square mile are not on this page.',
+);
+const UMD_LAWN = external(
+  'Starting a New Lawn',
+  'University of Maryland Extension',
+  'https://extension.umd.edu/resource/starting-new-lawn',
+  'Seeding rates per 1,000 square feet of soil surface: tall fescue 6 to 8 pounds and Kentucky bluegrass 2 to 3 pounds. Rates for other grasses and the halved overseeding rate are not on this page.',
+);
+const MERCK_GESTATION = external(
+  'Approximate Gestation Periods',
+  'Merck Veterinary Manual',
+  'https://www.merckvetmanual.com/multimedia/table/approximate-gestation-periods',
+  'Gestation is 62\u201364 days for the dog counted from ovulation and 58\u201372 days from breeding at an unknown stage of oestrus, and 65 days for the cat.',
+);
+const MERCK_WHELPING = external(
+  'Whelping and Queening in Bitches and Queens',
+  'Merck Veterinary Manual (Davidson AP)',
+  'https://www.merckvetmanual.com/management-and-nutrition/management-of-reproduction-dogs-and-cats/whelping-and-queening-in-bitches-and-queens',
+  'The queen delivers 64\u201366 days from the LH surge triggered by mating, and a bitch 58\u201372 days from the first breeding; the page warns breeding dates do not predict whelping dates closely, so any due date is an estimate.',
+);
+const OWID_FOOD = external(
+  'Greenhouse gas emissions per kilogram of food product',
+  'Our World in Data (Poore and Nemecek, 2018, Science)',
+  'https://ourworldindata.org/grapher/ghg-per-kg-poore',
+  'Global average greenhouse gas emissions per kilogram of food product, in kg CO\u2082-equivalents per kg, weighting non-CO\u2082 gases by 100-year warming, from about 38,700 farms in 119 countries and 40 products (data year 2010, updated 2019). The individual product factors the calculator uses were not read from this page.',
+);
+const EIA_PRICE = external(
+  'Factors affecting electricity prices',
+  'U.S. Energy Information Administration',
+  'https://www.eia.gov/energyexplained/electricity/prices-and-factors-affecting-prices.php',
+  'In 2025 the U.S. annual average residential price of electricity was 17.30 cents per kWh and the all-customer average about 13.63 cents (preliminary data). That is only a benchmark for the price the visitor types; the kWh arithmetic itself is not on this page.',
+);
+
+const LAND_AND_PETS: [string, Reference[]][] = [
+  ['acres-to-hectares', [NIST_ACRE]],
+  ['hectares-to-acres', [NIST_ACRE]],
+  ['acres-to-sq-feet', [NIST_ACRE]],
+  ['sq-miles-to-acres', [NIST_ACRE]],
+  ['area-converter', [NIST_ACRE]],
+  ['grass-seed-calculator', [UMD_LAWN]],
+  ['dog-pregnancy-calculator', [MERCK_GESTATION, MERCK_WHELPING]],
+  ['cat-pregnancy-calculator', [MERCK_GESTATION, MERCK_WHELPING]],
+  ['meat-footprint-calculator', [OWID_FOOD]],
+  ['vegan-footprint-calculator', [OWID_FOOD]],
+  ['electricity-cost-calculator', [EIA_PRICE]],
+];
+
 export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<string, Reference[]>([
   // --- Length -------------------------------------------------------------------------------------------------
   ['mm-to-inches', [b8('The inch is 2.54 cm, printed in boldface, which the page marks as exact, so a millimetre is 1 ÷ 25.4 inch.')]],
@@ -901,6 +1036,8 @@ export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<stri
   ...ENERGY_AND_FOOTPRINT,
   ...CHEMISTRY_AND_BIOLOGY,
   ...EVERYDAY,
+  ...BUSINESS_AND_MOTION,
+  ...LAND_AND_PETS,
 ]);
 
 // Referenced by later entries in this file; kept together so each source is declared once.
