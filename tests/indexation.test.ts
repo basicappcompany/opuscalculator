@@ -251,8 +251,13 @@ describe('checkPromotion (what rollout.ts enforces)', () => {
 });
 
 describe('rollout.ts really refuses (the build fails)', () => {
+  // The refusal tests must not depend on what `npm run gate` last wrote to the committed file (a promotion PR commits
+  // an allowed one), so they load rollout.ts against a gate file that has never been evaluated.
+  const neverEvaluated = () => vi.doMock('../src/config/promotion-gate.json', () => ({ default: { generatedAt: null, allowed: { '2': false, '3': false } } }));
+
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.doUnmock('../src/config/promotion-gate.json');
     vi.resetModules();
   });
 
@@ -262,6 +267,7 @@ describe('rollout.ts really refuses (the build fails)', () => {
     // npm run check:all sets this in the shell; the test must see the build as the host runs it, without the override.
     vi.stubEnv('PROMOTION_GATE_SKIP', '');
     vi.resetModules();
+    neverEvaluated();
     await expect(import('../src/config/rollout')).rejects.toThrow(/Promotion gate: .*never been evaluated/);
   });
 
@@ -271,10 +277,12 @@ describe('rollout.ts really refuses (the build fails)', () => {
     vi.stubEnv('PROMOTION_GATE_SKIP', 'local-only');
     vi.stubEnv('CI', 'true');
     vi.resetModules();
+    neverEvaluated();
     await expect(import('../src/config/rollout')).rejects.toThrow(/Promotion gate/);
     vi.stubEnv('CI', '');
     vi.stubEnv('CF_PAGES', '1');
     vi.resetModules();
+    neverEvaluated();
     await expect(import('../src/config/rollout')).rejects.toThrow(/Promotion gate/);
   });
 
