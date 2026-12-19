@@ -850,6 +850,168 @@ const LAND_AND_PETS: [string, Reference[]][] = [
   ['electricity-cost-calculator', [EIA_PRICE]],
 ];
 
+// ---------------------------------------------------------------------------------------------------------------
+// Garden, lab, kitchen, building and electrical (read 2026-12-19 UTC). Pages that refused the fetch tool (USDA FSIS,
+// NEB, ACOG, USGS, HUD) are not cited.
+// ---------------------------------------------------------------------------------------------------------------
+
+const FAO_SVP = external(
+  'Chapter 3 - Meteorological data (FAO Irrigation and Drainage Paper 56)',
+  'Food and Agriculture Organization of the United Nations',
+  'https://www.fao.org/4/x0490e/x0490e07.htm',
+  'The worked example prints saturation vapour pressure as e\u00b0(T) = 0.6108 exp[17.27 T/(T + 237.3)] (kPa, T in \u00b0C), and the vapour pressure deficit is the difference between the saturation and the actual vapour pressure. The page was read to about 40,000 of 80,400 characters; the leaf-temperature form the calculator uses is not described there.',
+);
+const MERCK_RER = external(
+  'Nutritional Requirements of Small Animals',
+  'Merck Veterinary Manual',
+  'https://www.merckvetmanual.com/management-and-nutrition/nutrition-small-animals/nutritional-requirements-of-small-animals',
+  'The resting energy requirement is RER = 70 \u00d7 (body weight in kg)^0.75 for any body weight, and maintenance needs are a multiple of it (adult dogs 1.6 neutered or 1.8 intact, puppies under 4 months 3, adult cats 1.2 neutered or 1.4 intact, kittens 2.5). Any animal may need about 30% more or less.',
+);
+const ISU_DLI = external(
+  'How to Determine How Much Supplemental Light to Provide for Indoor Plants',
+  'Iowa State University Extension and Outreach, Yard and Garden',
+  'https://yardandgarden.extension.iastate.edu/how-to/how-determine-how-much-supplemental-light-provide-indoor-plants',
+  'Daily light integral is DLI = PPFD \u00d7 hours of light \u00d7 0.0036 (mol per square metre per day, PPFD in \u00b5mol per square metre per second).',
+);
+const OSU_BUSHELS = external(
+  'Bushels, Test Weights, and Calculations',
+  'Ohio State University, College of Food, Agricultural, and Environmental Sciences',
+  'https://cfaes.osu.edu/fact-sheet/bushels-test-weights-and-calculations',
+  'Standard bushel weights in pounds: corn 56, soybeans 60, wheat 60, rye 56, barley 48 and oats 32. Actual test weights vary with grade and moisture, so these are trade conventions, not measurements.',
+);
+const THERMO_ANNEALING = external(
+  'PCR Cycling Parameters\u2014Six Key Considerations for Success',
+  'Thermo Fisher Scientific',
+  'https://www.thermofisher.com/us/en/home/life-science/cloning/cloning-learning-center/invitrogen-school-of-molecular-biology/pcr-education/pcr-reagents-enzymes/pcr-cycling-considerations.html',
+  'A general rule of thumb is to begin with an annealing temperature 3\u20135 \u00b0C lower than the lowest Tm of the primers, and the simplest Tm estimate is 4(G + C) + 2(A + T). The calculator\u2019s 64.9 + 41 \u00d7 (G+C \u2212 16.4)/N form is not on this page.',
+);
+const CORNELL_PRIMER = external(
+  'Sanger Sequencing: primer design',
+  'Cornell Institute of Biotechnology, Cornell University',
+  'https://www.biotech.cornell.edu/core-facilities-brc/facilities/genomics-facility/qc-troubleshooting/sanger-sequencing-primer-design',
+  'The page prints Td = 2(A + T) + 4(G + C) (noting it is really a dissociation temperature) and a length-based Tm = 60 + 41(G + C)/L \u2212 500/L; the 64.9 + 41 \u00d7 (G+C \u2212 16.4)/N form is not on this page.',
+);
+const OPENSTAX_MENDEL = openstax2(
+  'Biology 2e, 12.3 Laws of Inheritance',
+  'biology-2e/pages/12-3-laws-of-inheritance',
+  'The Punnett square predicts offspring from parents of known genotypes, independent allele sorting lets the product rule combine probabilities, and the cross supports the 3:1 phenotype ratio. The 1:2:1 genotype ratio is not stated on the page.',
+);
+const OPENSTAX_CODE = openstax2(
+  'Biology 2e, 15.1 The Genetic Code',
+  'biology-2e/pages/15-1-the-genetic-code',
+  'Each amino acid is defined by a three-nucleotide codon, AUG is the start codon and also codes for methionine, and three of the 64 codons terminate protein synthesis. Base-by-base complementarity of mRNA to the template strand is not spelled out on the page.',
+);
+const LIBRETEXTS_DIVERSITY = external(
+  'Introduction, Simpson\u2019s Index and Shannon-Weiner Index',
+  'Statistics LibreTexts (Kiernan D, Natural Resources Biometrics)',
+  'https://stats.libretexts.org/Bookshelves/Applied_Statistics/Natural_Resources_Biometrics_(Kiernan)/10:_Quantitative_Measures_of_Diversity_Site_Similarity_and_Habitat_Suitability/10.01:_Introduction__Simpsons_Index_and_Shannon-Weiner_Index',
+  'The Shannon index is H\u2019 = \u2212\u03a3 pi ln(pi), it equals ln R when all R species are equally common, and Simpson\u2019s D = \u03a3 pi\u00b2. The evenness formula J = H\u2019/ln S and the 1 \u2212 \u03a3 pi\u00b2 form are not printed on this page.',
+);
+const CLEMSON_TURKEY = external(
+  'How to Cook Turkey (HGIC 3560)',
+  'Clemson University Cooperative Extension, Home & Garden Information Center',
+  'https://hgic.clemson.edu/factsheet/how-to-cook-turkey/',
+  'A frozen turkey takes about 24 hours for every 4 to 5 pounds to thaw in the refrigerator and about 30 minutes per pound in cold water; unstuffed roasting at 325 \u00b0F takes 2\u00be\u20133 hours for 8\u201312 lb, 3\u20133\u00be for 12\u201314 lb, 3\u00be\u20134\u00bc for 14\u201318 lb, 4\u00bc\u20134\u00bd for 18\u201320 lb and 4\u00bd\u20135 for 20\u201324 lb (page updated 2009).',
+);
+const BJCP_ATTENUATION = external(
+  'Yeast and Fermentation (Beer Exam Study Guide)',
+  'Beer Judge Certification Program',
+  'https://www.bjcp.org/exam-certification/program/studying/beer-exam-study-guide/yeast-and-fermentation/',
+  'Apparent attenuation is a percentage whose numerator is the difference between original and final gravity and whose denominator is the original gravity. The alcohol-by-volume factor of 131.25 was not confirmed from a page that was read.',
+);
+const EPA_TREE = external(
+  'Greenhouse Gas Equivalencies Calculator - Calculations and References',
+  'U.S. Environmental Protection Agency',
+  'https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references',
+  'EPA\u2019s factor for an urban tree is 0.060 metric ton of CO\u2082 per tree planted per year, from trees allowed to grow for 10 years. The calculator\u2019s own per-tree input is the visitor\u2019s; this is only the EPA benchmark. The page was read to about 40,000 of 69,900 characters.',
+);
+const PREALGEBRA_TIP = openstax2(
+  'Prealgebra 2e, 6.2 Solve General Applications of Percent',
+  'prealgebra-2e/pages/6-2-solve-general-applications-of-percent',
+  'The amount of a tip is the percent times the bill (20% of $80 is 0.20 \u00d7 80 = $16).',
+);
+const WEIGHTED_MEAN = openstax2(
+  'Principles of Finance 2e, 13.1 Measures of Center',
+  'principles-finance-2e/pages/13-1-measures-of-center',
+  'The weighted mean is the sum of each value times its weight divided by the sum of the weights.',
+);
+const CORNELL_VOLUME = external(
+  'Compost Use Estimator',
+  'Cornell Waste Management Institute',
+  'https://compost.css.cornell.edu/market-label/guidelines/formula.htm',
+  'Volume required in cubic yards = area (sq. ft.) \u00d7 depth (inches) \u00d7 0.0031, the same as dividing cubic feet by 27 (1/324 = 0.0031). It is a compost guide, so bag counts, waste and material weights are not on it.',
+);
+
+const GARDEN_LAB_KITCHEN: [string, Reference[]][] = [
+  ['vpd-calculator', [FAO_SVP]],
+  ['dog-food-calculator', [MERCK_RER]],
+  ['daily-light-integral-calculator', [ISU_DLI]],
+  ['grain-conversion-calculator', [OSU_BUSHELS]],
+  ['annealing-temperature-calculator', [THERMO_ANNEALING, CORNELL_PRIMER]],
+  ['punnett-square-calculator', [OPENSTAX_MENDEL]],
+  ['dna-to-mrna-calculator', [OPENSTAX_CODE]],
+  ['shannon-diversity-index-calculator', [LIBRETEXTS_DIVERSITY]],
+  ['turkey-thawing-calculator', [CLEMSON_TURKEY]],
+  ['turkey-cooking-time-calculator', [CLEMSON_TURKEY]],
+  ['abv-calculator', [BJCP_ATTENUATION]],
+  ['tree-benefits-calculator', [EPA_TREE]],
+  ['tip-calculator', [PREALGEBRA_TIP]],
+  ['split-bill-calculator', [PREALGEBRA_TIP]],
+  ['final-grade-calculator', [WEIGHTED_MEAN]],
+  ['mulch-calculator', [CORNELL_VOLUME]],
+  ['raised-bed-soil-calculator', [CORNELL_VOLUME]],
+  ['concrete-calculator', [CORNELL_VOLUME]],
+  ['gravel-calculator', [CORNELL_VOLUME]],
+  ['cubic-yards-calculator', [CORNELL_VOLUME]],
+  ['square-footage-calculator', [RECTANGLES]],
+  ['wall-square-footage-calculator', [RECTANGLES]],
+  ['tile-calculator', [RECTANGLES]],
+  ['watts-to-amps-calculator', [ELECTRIC_POWER]],
+  ['led-resistor-calculator', [OHMS_LAW, ELECTRIC_POWER]],
+  ['running-pace-calculator', [MILE]],
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Heat, bases, due dates, plant spacing and sod (read 2026-12-19 UTC)
+// ---------------------------------------------------------------------------------------------------------------
+
+const SPECIFIC_HEAT = openstax2(
+  'University Physics Volume 2, 1.4 Heat Transfer, Specific Heat, and Calorimetry',
+  'university-physics-volume-2/pages/1-4-heat-transfer-specific-heat-and-calorimetry',
+  'Heat transfer is Q = mc\u0394T (equation 1.5), and Table 1.3 gives the specific heat of water at 15.0 \u00b0C as 4186 J/(kg\u00b7\u00b0C). A heater\u2019s power and efficiency are not on this page.',
+);
+const BASE_SYSTEMS = openstax2(
+  'Contemporary Mathematics, 4.3 Converting with Base Systems',
+  'contemporary-mathematics/pages/4-3-converting-with-base-systems',
+  'In base 2 the place values are powers of 2 (1011 in base 2 is 1\u00d78 + 0\u00d74 + 1\u00d72 + 1\u00d71 = 11), and a base 10 number is converted to base 2 by repeated division by 2, writing the remainders in reverse order (100 is 1100100 in base 2).',
+);
+const STATPEARLS_DATING = external(
+  'Pregnancy Dating (Archived)',
+  'StatPearls Publishing, NCBI Bookshelf (Morgan JA, Cooper DB; last update September 2022)',
+  'https://www.ncbi.nlm.nih.gov/sites/books/NBK442018/',
+  'Add 7 days and 9 months to the last menstrual period, equivalent to 280 days, to estimate the date of delivery; the method assumes a regular 28-day cycle with ovulation on day 14. The page is marked archived for historical reference, and the ultrasound correction rules are not used by the calculator.',
+);
+const UGA_SPACING = external(
+  'Conversion Tables, Formulas and Suggested Guidelines for Horticultural Use (Bulletin 931)',
+  'University of Georgia Cooperative Extension (Pennisi BV)',
+  'https://fieldreport.caes.uga.edu/publications/B931/',
+  'Table 31 gives plants per 100 ft\u00b2 for square and triangular spacing: at 4 in, 900 square against 1,039 triangular, with the row distance 0.866 times the spacing (the page prints 0.886, but its own 3.46 in and 1,039 plants match 0.866). Rounding the count down is the calculator\u2019s choice.',
+);
+const MSU_SOD = external(
+  'Sod Installation and Maintenance',
+  'Mississippi State University Extension Service (McCurdy J, Stewart B)',
+  'https://accessibility.extension.msstate.edu/publications/sod-installation-and-maintenance',
+  'Work out the square feet needed and buy approximately 5 percent more sod than you think you will need; a pallet typically contains 450 to 500 square feet, and one square yard is 9 square feet.',
+);
+
+const HEAT_BASES_AND_SPACING: [string, Reference[]][] = [
+  ['time-to-heat-water-calculator', [SPECIFIC_HEAT]],
+  ['binary-converter', [BASE_SYSTEMS]],
+  ['pregnancy-due-date-calculator', [STATPEARLS_DATING]],
+  ['plant-spacing-calculator', [UGA_SPACING]],
+  ['sod-calculator', [MSU_SOD]],
+];
+
 export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<string, Reference[]>([
   // --- Length -------------------------------------------------------------------------------------------------
   ['mm-to-inches', [b8('The inch is 2.54 cm, printed in boldface, which the page marks as exact, so a millimetre is 1 ÷ 25.4 inch.')]],
@@ -1038,6 +1200,8 @@ export const COHORT2_REFERENCES: ReadonlyMap<string, Reference[]> = new Map<stri
   ...EVERYDAY,
   ...BUSINESS_AND_MOTION,
   ...LAND_AND_PETS,
+  ...GARDEN_LAB_KITCHEN,
+  ...HEAT_BASES_AND_SPACING,
 ]);
 
 // Referenced by later entries in this file; kept together so each source is declared once.
