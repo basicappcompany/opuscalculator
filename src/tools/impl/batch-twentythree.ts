@@ -51,7 +51,7 @@ export const TEXT_Y = [
     ],
     fields: [f.area('t', 'Text', 'Hi \u{1F600} there \u{1F389}', { rows: 4 })],
     run: (v) => {
-      const re = /\p{Extended_Pictographic}[️‍\u{1F3FB}-\u{1F3FF}]*/gu;
+      const re = /\p{Extended_Pictographic}(?:\uFE0F|\u200D|[\u{1F3FB}-\u{1F3FF}])*/gu;
       const n = (v.t.match(re) ?? []).length;
       const res = v.t
         .replace(re, '')

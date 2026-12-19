@@ -459,7 +459,7 @@ export const TEXT_B = [
       const norm = (s: string): string => (isOn(v.ignoreSpace) ? s.trim() : s)[isOn(v.ignoreCase) ? 'toLowerCase' : 'toString']();
       const A = lines(v.a);
       const B = lines(v.b);
-      const dp: number[][] = Array.from({ length: A.length + 1 }, () => new Array<number>(B.length + 1).fill(0));
+      const dp: number[][] = Array.from({ length: A.length + 1 }, () => Array.from({ length: B.length + 1 }, () => 0));
       for (let i = A.length - 1; i >= 0; i--)
         for (let j = B.length - 1; j >= 0; j--) dp[i][j] = norm(A[i]) === norm(B[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
       const rows: string[][] = [];

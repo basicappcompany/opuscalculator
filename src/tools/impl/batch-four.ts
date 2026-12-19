@@ -305,7 +305,7 @@ export const DEVELOPER_D = [
       const warn = [
         v.title.length > 60 ? `The title is ${v.title.length} characters; about 60 is shown.` : '',
         v.desc.length > 160 ? `The description is ${v.desc.length} characters; about 160 is shown.` : '',
-        v.img.trim() && !/^https:\/\//.test(v.img.trim()) ? 'The image address should start with https://.' : '',
+        v.img.trim() && !v.img.trim().startsWith('https://') ? 'The image address should start with https://.' : '',
       ].filter(Boolean);
       return [...(warn.length ? [msg('info', warn.join(' '))] : []), out(tags.join('\n'), 'Meta tags', 10)];
     },
