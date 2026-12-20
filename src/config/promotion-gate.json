@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-19T22:31:30.550Z",
+  "generatedAt": "2026-12-20T20:10:29.216Z",
   "allowed": {
     "2": true,
     "3": false
   },
   "reasons": {
     "2": [],
-    "3": ["Cohort 2 has no pages in the data, so there is nothing to measure"]
+    "3": ["Cohort 2 indexation is 0.0%; it must be above 40.0%", "Only 0.0% of cohort 2 pages have organic clicks; at least 20.0% are needed"]
   },
-  "rows": 82,
+  "rows": 324,
   "toolWaves": {
     "allowed": {
       "2": false,
       "3": false
     },
     "reasons": {
-      "2": ["Only 0.0% of tool wave 1 pages have organic clicks; at least 20.0% are needed"],
+      "2": ["Tool wave 1 indexation is 0.0%; it must be above 40.0%", "Only 0.0% of tool wave 1 pages have organic clicks; at least 20.0% are needed"],
       "3": ["Tool wave 2 has no pages in the data, so there is nothing to measure"]
     }
   }
