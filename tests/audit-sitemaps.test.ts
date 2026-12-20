@@ -161,6 +161,7 @@ describe('the real sitemaps', () => {
         .sort(),
     );
     expect(paths).toContain('/');
+    expect(paths).toContain('/categories/');
     expect(collectEntries().length).toBe(paths.length);
   });
 });

@@ -1,0 +1,70 @@
+---
+// Category overview: one tile per category hub that renders, with its calculator count. Only hubs that render are
+// linked (CLAUDE.md rule 6), so a category with nothing published is not listed.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import Breadcrumbs from '../../components/calculator/Breadcrumbs.astro';
+import { CATEGORY_LABELS } from '../../lib/categories';
+import { CATEGORY_ICON_PATH, TILE_COLOURS } from '../../lib/category-art';
+import { getRenderableHubs, hubPathFor, CATEGORIES_INDEX_PATH } from '../../lib/hubs';
+import { getCalculatorsByCategory } from '../../lib/registry';
+import { absoluteUrl, breadcrumbList } from '../../lib/seo';
+
+const hubs = getRenderableHubs().map((h) => ({ hub: h, count: getCalculatorsByCategory(h.category).length }));
+const total = hubs.reduce((n, h) => n + h.count, 0);
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Categories' }];
+const title = 'Calculator Categories: Finance, Health, Maths and More';
+const description = `Browse all ${hubs.length} calculator categories on Opus Calculator, from finance and health to maths and conversions, with the number of calculators in each.`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Opus Calculator categories',
+      url: absoluteUrl(CATEGORIES_INDEX_PATH),
+      description,
+      hasPart: hubs.map(({ hub }) => ({ '@type': 'CollectionPage', name: CATEGORY_LABELS[hub.category], url: absoluteUrl(hubPathFor(hub.category)) })),
+    },
+    { '@id': `${absoluteUrl(CATEGORIES_INDEX_PATH)}#breadcrumb`, ...breadcrumbList(crumbs) },
+  ],
+};
+---
+
+<BaseLayout title={`${title} | Opus Calculator`} description={description} path={CATEGORIES_INDEX_PATH}>
+  <JsonLd slot="head" data={jsonLd} />
+  <Breadcrumbs items={crumbs} />
+  <h1 class="mt-4 text-4xl sm:text-5xl">All calculator categories</h1>
+  <p class="mt-4 max-w-3xl text-lg">
+    Every calculator on Opus Calculator sits in one of {hubs.length} categories. Pick one to see its calculators grouped by what you are trying to work out,
+    each with the formula and sources shown. {total} calculators in all.
+  </p>
+  <ul class="pop-tiles mt-8">
+    {hubs.map(({ hub, count }, n) => (
+      <li>
+        <a href={hubPathFor(hub.category)} class={`pop-tile h-full ${TILE_COLOURS[n % TILE_COLOURS.length]}`}>
+          <span class="pop-tile-icon">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              class="stroke-ink"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={CATEGORY_ICON_PATH[hub.category]} />
+            </svg>
+          </span>
+          <span>
+            <span class="block font-display text-xl font-extrabold">{CATEGORY_LABELS[hub.category]}</span>
+            <span class="block text-sm font-medium">
+              {count} {count === 1 ? 'calculator' : 'calculators'}
+            </span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
