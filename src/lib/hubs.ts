@@ -50,4 +50,5 @@ export function hubPath(category: Category): string | undefined {
   return hubPathFor(category);
 }
 
+export const CATEGORIES_INDEX_PATH = '/categories/';
 export const hubPathFor = (category: Category): string => `/categories/${category}/`;
