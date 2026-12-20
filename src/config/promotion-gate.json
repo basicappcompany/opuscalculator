@@ -1,4 +1,22 @@
 {
-  "generatedAt": null,
-  "allowed": { "2": false, "3": false }
+  "generatedAt": "2026-12-19T22:31:30.550Z",
+  "allowed": {
+    "2": true,
+    "3": false
+  },
+  "reasons": {
+    "2": [],
+    "3": ["Cohort 2 has no pages in the data, so there is nothing to measure"]
+  },
+  "rows": 82,
+  "toolWaves": {
+    "allowed": {
+      "2": false,
+      "3": false
+    },
+    "reasons": {
+      "2": ["Only 0.0% of tool wave 1 pages have organic clicks; at least 20.0% are needed"],
+      "3": ["Tool wave 2 has no pages in the data, so there is nothing to measure"]
+    }
+  }
 }
