@@ -15,6 +15,12 @@ export type Fetcher = (
   init: { method: string; headers: Record<string, string>; body: string },
 ) => Promise<{ ok: boolean; status: number; json(): Promise<unknown>; text(): Promise<string> }>;
 
+/** The daily URL Inspection quota is used up (HTTP 429, or Google names the quota): the caller should stop, not skip. */
+export class QuotaError extends Error {}
+
+/** A request that failed in a way worth trying again: the connection dropped, or Google answered 5xx. */
+class TransientError extends Error {}
+
 export interface ServiceAccount {
   client_email: string;
   private_key: string;
@@ -61,15 +67,26 @@ export class SearchConsole {
     private readonly site: string,
     private readonly fetcher: Fetcher,
     private readonly now: () => number = () => Date.now(),
+    private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
   ) {}
 
   private async post(url: string, body: unknown, auth: string, contentType = 'application/json'): Promise<unknown> {
-    const res = await this.fetcher(url, {
-      method: 'POST',
-      headers: { 'Content-Type': contentType, ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
-      body: typeof body === 'string' ? body : JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`${url} answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    let res;
+    try {
+      res = await this.fetcher(url, {
+        method: 'POST',
+        headers: { 'Content-Type': contentType, ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
+        body: typeof body === 'string' ? body : JSON.stringify(body),
+      });
+    } catch (error) {
+      throw new TransientError(`${url}: ${(error as Error).message}`);
+    }
+    if (!res.ok) {
+      const text = (await res.text()).slice(0, 300);
+      const message = `${url} answered ${res.status}: ${text}`;
+      if (res.status === 429 || /quota|RESOURCE_EXHAUSTED/i.test(text)) throw new QuotaError(message);
+      throw res.status >= 500 ? new TransientError(message) : new Error(message);
+    }
     return res.json();
   }
 
@@ -85,8 +102,22 @@ export class SearchConsole {
     return this.token;
   }
 
-  /** URL Inspection API: coverage state and last crawl time of one URL. */
-  async inspect(url: string): Promise<{ coverageState: string; lastCrawlDate: string }> {
+  /**
+   * URL Inspection API: coverage state and last crawl time of one URL. A dropped connection or a 5xx is tried again
+   * (up to `retries` more times, with a growing pause); a quota answer throws QuotaError at once; any other failure throws.
+   */
+  async inspect(url: string, retries = 2): Promise<{ coverageState: string; lastCrawlDate: string }> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.inspectOnce(url);
+      } catch (error) {
+        if (!(error instanceof TransientError) || attempt >= retries) throw error;
+        await this.sleep(1000 * 2 ** attempt);
+      }
+    }
+  }
+
+  private async inspectOnce(url: string): Promise<{ coverageState: string; lastCrawlDate: string }> {
     const out = (await this.post(
       'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',
       { inspectionUrl: url, siteUrl: this.site },

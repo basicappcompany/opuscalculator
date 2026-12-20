@@ -8,7 +8,7 @@
 // as the deployed site. It never prints the credentials.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { CSV_COLUMNS, cohortOfSitemap, mergeRows, parseCsv, pickStale, toCsv, type IndexRow, type UrlToCheck } from '../src/lib/indexation';
-import { SearchConsole, parseCredentials } from '../src/lib/search-console';
+import { QuotaError, SearchConsole, parseCredentials } from '../src/lib/search-console';
 import { readSitemaps } from './dist-reader';
 import { toolPath, toolRegistry, waveOf } from '../src/tools/registry';
 
@@ -58,7 +58,8 @@ export default async function main(args: string[]): Promise<number> {
         inspected.set(url, await client.inspect(url));
       } catch (error) {
         console.error(`  ${url}: ${(error as Error).message.slice(0, 160)}`);
-        break; // most likely the daily quota: keep what we have and stop
+        if (error instanceof QuotaError) break; // the daily quota is used up: keep what we have and stop
+        // anything else (a dropped connection that survived the retries, a bad answer for one URL): skip this URL, go on
       }
     }
   }

@@ -25,7 +25,7 @@ import {
   type IndexRow,
 } from '../src/lib/indexation';
 import { renderDashboard } from '../src/lib/indexation-dashboard';
-import { SearchConsole, parseCredentials, signJwt, type Fetcher } from '../src/lib/search-console';
+import { QuotaError, SearchConsole, parseCredentials, signJwt, type Fetcher } from '../src/lib/search-console';
 import { goneResponse, isGone, onRequest } from '../functions/_middleware';
 
 const fixture = parseCsv(readFileSync('tests/fixtures/mock-indexation.csv', 'utf8'));
@@ -358,6 +358,43 @@ describe('Search Console client (no network)', () => {
   it('turns an API error into a message that includes the status', async () => {
     const bad: Fetcher = async (url) => (url.includes('oauth2') ? reply({ access_token: 't' }) : reply({ error: 'quota' }, false, 429));
     await expect(new SearchConsole(creds, 'x', bad).inspect('u')).rejects.toThrow(/answered 429/);
+    await expect(new SearchConsole(creds, 'x', bad).inspect('u')).rejects.toBeInstanceOf(QuotaError);
+  });
+
+  const ok = reply({ inspectionResult: { indexStatusResult: { coverageState: 'Submitted and indexed', lastCrawlTime: '2026-11-18T03:04:05Z' } } });
+  const noWait = async () => {};
+
+  it('retries a dropped connection and a 5xx, then succeeds', async () => {
+    let n = 0;
+    const flaky: Fetcher = async (url) => {
+      if (url.includes('oauth2')) return reply({ access_token: 't' });
+      n++;
+      if (n === 1) throw new TypeError('fetch failed');
+      if (n === 2) return reply({ error: 'busy' }, false, 503);
+      return ok;
+    };
+    const client = new SearchConsole(creds, 'x', flaky, () => 5000, noWait);
+    expect(await client.inspect('u')).toEqual({ coverageState: 'Submitted and indexed', lastCrawlDate: '2026-11-18' });
+    expect(n).toBe(3);
+  });
+
+  it('gives up after the retries, and does not retry a quota answer or a 403', async () => {
+    let n = 0;
+    const down: Fetcher = async (url) => {
+      if (url.includes('oauth2')) return reply({ access_token: 't' });
+      n++;
+      throw new TypeError('fetch failed');
+    };
+    await expect(new SearchConsole(creds, 'x', down, () => 5000, noWait).inspect('u')).rejects.toThrow(/fetch failed/);
+    expect(n).toBe(3);
+    const down403: Fetcher = async (url) => {
+      if (url.includes('oauth2')) return reply({ access_token: 't' });
+      n++;
+      return reply({ error: 'no' }, false, 403);
+    };
+    n = 0;
+    await expect(new SearchConsole(creds, 'x', down403, () => 5000, noWait).inspect('u')).rejects.toThrow(/answered 403/);
+    expect(n).toBe(1);
   });
 });
 
