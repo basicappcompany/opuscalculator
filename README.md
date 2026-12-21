@@ -44,7 +44,7 @@ src/components/    widget (React island), layouts A/B/C, ad slot, disclaimer, he
 src/content/       category hub copy, YMYL disclaimers and reviewers
 src/config/        rollout flags, promotion gate, pruned and gone lists, site facts (jurisdiction, mailboxes)
 src/styles/        tokens.css, the one source of design tokens
-src/pages/         home, calculators/[slug], categories/[category], about, policy and legal pages, 404, 500, sitemap endpoints
+src/pages/         home, calculators/[slug], categories (overview) and categories/[category], about, policy and legal pages, 404, 500, sitemap endpoints
 public/            favicon, social image, robots.txt and _headers (security headers)
 scripts/           count-calculators, link-audit, verify-dist, check-security, check-bundle-size, a11y, prelaunch-audit, check-lockfile, run.mjs (runs a .ts script through Vite)
 tests/             calculator tests plus registry, generator, layout, widget, SEO, currency, security, design-token and audit tests; tests/e2e and tests/visual are Playwright
