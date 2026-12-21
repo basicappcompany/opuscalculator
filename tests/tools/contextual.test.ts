@@ -11,7 +11,14 @@ describe('tools that go with a calculator', () => {
     // "percentage" contains "age" and "mortgage" contains "age": neither is a date calculator
     expect(toolsForCalculator('percentage-calculator', 4, 1)).toEqual([]);
     // unit conversions, a capacitor "combination" and a clock-hand angle are not dates, chance or time zones
-    for (const slug of ['seconds-to-days', 'days-to-weeks', 'capacitor-combination-calculator', 'clock-hand-angle-calculator'])
+    for (const slug of [
+      'seconds-to-days',
+      'days-to-weeks',
+      'capacitor-combination-calculator',
+      'clock-hand-angle-calculator',
+      'hamming-code-parity-bits-calculator',
+      'birthday-problem-calculator',
+    ])
       expect(toolsForCalculator(slug, 4, 1)).toEqual([]);
     expect(toolsForCalculator('mortgage-calculator', 4, 1)).toEqual([]);
   });

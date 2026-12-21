@@ -10,28 +10,12 @@ interface Rule {
 const RULES: readonly Rule[] = [
   { words: ['business', 'working', 'workday', 'workdays', 'weekday', 'weekdays'], tools: ['working-days', 'date-difference'] },
   {
-    words: ['date', 'dates', 'calendar', 'countdown', 'birthday', 'anniversary', 'due'],
+    words: ['date', 'dates', 'calendar', 'countdown', 'anniversary', 'due'],
     tools: ['date-difference', 'day-of-week', 'working-days'],
   },
   { words: ['timezone', 'utc', 'gmt'], tools: ['time-zone-converter'] },
   {
-    words: [
-      'byte',
-      'bytes',
-      'bit',
-      'bits',
-      'kilobytes',
-      'megabytes',
-      'gigabytes',
-      'terabytes',
-      'storage',
-      'bandwidth',
-      'download',
-      'upload',
-      'mbps',
-      'kbps',
-      'gbps',
-    ],
+    words: ['byte', 'bytes', 'kilobytes', 'megabytes', 'gigabytes', 'terabytes', 'storage', 'bandwidth', 'download', 'upload', 'mbps', 'kbps', 'gbps'],
     tools: ['file-size-converter', 'download-time-calculator'],
   },
   {
