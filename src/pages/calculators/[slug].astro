@@ -78,7 +78,7 @@ const jsonLd = calculatorJsonLd(config, path, crumbs);
           <CalculatorWidget slot="widget" client:load spec={spec} variant={WIDGET_VARIANT[layout]} />
         </LayoutC>
       )}
-      <RelatedTools />
+      <RelatedTools slug={config.slug} />
     </div>
     <AdSlot size="side" place="right margin" />
   </div>
