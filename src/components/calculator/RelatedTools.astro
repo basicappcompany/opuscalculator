@@ -1,17 +1,26 @@
 ---
 // "See all N tools" block under every calculator. Renders nothing while no tool is live (TOOLS_WAVE, default 0),
-// so a calculator never links to a page that does not exist (rule 6).
+// so a calculator never links to a page that does not exist (rule 6). A calculator with tools that fit it (dates,
+// storage sizes, chance, invoices; see tools/contextual.ts) lists those; any other lists the general ones.
+import { toolsForCalculator } from '../../tools/contextual';
 import { getLiveTools, toolPath, TOOLS_HUB_PATH } from '../../tools/registry';
 
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
 const live = getLiveTools();
-const popular = live.filter((t) => t.wave === 1).slice(0, 6);
+const fitting = toolsForCalculator(slug)
+  .map((s) => live.find((t) => t.slug === s))
+  .filter((t): t is NonNullable<typeof t> => Boolean(t));
+const popular = fitting.length ? fitting : live.filter((t) => t.wave === 1).slice(0, 6);
 ---
 
 {live.length > 0 && (
   <section aria-labelledby="related-tools-heading" class="mt-10">
     <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
       <h2 id="related-tools-heading" class="text-xl font-bold">
-        Free tools
+        {fitting.length ? 'Tools that go with this calculator' : 'Free tools'}
       </h2>
       <a href={TOOLS_HUB_PATH} class="pop-btn pop-btn--plain">
         See all {live.length} tools
