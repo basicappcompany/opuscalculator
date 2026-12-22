@@ -26,14 +26,26 @@ AdSense unit and Google's script loads once, after the calculator is ready and a
 
 ## What else changes in the same pull request (I do these)
 
-- `public/ads.txt`: one line, `google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0`. AdSense needs it at the site root.
-- The CSP in `public/_headers` and the host list in `scripts/check-security.ts`: add Google's ad hosts (script, frame and
-  connection sources). I will take the exact list from Google's current CSP guidance for AdSense when I do it, and the build's
-  security check will fail until the two files agree.
+- `/ads.txt` is built (23 Dec, `src/pages/ads.txt.ts`): while ads are off it is one comment line, and setting `client` in
+  `src/config/ads.ts` makes it `google.com, pub-<digits>, DIRECT, f08c47fec0942fa0`. Nothing else to edit.
+- **Content Security Policy** (found 23 Dec): Google publishes no host list for AdSense. Its page says it supports only a strict,
+  nonce-based CSP, because the domains change (https://developers.google.com/publisher-tag/guides/content-security-policy). A static
+  host cannot add a nonce to every page, so the plan is the one used for Cloudflare's beacon: on a preview deployment with the
+  real publisher id, serve `Content-Security-Policy-Report-Only` (a copy of the site CSP), load a page in Chrome, and add exactly
+  the hosts the violations name to `public/_headers` (site and `/embed/*` blocks) and to `KNOWN_HOSTS` in
+  `scripts/check-security.ts`, with the reason. Do not add hosts from memory or from a third-party list. Until then the build refuses
+  to switch ads on: `adsCspProblems()` in `check-security` fails if `client` is set and `script-src` lacks
+  `https://pagead2.googlesyndication.com`. Whether `https:` in `script-src` is acceptable instead is a security decision for the owner.
 - `/privacy` and `/ad-disclosure`: the cookies Google's ads can set (the privacy page already has the text for that).
 - The wording on `/ad-disclosure`, `/how-we-make-money`, `/about`, `/editorial-policy`, `/privacy` and `/accessibility`: since 30 Nov they say no advertisements are shown yet. Change them back to the present tense, and update the matching assertion in `tests/ymyl-and-static-pages.test.ts`.
-- A cookie-consent banner, if you want EEA, UK and Swiss visitors: Google requires a certified consent tool for them. This needs
-  a decision (a free certified tool, or serving non-personalised ads only) and is a separate pull request.
+- **Consent (EEA, UK, Switzerland): use Google's own free certified message, Privacy & messaging, set up in the AdSense dashboard.**
+  It is delivered by the same AdSense script, so the site needs no banner code of its own, and a banner we wrote would not be
+  certified, so it would not be enough. Owner steps: in AdSense open Privacy & messaging, create the European regulations message,
+  pick the sites, and publish it. Google's help says AdSense adds the revocation link ("Privacy and cookie settings") itself for sites
+  that show the message; if it does not appear on a preview, add `googlefc.callbackQueue.push(googlefc.showRevocationMessage)` on
+  a footer link (Google's Privacy & Messaging JavaScript API page, https://developers.google.com/funding-choices/fc-api-docs).
+  Check on the live page, in a browser with an EU address or Google's preview, that the message shows before an ad is served.
+  The message's host also goes through the Report-Only step above.
 
 ## Before switching on
 

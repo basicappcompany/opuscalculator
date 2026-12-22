@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADS, adIsLive, hubAdCount, placeSlug, slotIdFor, slotIsLive, type AdsConfig } from '../src/config/ads';
+import { ADS, adIsLive, adsTxt, hubAdCount, placeSlug, slotIdFor, slotIsLive, type AdsConfig } from '../src/config/ads';
 
 const live: AdsConfig = {
   client: 'ca-pub-1234567890123456',
@@ -44,5 +44,15 @@ describe('ad configuration (plug and play)', () => {
     expect(hubAdCount(7)).toBe(1);
     expect(hubAdCount(8)).toBe(2);
     expect(hubAdCount(200)).toBe(2);
+  });
+});
+
+describe('ads.txt', () => {
+  it('is a single comment while ads are off', () => {
+    expect(adsTxt(ADS)).toBe('# No ad network is switched on for opuscalculator.com.\n');
+  });
+  it('is the one AdSense line once a publisher id is set', () => {
+    expect(adsTxt(live)).toBe('google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n');
+    expect(adsTxt({ client: 'pub-123', slots: {} })).toMatch(/^#/);
   });
 });

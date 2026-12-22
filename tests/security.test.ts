@@ -8,6 +8,7 @@ import { registry } from '../src/lib/registry';
 import {
   KNOWN_HOSTS,
   REQUIRED_HEADERS,
+  adsCspProblems,
   checkHeaders,
   checkPublicVars,
   externalHosts,
@@ -205,5 +206,17 @@ describe('files that can hold a secret stay out of git (.gitignore, not only a d
   it('still commits the example file (names only) and the project docs skill', () => {
     expect(ignored('.env.example')).toBe(false);
     expect(ignored('.claude/skills/docs-sync/SKILL.md')).toBe(false);
+  });
+});
+
+describe('ads and the CSP', () => {
+  it('says nothing while ads are off', () => {
+    expect(adsCspProblems(false, parseCsp("script-src 'self'"))).toEqual([]);
+  });
+  it('fails a build that switches ads on while the CSP blocks the Google ad script', () => {
+    expect(adsCspProblems(true, parseCsp("script-src 'self' 'unsafe-inline'"))).toHaveLength(1);
+  });
+  it('passes once the ad script host is allowed', () => {
+    expect(adsCspProblems(true, parseCsp("script-src 'self' https://pagead2.googlesyndication.com"))).toEqual([]);
   });
 });

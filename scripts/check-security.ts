@@ -8,6 +8,7 @@
 // It reads files only. A value is never printed, only the name of the variable that leaked.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { ADS } from '../src/config/ads';
 
 const DIST = join(process.cwd(), 'dist');
 
@@ -26,6 +27,22 @@ export const KNOWN_HOSTS: Record<string, string> = {
   'https://cloudflareinsights.com': 'Cloudflare Web Analytics (where the beacon sends its measurements)',
   'https://static.cloudflareinsights.com': 'Cloudflare Web Analytics (switched on in the Cloudflare Pages project)',
 };
+
+/**
+ * Google documents no host list for AdSense: it supports only a strict, nonce-based policy (developers.google.com/publisher-tag/guides/content-security-policy,
+ * read 23 Dec 2026), and the ad script is added to the page after load, so the page scan below cannot see it. This check
+ * stops a build that switches ads on while the CSP still blocks Google's script, which would show no ads and no consent
+ * message. It passes once the hosts Google's own script needs have been added to public/_headers and KNOWN_HOSTS (see docs/ADS_SETUP.md).
+ */
+export function adsCspProblems(adsOn: boolean, csp: Record<string, string[]>): string[] {
+  if (!adsOn) return [];
+  const needed = 'https://pagead2.googlesyndication.com';
+  return (csp['script-src'] ?? []).includes(needed)
+    ? []
+    : [
+        `ads are switched on in src/config/ads.ts but the CSP script-src does not allow ${needed}: no ad or consent message would load (docs/ADS_SETUP.md, "Content Security Policy")`,
+      ];
+}
 
 /** Each path block of a Cloudflare Pages _headers file: the headers it sets and the ones it detaches with `! Name`. */
 export function parseBlocks(text: string): Record<string, { headers: Record<string, string>; detached: string[] }> {
@@ -192,6 +209,9 @@ export default function main(): number {
       if (!allowed.includes(host)) problems.push(`${file.replace(DIST, '')} loads a ${tag} from ${host}, which the CSP does not allow`);
     }
   }
+
+  // 2a. ads switched on need the CSP to allow Google's script
+  problems.push(...adsCspProblems(/^ca-pub-\d{10,20}$/.test(ADS.client) && process.env.PUBLIC_ADS_DISABLED !== 'true', csp));
 
   // 2b. fonts inlined as data: URLs need font-src data:
   const css = files
