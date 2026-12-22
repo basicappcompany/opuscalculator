@@ -378,6 +378,37 @@ describe('Search Console client (no network)', () => {
     expect(n).toBe(3);
   });
 
+  it('signs a new token after a 401 and after 50 minutes', async () => {
+    let tokens = 0;
+    let inspects = 0;
+    let clock = 0;
+    const expiring: Fetcher = async (url, init) => {
+      if (url.includes('oauth2')) return reply({ access_token: `tok${++tokens}` });
+      inspects++;
+      // the first token is "expired" when it is used for the second time
+      if (init.headers.Authorization === 'Bearer tok1' && inspects > 1) return reply({ error: 'expired' }, false, 401);
+      return ok;
+    };
+    const client = new SearchConsole(creds, 'x', expiring, () => clock, noWait);
+    await client.inspect('a'); // tok1
+    await client.inspect('b'); // 401 with tok1, new token, succeeds
+    expect(tokens).toBe(2);
+    clock += 51 * 60 * 1000;
+    await client.inspect('c'); // older than 50 minutes: signs again before asking
+    expect(tokens).toBe(3);
+  });
+
+  it('retries the token request and the analytics request after a dropped connection', async () => {
+    let failures = 2;
+    const flakyAuth: Fetcher = async (url) => {
+      if (failures-- > 0) throw new TypeError('fetch failed');
+      if (url.includes('oauth2')) return reply({ access_token: 't' });
+      return reply({ rows: [{ keys: ['https://opuscalculator.com/a/'], clicks: 1, impressions: 2 }] });
+    };
+    const client = new SearchConsole(creds, 'x', flakyAuth, () => 5000, noWait);
+    expect([...(await client.performance('2026-09-01', '2026-12-01'))]).toEqual([['https://opuscalculator.com/a/', { impressions: 2, clicks: 1 }]]);
+  });
+
   it('gives up after the retries, and does not retry a quota answer or a 403', async () => {
     let n = 0;
     const down: Fetcher = async (url) => {

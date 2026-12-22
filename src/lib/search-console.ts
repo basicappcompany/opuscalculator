@@ -27,6 +27,8 @@ export interface ServiceAccount {
   token_uri?: string;
 }
 
+/** Google's access token lasts an hour; sign a new one before that. */
+const TOKEN_REFRESH_MS = 50 * 60 * 1000;
 const SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 const b64url = (input: Buffer | string): string => Buffer.from(input).toString('base64url');
 
@@ -62,6 +64,7 @@ export function signJwt(creds: ServiceAccount, nowSeconds: number): string {
 
 export class SearchConsole {
   private token: string | null = null;
+  private tokenAt = 0;
   constructor(
     private readonly creds: ServiceAccount,
     private readonly site: string,
@@ -85,13 +88,22 @@ export class SearchConsole {
       const text = (await res.text()).slice(0, 300);
       const message = `${url} answered ${res.status}: ${text}`;
       if (res.status === 429 || /quota|RESOURCE_EXHAUSTED/i.test(text)) throw new QuotaError(message);
+      if (res.status === 401 && auth) {
+        // The access token (valid one hour) has expired: forget it so the retry signs a new one.
+        this.token = null;
+        throw new TransientError(message);
+      }
       throw res.status >= 500 ? new TransientError(message) : new Error(message);
     }
     return res.json();
   }
 
   private async bearer(): Promise<string> {
-    if (this.token) return this.token;
+    if (this.token && this.now() - this.tokenAt < TOKEN_REFRESH_MS) return this.token;
+    return this.retrying(() => this.signIn());
+  }
+
+  private async signIn(): Promise<string> {
     const assertion = signJwt(this.creds, Math.floor(this.now() / 1000));
     const body = `grant_type=${encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer')}&assertion=${encodeURIComponent(assertion)}`;
     const out = (await this.post(this.creds.token_uri ?? 'https://oauth2.googleapis.com/token', body, '', 'application/x-www-form-urlencoded')) as {
@@ -99,22 +111,28 @@ export class SearchConsole {
     };
     if (!out.access_token) throw new Error('Google did not return an access token');
     this.token = out.access_token;
+    this.tokenAt = this.now();
     return this.token;
+  }
+
+  /** Runs `fn`, trying again after a dropped connection, a 5xx or an expired token (up to `retries` more times, with a growing pause). */
+  private async retrying<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fn();
+      } catch (error) {
+        if (!(error instanceof TransientError) || attempt >= retries) throw error;
+        await this.sleep(1000 * 2 ** attempt);
+      }
+    }
   }
 
   /**
    * URL Inspection API: coverage state and last crawl time of one URL. A dropped connection or a 5xx is tried again
    * (up to `retries` more times, with a growing pause); a quota answer throws QuotaError at once; any other failure throws.
    */
-  async inspect(url: string, retries = 2): Promise<{ coverageState: string; lastCrawlDate: string }> {
-    for (let attempt = 0; ; attempt++) {
-      try {
-        return await this.inspectOnce(url);
-      } catch (error) {
-        if (!(error instanceof TransientError) || attempt >= retries) throw error;
-        await this.sleep(1000 * 2 ** attempt);
-      }
-    }
+  inspect(url: string, retries = 2): Promise<{ coverageState: string; lastCrawlDate: string }> {
+    return this.retrying(() => this.inspectOnce(url), retries);
   }
 
   private async inspectOnce(url: string): Promise<{ coverageState: string; lastCrawlDate: string }> {
@@ -131,10 +149,12 @@ export class SearchConsole {
 
   /** Search Analytics API: impressions and clicks per page between two ISO dates. Not part of URL Inspection. */
   async performance(startDate: string, endDate: string): Promise<Map<string, { impressions: number; clicks: number }>> {
-    const out = (await this.post(
-      `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(this.site)}/searchAnalytics/query`,
-      { startDate, endDate, dimensions: ['page'], rowLimit: 25000 },
-      await this.bearer(),
+    const out = (await this.retrying(async () =>
+      this.post(
+        `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(this.site)}/searchAnalytics/query`,
+        { startDate, endDate, dimensions: ['page'], rowLimit: 25000 },
+        await this.bearer(),
+      ),
     )) as {
       rows?: { keys: string[]; clicks: number; impressions: number }[];
     };
