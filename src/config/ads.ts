@@ -71,3 +71,16 @@ export function hubAdCount(calculators: number): number {
   if (calculators >= 3) return 1;
   return 0;
 }
+
+/** Google's own certification id for AdSense in ads.txt (the fourth field is the same for every publisher). */
+const ADSENSE_CERTIFICATION_ID = 'f08c47fec0942fa0';
+
+/**
+ * The text of /ads.txt. With ads off it is one comment line (a valid file that authorises no seller); with a publisher id it is
+ * the one line AdSense asks for, `google.com, pub-<digits>, DIRECT, f08c47fec0942fa0`.
+ */
+export function adsTxt(config: AdsConfig): string {
+  const id = /^ca-pub-(\d{10,20})$/.exec(config.client)?.[1];
+  if (!id) return '# No ad network is switched on for opuscalculator.com.\n';
+  return `google.com, pub-${id}, DIRECT, ${ADSENSE_CERTIFICATION_ID}\n`;
+}
