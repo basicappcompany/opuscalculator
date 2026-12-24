@@ -17,11 +17,12 @@ test('search opens with the / key, filters the published calculators and opens o
   const dialog = page.getByRole('dialog', { name: 'Search calculators' });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('searchbox').fill('mortg');
-  await expect(dialog.getByRole('link', { name: /Mortgage Calculator/ })).toBeVisible();
-  await expect(dialog.getByRole('link', { name: /BMI Calculator/ })).toHaveCount(0);
+  // By address, not by name: once cohort 2 is live, six more mortgage pages (country and term variants) match the same search.
+  await expect(dialog.locator('a[href="/calculators/mortgage-calculator/"]')).toBeVisible();
+  await expect(dialog.locator('a[href="/calculators/bmi-calculator/"]')).toHaveCount(0);
   await expectNoAxeViolations(page);
   await dialog.getByRole('searchbox').press('Enter');
-  await expect(page).toHaveURL(/\/calculators\/mortgage-calculator\//);
+  await expect(page).toHaveURL(/\/calculators\/[a-z0-9-]*mortgage[a-z0-9-]*\//); // Enter opens the first result, which is a mortgage page either way
 });
 
 test('the agents page explains the MCP set-up and is linked from the footer', async ({ page }) => {
